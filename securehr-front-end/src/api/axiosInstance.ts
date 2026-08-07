@@ -1,0 +1,64 @@
+import axios, { type AxiosInstance } from "axios";
+
+const axiosInstance: AxiosInstance = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api",
+  timeout: 10000,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Le backend .NET a PropertyNamingPolicy = null (voir Program.cs), donc il renvoie
+// du JSON en PascalCase (Success, Data, User, Token, Username...) au lieu du camelCase
+// habituel. On convertit récursivement toutes les réponses en camelCase ici, une seule
+// fois, pour que tous les services frontend puissent utiliser du camelCase normalement.
+function toCamelCase(input: any): any {
+  if (Array.isArray(input)) {
+    return input.map(toCamelCase);
+  }
+  if (input !== null && typeof input === "object" && !(input instanceof Date)) {
+    return Object.fromEntries(
+      Object.entries(input).map(([key, value]) => {
+        const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
+        return [camelKey, toCamelCase(value)];
+      }),
+    );
+  }
+  return input;
+}
+
+// Request interceptor
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("authToken");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+// Response interceptor
+axiosInstance.interceptors.response.use(
+  (response) => {
+    if (response.data) {
+      response.data = toCamelCase(response.data);
+    }
+    return response;
+  },
+  (error) => {
+    if (error.response?.data) {
+      error.response.data = toCamelCase(error.response.data);
+    }
+    const isLoginRequest = error.config?.url?.includes("/Auth/login");
+    if (error.response?.status === 401 && !isLoginRequest) {
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("isAuthenticated");
+      window.location.href = "/auth/login";
+    }
+    return Promise.reject(error);
+  },
+);
+
+export default axiosInstance;

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Docker/" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="SecuHR.API/SecuHR.API.csproj" />
+  <Project Path="SecuHR.Core/SecuHR.Core.csproj" />
+  <Project Path="SecuHR.Data/SecuHR.Data.csproj" />
+  <Project Path="SecuHR.Services/SecuHR.Services.csproj" />
+</Solution>

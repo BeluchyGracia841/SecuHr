@@ -1,0 +1,363 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { ArrowLeft, Loader2, Plus, Download, Trash2, RotateCcw, CheckCircle2, AlertCircle } from "lucide-react"
+import { systemSettingsService, type BackupRecord } from "@/service/system-settings-service"
+
+export default function BackupRestorePage() {
+  const navigate = useNavigate()
+  const [backups, setBackups] = useState<BackupRecord[]>([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [showBackupDialog, setShowBackupDialog] = useState(false)
+  const [backupForm, setBackupForm] = useState({ name: "", notes: "" })
+
+  useEffect(() => {
+    loadBackups()
+  }, [])
+
+  const loadBackups = async () => {
+    try {
+      setLoading(true)
+      const backupList = await systemSettingsService.getBackups()
+      setBackups(backupList)
+      setError(null)
+    } catch (err) {
+      setError("Erreur lors du chargement des sauvegardes")
+      console.error("Backups load error:", err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCreateBackup = async () => {
+    if (!backupForm.name.trim()) {
+      setError("Veuillez entrer un nom pour la sauvegarde")
+      return
+    }
+
+    try {
+      setSaving(true)
+      setError(null)
+      const newBackup = await systemSettingsService.createBackup(backupForm.name, backupForm.notes)
+      setBackups([newBackup, ...backups])
+      setShowBackupDialog(false)
+      setBackupForm({ name: "", notes: "" })
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 3000)
+    } catch (err) {
+      setError("Erreur lors de la création de la sauvegarde")
+      console.error("Create backup error:", err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleRestoreBackup = async (backupId: string) => {
+    if (!window.confirm("Êtes-vous sûr de vouloir restaurer cette sauvegarde? Cela supprimera les données actuelles.")) {
+      return
+    }
+
+    try {
+      setSaving(true)
+      setError(null)
+      await systemSettingsService.restoreBackup(backupId)
+      setSuccess(true)
+      setTimeout(() => {
+        setSuccess(false)
+        loadBackups()
+      }, 3000)
+    } catch (err) {
+      setError("Erreur lors de la restauration de la sauvegarde")
+      console.error("Restore backup error:", err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDeleteBackup = async (backupId: string) => {
+    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette sauvegarde?")) {
+      return
+    }
+
+    try {
+      setSaving(true)
+      setError(null)
+      await systemSettingsService.deleteBackup(backupId)
+      setBackups(backups.filter((backup) => backup.id !== backupId))
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 3000)
+    } catch (err) {
+      setError("Erreur lors de la suppression de la sauvegarde")
+      console.error("Delete backup error:", err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDownloadBackup = async (backupId: string, backupName: string) => {
+    try {
+      setSaving(true)
+      setError(null)
+      const blob = await systemSettingsService.downloadBackup(backupId)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `${backupName}-${new Date().toISOString().split("T")[0]}.zip`
+      a.click()
+      URL.revokeObjectURL(url)
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 2000)
+    } catch (err) {
+      setError("Erreur lors du téléchargement de la sauvegarde")
+      console.error("Download backup error:", err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "completed":
+        return <Badge className="bg-green-100 text-green-800">Complétée</Badge>
+      case "pending":
+        return <Badge className="bg-yellow-100 text-yellow-800">En attente</Badge>
+      case "running":
+        return <Badge className="bg-blue-100 text-blue-800">En cours</Badge>
+      case "failed":
+        return <Badge className="bg-red-100 text-red-800">Échec</Badge>
+      default:
+        return <Badge>{status}</Badge>
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/settings/system-settings/list")}
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Sauvegarde et Restauration</h1>
+            <p className="text-gray-600 mt-1">Gérer les sauvegardes du système</p>
+          </div>
+        </div>
+        <Dialog open={showBackupDialog} onOpenChange={setShowBackupDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              Nouvelle Sauvegarde
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Créer une Sauvegarde</DialogTitle>
+              <DialogDescription>
+                Entrez les détails de la sauvegarde
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div>
+                <Label htmlFor="backup-name">Nom de la Sauvegarde</Label>
+                <Input
+                  id="backup-name"
+                  value={backupForm.name}
+                  onChange={(e) => setBackupForm({ ...backupForm, name: e.target.value })}
+                  placeholder="Ex: Sauvegarde Juin 2024"
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label htmlFor="backup-notes">Notes (optionnel)</Label>
+                <Textarea
+                  id="backup-notes"
+                  value={backupForm.notes}
+                  onChange={(e) => setBackupForm({ ...backupForm, notes: e.target.value })}
+                  placeholder="Ex: Sauvegarde avant mise à jour majeure"
+                  className="mt-2"
+                />
+              </div>
+              <div className="flex gap-3 justify-end pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowBackupDialog(false)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  onClick={handleCreateBackup}
+                  disabled={saving}
+                >
+                  {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Sauvegarder
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Messages */}
+      {success && (
+        <Card className="border-green-200 bg-green-50">
+          <CardContent className="pt-6 flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-green-600" />
+            <span className="text-green-800">Opération réussie</span>
+          </CardContent>
+        </Card>
+      )}
+
+      {error && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="pt-6 flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 text-red-600" />
+            <span className="text-red-800">{error}</span>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Backup Info Card */}
+      <Card className="border-blue-200 bg-blue-50">
+        <CardHeader>
+          <CardTitle className="text-blue-900">Bonnes Pratiques</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm text-blue-800">
+          <p>• Effectuez des sauvegardes régulières du système</p>
+          <p>• Conservez les sauvegardes de la sauvegarde en lieu sûr</p>
+          <p>• Testez régulièrement la restauration des sauvegardes</p>
+          <p>• Documentez le motif de chaque sauvegarde manuelle</p>
+        </CardContent>
+      </Card>
+
+      {/* Backups List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Sauvegardes Disponibles</CardTitle>
+          <CardDescription>Liste de toutes les sauvegardes du système</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin" />
+            </div>
+          ) : backups.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              <p>Aucune sauvegarde disponible</p>
+              <Button
+                variant="link"
+                onClick={() => setShowBackupDialog(true)}
+                className="mt-2"
+              >
+                Créer votre première sauvegarde
+              </Button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nom</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Taille</TableHead>
+                    <TableHead>Date de Création</TableHead>
+                    <TableHead>Créée par</TableHead>
+                    <TableHead>Statut</TableHead>
+                    <TableHead>Notes</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {backups.map((backup) => (
+                    <TableRow key={backup.id}>
+                      <TableCell className="font-semibold">{backup.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {backup.type === "manual" ? "Manuelle" : "Automatique"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{backup.size}</TableCell>
+                      <TableCell className="text-sm">
+                        {new Date(backup.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-sm">{backup.createdBy}</TableCell>
+                      <TableCell>{getStatusColor(backup.status)}</TableCell>
+                      <TableCell className="text-sm text-gray-600">{backup.notes}</TableCell>
+                      <TableCell>
+                        <div className="flex gap-2">
+                          {backup.status === "completed" && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDownloadBackup(backup.id, backup.name)}
+                                disabled={saving}
+                                title="Télécharger"
+                              >
+                                <Download className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleRestoreBackup(backup.id)}
+                                disabled={saving}
+                                title="Restaurer"
+                                className="text-blue-600 hover:text-blue-700"
+                              >
+                                <RotateCcw className="w-4 h-4" />
+                              </Button>
+                            </>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteBackup(backup.id)}
+                            disabled={saving}
+                            title="Supprimer"
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

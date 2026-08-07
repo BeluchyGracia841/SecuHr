@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../SecuHR.Core/SecuHR.Core.csproj" />
+  <Project Path="../SecuHR.Data/SecuHR.Data.csproj" />
+  <Project Path="../SecuHR.Services/SecuHR.Services.csproj" />
+  <Project Path="SecuHR.API.csproj" />
+</Solution>

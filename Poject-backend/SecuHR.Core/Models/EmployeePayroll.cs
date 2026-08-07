@@ -1,0 +1,42 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace SecurHR.Core.Models
+{
+     [Table("employee_payroll")]
+     public class EmployeePayroll : BaseEntity
+     {
+          [Required]
+          [StringLength(10)]
+          public string PyCode { get; set; }
+
+          [Required]
+          [StringLength(20)]
+          public string EmpCode { get; set; }
+
+          [Required]
+          [StringLength(20)]
+          public string EmpyrName { get; set; }
+
+          [Required]
+          [StringLength(12)]
+          public string EmpId { get; set; }
+
+          public decimal EmpyrGsalary { get; set; } = 0;
+
+          public decimal EmpyrOthearnings { get; set; } = 0;
+
+          public decimal EmpyrBacklog { get; set; } = 0;
+
+          public decimal EmpyrAllwithdraws { get; set; } = 0;
+
+          public decimal EmpyrNsalary { get; set; } = 0;
+
+          // Navigation properties
+          [ForeignKey("PyCode")]
+          public virtual Payroll Payroll { get; set; }
+
+          [ForeignKey("EmpCode")]
+          public virtual EmployeePi Employee { get; set; }
+     }
+}

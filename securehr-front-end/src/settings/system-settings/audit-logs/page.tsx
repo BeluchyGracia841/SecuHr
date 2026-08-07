@@ -1,0 +1,278 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { ArrowLeft, Loader2, Download, Search } from "lucide-react"
+import { systemSettingsService, type AuditLog } from "@/service/system-settings-service"
+
+const CATEGORIES = [
+  { value: "all", label: "Toutes les catégories" },
+  { value: "settings", label: "Paramètres" },
+  { value: "user", label: "Utilisateurs" },
+  { value: "data", label: "Données" },
+  { value: "security", label: "Sécurité" },
+  { value: "system", label: "Système" },
+]
+
+const STATUSES = [
+  { value: "all", label: "Tous les statuts" },
+  { value: "success", label: "Succès" },
+  { value: "failed", label: "Échec" },
+]
+
+export default function AuditLogsPage() {
+  const navigate = useNavigate()
+  const [logs, setLogs] = useState<AuditLog[]>([])
+  const [loading, setLoading] = useState(true)
+  const [exporting, setExporting] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState("all")
+  const [selectedStatus, setSelectedStatus] = useState("all")
+
+  useEffect(() => {
+    loadLogs()
+  }, [])
+
+  const loadLogs = async () => {
+    try {
+      setLoading(true)
+      const auditLogs = await systemSettingsService.getAuditLogs({
+        category: selectedCategory !== "all" ? selectedCategory : undefined,
+        limit: 1000,
+      })
+      setLogs(auditLogs)
+    } catch (err) {
+      console.error("Audit logs load error:", err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleExport = async () => {
+    try {
+      setExporting(true)
+      const blob = await systemSettingsService.exportAuditLogs()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `audit-logs-${new Date().toISOString().split("T")[0]}.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      console.error("Export error:", err)
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const filteredLogs = logs.filter((log) => {
+    const matchesSearch =
+      log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.performedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.details.toLowerCase().includes(searchTerm.toLowerCase())
+
+    const matchesCategory = selectedCategory === "all" || log.category === selectedCategory
+    const matchesStatus = selectedStatus === "all" || log.status === selectedStatus
+
+    return matchesSearch && matchesCategory && matchesStatus
+  })
+
+  const getCategoryBadge = (category: string) => {
+    const colors: Record<string, string> = {
+      settings: "bg-blue-100 text-blue-800",
+      user: "bg-purple-100 text-purple-800",
+      data: "bg-green-100 text-green-800",
+      security: "bg-red-100 text-red-800",
+      system: "bg-gray-100 text-gray-800",
+    }
+    return colors[category] || "bg-gray-100 text-gray-800"
+  }
+
+  const getStatusBadge = (status: string) => {
+    return status === "success" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+  }
+
+  const getCategoryLabel = (category: string) => {
+    return CATEGORIES.find((c) => c.value === category)?.label || category
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/settings/system-settings/list")}
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Journaux d'Audit</h1>
+            <p className="text-gray-600 mt-1">Suivi de toutes les actions du système</p>
+          </div>
+        </div>
+        <Button
+          onClick={handleExport}
+          disabled={exporting}
+        >
+          {exporting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          <Download className="w-4 h-4 mr-2" />
+          Exporter
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Filtrer les Journaux</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <Label htmlFor="search">Rechercher</Label>
+              <Input
+                id="search"
+                placeholder="Action, utilisateur, détails..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="mt-2"
+                prefix={<Search className="w-4 h-4" />}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="category">Catégorie</Label>
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger id="category" className="mt-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map((cat) => (
+                    <SelectItem key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="status">Statut</Label>
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger id="status" className="mt-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUSES.map((stat) => (
+                    <SelectItem key={stat.value} value={stat.value}>
+                      {stat.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-end">
+              <Button
+                variant="outline"
+                onClick={loadLogs}
+                className="w-full"
+              >
+                Rafraîchir
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Logs Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Journaux ({filteredLogs.length})</CardTitle>
+          <CardDescription>Résultats de la recherche et du filtrage</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin" />
+            </div>
+          ) : filteredLogs.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              <p>Aucun journal correspondant aux critères</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Timestamp</TableHead>
+                    <TableHead>Action</TableHead>
+                    <TableHead>Utilisateur</TableHead>
+                    <TableHead>Catégorie</TableHead>
+                    <TableHead>Détails</TableHead>
+                    <TableHead>IP</TableHead>
+                    <TableHead>Statut</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredLogs.map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="text-sm whitespace-nowrap">
+                        {new Date(log.timestamp).toLocaleString()}
+                      </TableCell>
+                      <TableCell className="font-semibold">{log.action}</TableCell>
+                      <TableCell className="text-sm">{log.performedBy}</TableCell>
+                      <TableCell>
+                        <Badge className={getCategoryBadge(log.category)}>
+                          {getCategoryLabel(log.category)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm text-gray-600 max-w-xs truncate">
+                        {log.details}
+                      </TableCell>
+                      <TableCell className="text-sm font-mono">{log.ipAddress}</TableCell>
+                      <TableCell>
+                        <Badge className={getStatusBadge(log.status)}>
+                          {log.status === "success" ? "Succès" : "Échec"}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Info */}
+      <Card className="border-blue-200 bg-blue-50">
+        <CardHeader>
+          <CardTitle className="text-blue-900">À Propos des Journaux d'Audit</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm text-blue-800">
+          <p>• Les journaux d'audit enregistrent toutes les actions importantes du système</p>
+          <p>• Conservez les journaux pour des raisons de conformité et de sécurité</p>
+          <p>• Consultez régulièrement les journaux pour détecter les activités suspectes</p>
+          <p>• Les journaux sont conservés selon la politique de rétention du système</p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
