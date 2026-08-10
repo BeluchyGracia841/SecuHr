@@ -1,0 +1,585 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ArrowLeft, Loader2, Plus, Trash2, Save } from "lucide-react";
+import {
+  getApplicantById,
+  updateApplicant,
+  submitApplicantFiles,
+  evaluateApplicant,
+  updateApplicantStatus,
+  hireApplicant,
+  type Applicant,
+} from "@/service/applicant-service";
+import {
+  getThirdReferences,
+  type ThirdReference,
+} from "@/service/reference-service";
+import axiosInstance from "@/api/axiosInstance";
+
+const REQUIRED_FILES = [
+  "Carte d'identité",
+  "Diplôme / certificat",
+  "Casier judiciaire",
+  "Certificat médical",
+  "Photo d'identité",
+];
+
+interface LinkedReference {
+  trefCode: number;
+  name: string;
+}
+
+export default function ModifyApplicantPage() {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+
+  const [applicant, setApplicant] = useState<Applicant | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+
+  const [form, setForm] = useState({
+    firstName: "",
+    lastName: "",
+    height: "",
+    weight: "",
+    training: "À former" as "Qualifié" | "À former",
+    comment: "",
+  });
+  const [savingInfo, setSavingInfo] = useState(false);
+  const [infoError, setInfoError] = useState<string | null>(null);
+  const [infoSaved, setInfoSaved] = useState(false);
+
+  const [checkedFiles, setCheckedFiles] = useState<Record<string, boolean>>({});
+  const [savingFiles, setSavingFiles] = useState(false);
+  const [filesSaved, setFilesSaved] = useState(false);
+
+  const [writtenScore, setWrittenScore] = useState("");
+  const [physicalTest, setPhysicalTest] = useState("");
+  const [healthStatus, setHealthStatus] = useState("Apte");
+  const [finalStatus, setFinalStatus] =
+    useState<Applicant["status"]>("Éligible");
+  const [savingEval, setSavingEval] = useState(false);
+  const [evalSaved, setEvalSaved] = useState(false);
+  const [hiring, setHiring] = useState(false);
+
+  const [thirdReferences, setThirdReferences] = useState<ThirdReference[]>([]);
+  const [linkedReferences, setLinkedReferences] = useState<LinkedReference[]>(
+    [],
+  );
+  const [selectedReference, setSelectedReference] = useState("");
+
+  useEffect(() => {
+    if (!id) return;
+    const load = async () => {
+      setLoading(true);
+      try {
+        const data = await getApplicantById(id);
+        setApplicant(data);
+        setForm({
+          firstName: data.firstName,
+          lastName: data.lastName,
+          height: data.height,
+          weight: data.weight,
+          training: data.training,
+          comment: data.comment || "",
+        });
+        setFinalStatus(data.status);
+      } catch (err) {
+        console.error("Erreur de chargement de l'aspirant:", err);
+        setNotFound(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+
+    getThirdReferences()
+      .then(setThirdReferences)
+      .catch(() => setThirdReferences([]));
+
+    axiosInstance
+      .get(`/Reference/applicant/${id}`)
+      .then((res) => {
+        const items = res.data?.data?.items ?? res.data?.data ?? [];
+        setLinkedReferences(
+          items.map((r: any) => ({
+            trefCode: r.trefCode,
+            name: r.trefName || r.TrefName || "Référence",
+          })),
+        );
+      })
+      .catch(() => setLinkedReferences([]));
+  }, [id]);
+
+  const handleSaveInfo = async () => {
+    if (!id) return;
+    setSavingInfo(true);
+    setInfoError(null);
+    try {
+      await updateApplicant(id, {
+        firstName: form.firstName,
+        lastName: form.lastName,
+        height: form.height,
+        weight: form.weight,
+        training: form.training,
+        comment: form.comment,
+      });
+      setInfoSaved(true);
+      setTimeout(() => setInfoSaved(false), 3000);
+    } catch (err: any) {
+      const responseData = err?.response?.data;
+      let message = responseData?.message;
+      if (!message && responseData?.errors) {
+        message = Object.values(responseData.errors as Record<string, string[]>)
+          .flat()
+          .join(" ");
+      }
+      setInfoError(message || "Erreur lors de la sauvegarde.");
+    } finally {
+      setSavingInfo(false);
+    }
+  };
+
+  const handleSaveFiles = async () => {
+    if (!id) return;
+    setSavingFiles(true);
+    try {
+      const fileList = Object.entries(checkedFiles)
+        .filter(([, checked]) => checked)
+        .map(([name]) => name)
+        .join(",");
+      await submitApplicantFiles(id, fileList);
+      setFilesSaved(true);
+      setTimeout(() => setFilesSaved(false), 3000);
+    } catch (err: any) {
+      console.error("Erreur lors de la soumission des fichiers:", err);
+      alert(
+        err?.response?.data?.message ||
+          "Erreur lors de la soumission des documents.",
+      );
+    } finally {
+      setSavingFiles(false);
+    }
+  };
+
+  const handleSaveEvaluation = async () => {
+    if (!id) return;
+    setSavingEval(true);
+    try {
+      await evaluateApplicant(
+        id,
+        Number(writtenScore) || 0,
+        Number(physicalTest) || 0,
+        healthStatus,
+      );
+      await updateApplicantStatus(id, finalStatus);
+      setApplicant((prev) => (prev ? { ...prev, status: finalStatus } : prev));
+      setEvalSaved(true);
+      setTimeout(() => setEvalSaved(false), 3000);
+    } catch (err: any) {
+      console.error("Erreur lors de l'évaluation:", err);
+      alert(
+        err?.response?.data?.message ||
+          "Erreur lors de l'enregistrement de l'évaluation.",
+      );
+    } finally {
+      setSavingEval(false);
+    }
+  };
+
+  const handleHire = async () => {
+    if (!id) return;
+    if (
+      !confirm(
+        "Confirmer l'embauche de cet aspirant ? Il sera converti en employé.",
+      )
+    )
+      return;
+    setHiring(true);
+    try {
+      await hireApplicant(id);
+      alert("Aspirant embauché avec succès !");
+      navigate("/hr/employees/list");
+    } catch (err: any) {
+      console.error("Erreur lors de l'embauche:", err);
+      alert(err?.response?.data?.message || "Erreur lors de l'embauche.");
+    } finally {
+      setHiring(false);
+    }
+  };
+
+  const handleAddReference = async () => {
+    if (!id || !selectedReference) return;
+    const trefCode = Number(selectedReference);
+    const ref = thirdReferences.find((r) => r.trefCode === trefCode);
+    if (!ref) return;
+    try {
+      await axiosInstance.post(`/Applicant/${id}/reference/${trefCode}`);
+      setLinkedReferences([
+        ...linkedReferences,
+        { trefCode, name: ref.fullName },
+      ]);
+      setSelectedReference("");
+    } catch (err: any) {
+      alert(
+        err?.response?.data?.message ||
+          "Erreur lors de l'ajout de la référence.",
+      );
+    }
+  };
+
+  const handleRemoveReference = async (trefCode: number) => {
+    if (!id) return;
+    try {
+      await axiosInstance.delete(`/Applicant/${id}/reference/${trefCode}`);
+      setLinkedReferences(
+        linkedReferences.filter((r) => r.trefCode !== trefCode),
+      );
+    } catch (err: any) {
+      alert(
+        err?.response?.data?.message ||
+          "Erreur lors du retrait de la référence.",
+      );
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen p-8 text-gray-600">Chargement...</div>;
+  }
+
+  if (notFound || !applicant) {
+    return (
+      <div className="min-h-screen p-8">
+        <p className="text-red-600 mb-4">Aspirant introuvable.</p>
+        <Button
+          onClick={() => navigate("/hr/applicants/list")}
+          variant="outline"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Retour à la liste
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="flex items-center gap-4 mb-6">
+          <Button
+            onClick={() => navigate("/hr/applicants/list")}
+            variant="outline"
+            size="sm"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Retour
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold text-[#001f3f]">
+              {applicant.firstName} {applicant.lastName}
+            </h1>
+            <p className="text-sm text-gray-500">
+              Code: {applicant.code} • Statut actuel: {applicant.status}
+            </p>
+          </div>
+        </div>
+
+        <Tabs defaultValue="info" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="info">Informations</TabsTrigger>
+            <TabsTrigger value="dossier">Dossier</TabsTrigger>
+            <TabsTrigger value="test">Test / Évaluation</TabsTrigger>
+            <TabsTrigger value="references">Références</TabsTrigger>
+          </TabsList>
+
+          <TabsContent
+            value="info"
+            className="bg-white rounded-lg border p-6 space-y-4"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Prénom</Label>
+                <Input
+                  value={form.firstName}
+                  onChange={(e) =>
+                    setForm({ ...form, firstName: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Nom</Label>
+                <Input
+                  value={form.lastName}
+                  onChange={(e) =>
+                    setForm({ ...form, lastName: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Taille (cm)</Label>
+                <Input
+                  value={form.height}
+                  onChange={(e) => setForm({ ...form, height: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Poids (kg)</Label>
+                <Input
+                  value={form.weight}
+                  onChange={(e) => setForm({ ...form, weight: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Formation</Label>
+                <Select
+                  value={form.training}
+                  onValueChange={(v) =>
+                    setForm({ ...form, training: v as "Qualifié" | "À former" })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Qualifié">Qualifié</SelectItem>
+                    <SelectItem value="À former">À former</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label>Commentaire</Label>
+              <Textarea
+                value={form.comment}
+                onChange={(e) => setForm({ ...form, comment: e.target.value })}
+              />
+            </div>
+
+            {infoError && <p className="text-red-600 text-sm">{infoError}</p>}
+            {infoSaved && (
+              <p className="text-green-600 text-sm">
+                Informations enregistrées avec succès.
+              </p>
+            )}
+
+            <Button
+              onClick={handleSaveInfo}
+              disabled={savingInfo}
+              className="bg-[#ff6600] hover:bg-[#ff5500] text-white"
+            >
+              {savingInfo ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4 mr-2" />
+              )}
+              Sauvegarder
+            </Button>
+          </TabsContent>
+
+          <TabsContent
+            value="dossier"
+            className="bg-white rounded-lg border p-6 space-y-4"
+          >
+            <p className="text-sm text-gray-600 mb-2">
+              Cochez les documents reçus pour cet aspirant.
+            </p>
+            {REQUIRED_FILES.map((file) => (
+              <div
+                key={file}
+                className="flex items-center gap-3 p-2 border-b border-gray-100"
+              >
+                <Checkbox
+                  checked={!!checkedFiles[file]}
+                  onCheckedChange={(checked) =>
+                    setCheckedFiles((prev) => ({ ...prev, [file]: !!checked }))
+                  }
+                />
+                <span>{file}</span>
+              </div>
+            ))}
+
+            {filesSaved && (
+              <p className="text-green-600 text-sm">
+                Documents mis à jour avec succès.
+              </p>
+            )}
+
+            <Button
+              onClick={handleSaveFiles}
+              disabled={savingFiles}
+              className="bg-[#ff6600] hover:bg-[#ff5500] text-white"
+            >
+              {savingFiles ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4 mr-2" />
+              )}
+              Sauvegarder le dossier
+            </Button>
+          </TabsContent>
+
+          <TabsContent
+            value="test"
+            className="bg-white rounded-lg border p-6 space-y-4"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Note test écrit (/100)</Label>
+                <Input
+                  type="number"
+                  value={writtenScore}
+                  onChange={(e) => setWrittenScore(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>Note test physique (/100)</Label>
+                <Input
+                  type="number"
+                  value={physicalTest}
+                  onChange={(e) => setPhysicalTest(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>État de santé</Label>
+                <Select value={healthStatus} onValueChange={setHealthStatus}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Apte">Apte</SelectItem>
+                    <SelectItem value="Inapte">Inapte</SelectItem>
+                    <SelectItem value="En observation">
+                      En observation
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Statut final</Label>
+                <Select
+                  value={finalStatus}
+                  onValueChange={(v) =>
+                    setFinalStatus(v as Applicant["status"])
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Éligible">Éligible</SelectItem>
+                    <SelectItem value="Non-éligible">Non-éligible</SelectItem>
+                    <SelectItem value="Abandon">Abandon</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {evalSaved && (
+              <p className="text-green-600 text-sm">
+                Évaluation enregistrée avec succès.
+              </p>
+            )}
+
+            <div className="flex gap-3">
+              <Button
+                onClick={handleSaveEvaluation}
+                disabled={savingEval}
+                className="bg-[#ff6600] hover:bg-[#ff5500] text-white"
+              >
+                {savingEval ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4 mr-2" />
+                )}
+                Sauvegarder l'évaluation
+              </Button>
+
+              {applicant.status === "Éligible" && (
+                <Button
+                  onClick={handleHire}
+                  disabled={hiring}
+                  variant="outline"
+                  className="border-green-600 text-green-700"
+                >
+                  {hiring && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Embaucher
+                </Button>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent
+            value="references"
+            className="bg-white rounded-lg border p-6 space-y-4"
+          >
+            <div className="flex gap-3">
+              <Select
+                value={selectedReference}
+                onValueChange={setSelectedReference}
+              >
+                <SelectTrigger className="flex-1">
+                  <SelectValue placeholder="Sélectionnez une référence" />
+                </SelectTrigger>
+                <SelectContent>
+                  {thirdReferences.map((ref) => (
+                    <SelectItem key={ref.trefCode} value={String(ref.trefCode)}>
+                      {ref.fullName} — {ref.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                onClick={handleAddReference}
+                disabled={!selectedReference}
+                variant="outline"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Ajouter
+              </Button>
+            </div>
+
+            {linkedReferences.length === 0 ? (
+              <p className="text-sm text-gray-500">
+                Aucune référence liée pour l'instant.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {linkedReferences.map((ref) => (
+                  <div
+                    key={ref.trefCode}
+                    className="flex items-center justify-between p-3 border rounded-lg"
+                  >
+                    <span>{ref.name}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRemoveReference(ref.trefCode)}
+                      className="text-red-600"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
