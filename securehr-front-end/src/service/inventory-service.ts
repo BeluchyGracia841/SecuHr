@@ -147,6 +147,9 @@ function mapAmmunition(dto: MunitionDto): Ammunition {
   return {
     mnt_code: dto.mntCode,
     mnt_caliber: dto.mntCaliber,
+    mnt_package: dto.mntPackage,
+    mnt_condition: dto.mntCondition,
+    mnt_status: dto.mntStatus,
     created_at: dto.createdAt,
     updated_at: dto.updatedAt,
   };
@@ -192,7 +195,13 @@ export const ammunitionService = {
   ): Promise<Ammunition> => {
     const { data } = await axiosInstance.put<ApiResponse<MunitionDto>>(
       `${API_BASE}/munitions/${mntCode}`,
-      { mntCode, mntCaliber: ammunition.mnt_caliber },
+      {
+        mntCode,
+        mntCaliber: ammunition.mnt_caliber,
+        mntPackage: ammunition.mnt_package,
+        mntCondition: ammunition.mnt_condition,
+        mntStatus: ammunition.mnt_status,
+      },
     );
     return mapAmmunition(data.data);
   },
