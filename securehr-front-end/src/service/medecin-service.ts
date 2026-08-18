@@ -1,112 +1,81 @@
-import  axiosInstance  from "../api/axiosInstance"
+// Service de gestion des médecins de famille - connecté au vrai backend
+// (EmployeeController.cs, sous-ressource "doctors" - le backend ne modélise
+// pas un annuaire de médecins indépendant : chaque médecin de famille est
+// rattaché à UN employé (EmployeeDoctorInfo.EmpCode), pas à plusieurs patients).
+import axiosInstance from "../api/axiosInstance"
 
+const API_BASE = "/Employee/doctors"
+
+// Forme exacte renvoyée par le backend (EmployeeDoctorResponseDto), après conversion camelCase.
 export interface Doctor {
-  id: string
-  name: string
-  specialty: string
-  phone: string
-  email: string
-  address: string
-  patients: string[]
+  docCode: number
+  empCode: string
+  docName: string
+  docPhone: string
+  addressCode?: number
+  address?: {
+    addressCode: number
+    completeAddress: string
+    city: string
+    country: string
+  }
 }
 
-// Mock data for testing
-const MOCK_DOCTORS: Doctor[] = [
-  {
-    id: "1",
-    name: "Dr. Sophie Laurent",
-    specialty: "Médecine familiale",
-    phone: "+509 37678987",
-    email: "sophie@clinic.ca",
-    address: "Montréal",
-    patients: ["Jean Dupont", "Marie Martin"],
-  },
-  {
-    id: "2",
-    name: "Dr. Pierre Leblanc",
-    specialty: "Médecine générale",
-    phone: "+509 38789009",
-    email: "pierre@clinic.ca",
-    address: "Québec",
-    patients: ["Luc Martin"],
-  },
-  {
-    id: "3",
-    name: "Dr. Marie Tremblay",
-    specialty: "Pédiatrie",
-    phone: "+509 39890123",
-    email: "marie@clinic.ca",
-    address: "Laval",
-    patients: ["Emma Dubois", "Lucas Gagnon", "Charlie Morin"],
-  },
-  {
-    id: "4",
-    name: "Dr. Jean Côté",
-    specialty: "Cardiologie",
-    phone: "+509 40901234",
-    email: "jean@clinic.ca",
-    address: "Montréal",
-    patients: ["Paul Girard"],
-  },
-]
-
-// Toggle for using mock data (set to true for testing)
-const USE_MOCK_DATA = true
-
-// GET ALL
-export const getDoctors = async (): Promise<Doctor[]> => {
-  if (USE_MOCK_DATA) {
-    return MOCK_DOCTORS
-  }
-  const res = await axiosInstance.get("/doctors")
-  return res.data
+export interface CreateDoctorInput {
+  empCode: string
+  docName: string
+  docPhone: string
+  addressCode?: number
 }
 
-// GET ONE
-export const getDoctorById = async (id: string): Promise<Doctor> => {
-  if (USE_MOCK_DATA) {
-    const doctor = MOCK_DOCTORS.find((d) => d.id === id)
-    if (!doctor) throw new Error("Médecin non trouvé")
-    return doctor
-  }
-  const res = await axiosInstance.get(`/doctors/${id}`)
-  return res.data
+interface ApiResponse<T> {
+  success: boolean
+  message: string | null
+  data: T
 }
 
-// CREATE
-export const createDoctor = async (doctor: Omit<Doctor, "id">): Promise<Doctor> => {
-  if (USE_MOCK_DATA) {
-    const newDoctor: Doctor = {
-      ...doctor,
-      id: String(Date.now()),
-    }
-    MOCK_DOCTORS.push(newDoctor)
-    return newDoctor
-  }
-  const res = await axiosInstance.post("/doctors", doctor)
-  return res.data
+interface PagedResult<T> {
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  items: T[]
 }
 
-// UPDATE
-export const updateDoctor = async (id: string, doctor: Partial<Doctor>): Promise<Doctor> => {
-  if (USE_MOCK_DATA) {
-    const index = MOCK_DOCTORS.findIndex((d) => d.id === id)
-    if (index === -1) throw new Error("Médecin non trouvé")
-    MOCK_DOCTORS[index] = { ...MOCK_DOCTORS[index], ...doctor }
-    return MOCK_DOCTORS[index]
-  }
-  const res = await axiosInstance.put(`/doctors/${id}`, doctor)
-  return res.data
+// GET /api/Employee/doctors
+export const getDoctors = async (search?: string): Promise<Doctor[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<PagedResult<Doctor>>>(API_BASE, {
+    params: { page: 1, pageSize: 100, search: search ?? "" },
+  })
+  return data.data.items
 }
 
-// DELETE
-export const deleteDoctor = async (id: string): Promise<void> => {
-  if (USE_MOCK_DATA) {
-    const index = MOCK_DOCTORS.findIndex((d) => d.id === id)
-    if (index === -1) throw new Error("Médecin non trouvé")
-    MOCK_DOCTORS.splice(index, 1)
-    return
-  }
-  const res = await axiosInstance.delete(`/doctors/${id}`)
-  return res.data
+// GET /api/Employee/doctors/{docCode}
+export const getDoctorById = async (docCode: number): Promise<Doctor> => {
+  const { data } = await axiosInstance.get<ApiResponse<Doctor>>(`${API_BASE}/${docCode}`)
+  return data.data
+}
+
+// POST /api/Employee/{empCode}/doctor
+export const createDoctor = async (doctor: CreateDoctorInput): Promise<void> => {
+  await axiosInstance.post(`/Employee/${doctor.empCode}/doctor`, {
+    docName: doctor.docName,
+    docPhone: doctor.docPhone,
+    addressCode: doctor.addressCode,
+  })
+}
+
+// PUT /api/Employee/doctors/{docCode}
+export const updateDoctor = async (docCode: number, doctor: Omit<CreateDoctorInput, "empCode">): Promise<Doctor> => {
+  const { data } = await axiosInstance.put<ApiResponse<Doctor>>(`${API_BASE}/${docCode}`, {
+    docName: doctor.docName,
+    docPhone: doctor.docPhone,
+    addressCode: doctor.addressCode,
+  })
+  return data.data
+}
+
+// DELETE /api/Employee/doctors/{docCode}
+export const deleteDoctor = async (docCode: number): Promise<void> => {
+  await axiosInstance.delete(`${API_BASE}/${docCode}`)
 }

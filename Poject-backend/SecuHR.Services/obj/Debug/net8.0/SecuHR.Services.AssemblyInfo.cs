@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SecuHR.Services")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+48d406eba4eb379c35fff930cc680a2931bf5276")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5e3e82b4b02316d56013a0f2d0adca67015b59fc")]
 [assembly: System.Reflection.AssemblyProductAttribute("SecuHR.Services")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SecuHR.Services")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -10,12 +10,16 @@ namespace SecurHR.API.Controllers
      {
           private readonly IAuthenticationService _authService;
           private readonly IUserService _userService;
+          private readonly ISystemSettingsService _systemSettingsService;
 
-          public AuthController(IAuthenticationService authService, IUserService userService)
+          public AuthController(IAuthenticationService authService, IUserService userService, ISystemSettingsService systemSettingsService)
           {
                _authService = authService;
                _userService = userService;
+               _systemSettingsService = systemSettingsService;
           }
+
+          private string ClientIp => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
 
           [HttpPost("login")]
           public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
@@ -25,10 +29,12 @@ namespace SecurHR.API.Controllers
                     var user = await _authService.LoginAsync(loginDto);
                     var token = await _authService.GenerateJwtTokenAsync(user);
 
+                    await _systemSettingsService.LogAsync("Connexion", loginDto.Username, "Connexion réussie", "success", ClientIp, "access");
                     return ApiResponse(new { User = user, Token = token }, "Connexion réussie");
                }
                catch (System.UnauthorizedAccessException ex)
                {
+                    await _systemSettingsService.LogAsync("Connexion échouée", loginDto.Username, ex.Message, "failed", ClientIp, "access");
                     return ApiUnauthorized(ex.Message);
                }
                catch (System.Exception ex)
@@ -98,8 +104,9 @@ namespace SecurHR.API.Controllers
           [Authorize]
           public async Task<IActionResult> Logout()
           {
-               var username = User.Identity.Name;
+               var username = User.Identity?.Name ?? "";
                await _authService.LogoutAsync(username);
+               await _systemSettingsService.LogAsync("Déconnexion", username, "", "success", ClientIp, "access");
                return ApiNoContent("Déconnexion réussie");
           }
 

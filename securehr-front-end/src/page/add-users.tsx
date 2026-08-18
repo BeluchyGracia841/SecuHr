@@ -1,31 +1,35 @@
 "use client"
 import type React from "react"
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { User, Mail } from "lucide-react"
+import { inviteUser, type UserRole, type UserStatus } from "@/service/user-service"
 
 export default function NewUserPage() {
+  const navigate = useNavigate()
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
-    function: "",
-    userRole: "",
-    userStatus: "active",
+    fonction: "",
+    userRole: "" as UserRole | "",
+    userStatus: "actif" as UserStatus,
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
   const isFormValid = () => {
-    return formData.firstName && formData.lastName && formData.email && formData.function && formData.userRole
+    return formData.firstName && formData.lastName && formData.email && formData.fonction && formData.userRole
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,24 +37,33 @@ export default function NewUserPage() {
     if (!isFormValid()) return
 
     setIsSubmitting(true)
+    setApiError(null)
 
     try {
-      // Simulate API call to create user invitation
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      await inviteUser({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        fonction: formData.fonction,
+        email: formData.email,
+        userRole: formData.userRole as UserRole,
+        userStatus: formData.userStatus,
+      })
 
-      console.log("Creating user invitation:", formData)
-
-      // Redirect to email invitation interface (Fig. 11)
-      window.location.href = `/settings/users/invite?email=${formData.email}`
-    } catch (error) {
-      console.error("Error creating user:", error)
+      // L'invitation est déjà créée ET l'email déjà envoyé côté backend
+      // (AuthenticationService.SendInvitationAsync). L'étape suivante n'est
+      // qu'un écran de confirmation.
+      navigate(
+        `/settings/invite/users?email=${encodeURIComponent(formData.email)}&firstName=${encodeURIComponent(formData.firstName)}&lastName=${encodeURIComponent(formData.lastName)}`,
+      )
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la création de l'invitation")
     } finally {
       setIsSubmitting(false)
     }
   }
 
   const handleCancel = () => {
-    window.location.href = "/settings/users/list"
+    navigate("/settings/users/list")
   }
 
   return (
@@ -64,6 +77,7 @@ export default function NewUserPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -106,19 +120,14 @@ export default function NewUserPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="function">Fonction *</Label>
-                <Select onValueChange={(value) => handleInputChange("function", value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionnez une fonction" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="manager">Gestionnaire</SelectItem>
-                    <SelectItem value="hr">Ressources Humaines</SelectItem>
-                    <SelectItem value="accountant">Comptable</SelectItem>
-                    <SelectItem value="employee">Employé</SelectItem>
-                    <SelectItem value="supervisor">Superviseur</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="fonction">Fonction *</Label>
+                <Input
+                  id="fonction"
+                  value={formData.fonction}
+                  onChange={(e) => handleInputChange("fonction", e.target.value)}
+                  placeholder="Ex: Gestionnaire, Ressources Humaines..."
+                  required
+                />
               </div>
 
               <div className="space-y-2">
@@ -142,9 +151,8 @@ export default function NewUserPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Actif</SelectItem>
-                    <SelectItem value="inactive">Inactif</SelectItem>
-                    <SelectItem value="pending">En attente</SelectItem>
+                    <SelectItem value="actif">Actif</SelectItem>
+                    <SelectItem value="inactif">Inactif</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

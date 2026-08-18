@@ -4,6 +4,8 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Dialog,
   DialogContent,
@@ -12,17 +14,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { ArrowLeft, Loader2, Play, CheckCircle2, AlertCircle } from "lucide-react"
+import { ArrowLeft, Loader2, Play, CheckCircle2, AlertCircle, Plus, Eye } from "lucide-react"
 import { systemSettingsService, type MaintenanceTask } from "@/service/system-settings-service"
 
 export default function MaintenancePage() {
@@ -33,6 +27,10 @@ export default function MaintenancePage() {
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedTask, setSelectedTask] = useState<MaintenanceTask | null>(null)
+  const [detailsLoading, setDetailsLoading] = useState(false)
+  const [showScheduleDialog, setShowScheduleDialog] = useState(false)
+  const [scheduling, setScheduling] = useState(false)
+  const [scheduleForm, setScheduleForm] = useState({ name: "", scheduledAt: "" })
 
   useEffect(() => {
     loadTasks()
@@ -53,7 +51,33 @@ export default function MaintenancePage() {
     }
   }
 
-  const handleRunTask = async (taskId: string) => {
+  const handleScheduleTask = async () => {
+    if (!scheduleForm.name.trim() || !scheduleForm.scheduledAt) {
+      setError("Veuillez indiquer un nom et une date pour la tâche")
+      return
+    }
+
+    try {
+      setScheduling(true)
+      setError(null)
+      await systemSettingsService.scheduleMaintenance(
+        scheduleForm.name,
+        new Date(scheduleForm.scheduledAt).toISOString(),
+      )
+      setShowScheduleDialog(false)
+      setScheduleForm({ name: "", scheduledAt: "" })
+      await loadTasks()
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 3000)
+    } catch (err) {
+      setError("Erreur lors de la planification de la tâche")
+      console.error("Schedule task error:", err)
+    } finally {
+      setScheduling(false)
+    }
+  }
+
+  const handleRunTask = async (taskId: number) => {
     try {
       setExecuting(true)
       setError(null)
@@ -66,6 +90,19 @@ export default function MaintenancePage() {
       console.error("Run task error:", err)
     } finally {
       setExecuting(false)
+    }
+  }
+
+  const handleViewDetails = async (task: MaintenanceTask) => {
+    setSelectedTask(task)
+    try {
+      setDetailsLoading(true)
+      const fresh = await systemSettingsService.getMaintainanceStatus(task.id)
+      setSelectedTask(fresh)
+    } catch (err) {
+      console.error("Task status load error:", err)
+    } finally {
+      setDetailsLoading(false)
     }
   }
 
@@ -101,6 +138,59 @@ export default function MaintenancePage() {
             <p className="text-gray-600 mt-1">Gérer les tâches de maintenance et d'optimisation</p>
           </div>
         </div>
+        <Dialog open={showScheduleDialog} onOpenChange={setShowScheduleDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              Planifier une Tâche
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Planifier une Tâche de Maintenance</DialogTitle>
+              <DialogDescription>
+                Entrez le nom de la tâche et la date d'exécution souhaitée
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div>
+                <Label htmlFor="task-name">Nom de la Tâche</Label>
+                <Input
+                  id="task-name"
+                  value={scheduleForm.name}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, name: e.target.value })}
+                  placeholder="Ex: Nettoyage du cache"
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label htmlFor="task-scheduled-at">Date Planifiée</Label>
+                <Input
+                  id="task-scheduled-at"
+                  type="datetime-local"
+                  value={scheduleForm.scheduledAt}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledAt: e.target.value })}
+                  className="mt-2"
+                />
+              </div>
+              <div className="flex gap-3 justify-end pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowScheduleDialog(false)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  onClick={handleScheduleTask}
+                  disabled={scheduling}
+                >
+                  {scheduling && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Planifier
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Messages */}
@@ -150,6 +240,14 @@ export default function MaintenancePage() {
                         </div>
                         <div className="flex gap-2">
                           {getStatusColor(task.status)}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleViewDetails(task)}
+                          >
+                            <Eye className="w-3 h-3 mr-1" />
+                            Détails
+                          </Button>
                           {task.status === "pending" && (
                             <Button
                               size="sm"
@@ -216,6 +314,64 @@ export default function MaintenancePage() {
           <p>• <strong>Synchronisation:</strong> Synchronise les données en attente</p>
         </CardContent>
       </Card>
+
+      {/* Task Details Dialog */}
+      <Dialog open={!!selectedTask} onOpenChange={(open) => !open && setSelectedTask(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Détails de la Tâche</DialogTitle>
+            <DialogDescription>Statut détaillé de la tâche de maintenance</DialogDescription>
+          </DialogHeader>
+          {detailsLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin" />
+            </div>
+          ) : selectedTask ? (
+            <div className="space-y-3 py-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Nom</span>
+                <span className="font-semibold">{selectedTask.name}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-gray-600">Statut</span>
+                {getStatusColor(selectedTask.status)}
+              </div>
+              {selectedTask.status === "running" && (
+                <div className="space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Progression</span>
+                    <span>{selectedTask.progress}%</span>
+                  </div>
+                  <Progress value={selectedTask.progress} className="h-2" />
+                </div>
+              )}
+              {selectedTask.scheduledAt && (
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Programmée pour</span>
+                  <span>{new Date(selectedTask.scheduledAt).toLocaleString()}</span>
+                </div>
+              )}
+              {selectedTask.startedAt && (
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Démarrée</span>
+                  <span>{new Date(selectedTask.startedAt).toLocaleString()}</span>
+                </div>
+              )}
+              {selectedTask.completedAt && (
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Complétée</span>
+                  <span>{new Date(selectedTask.completedAt).toLocaleString()}</span>
+                </div>
+              )}
+            </div>
+          ) : null}
+          <div className="flex justify-end pt-2">
+            <Button variant="outline" onClick={() => setSelectedTask(null)}>
+              Fermer
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

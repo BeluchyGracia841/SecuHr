@@ -1,45 +1,33 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Search, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
-
-interface FunctionData {
-    funct_code: number
-    funct_name: string
-    funct_descrip: string
-}
+import { getFunctions, type FunctionItem } from "@/service/function-service"
 
 export default function FunctionListPage() {
     const navigate = useNavigate()
     const [searchTerm, setSearchTerm] = useState("")
 
-    const [functions] = useState<FunctionData[]>([
-        {
-            funct_code: 1,
-            funct_name: "Agent de Sécurité",
-            funct_descrip: "Assurer la sécurité des locaux et des personnes, effectuer des rondes de surveillance",
-        },
-        {
-            funct_code: 2,
-            funct_name: "Superviseur",
-            funct_descrip: "Superviser les équipes d'agents, gérer les plannings et assurer la qualité du service",
-        },
-        {
-            funct_code: 3,
-            funct_name: "Gestionnaire RH",
-            funct_descrip: "Gérer les ressources humaines, recrutement, formation et administration du personnel",
-        },
-    ])
+    const [functions, setFunctions] = useState<FunctionItem[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        getFunctions()
+            .then(setFunctions)
+            .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des fonctions"))
+            .finally(() => setLoading(false))
+    }, [])
 
     const filteredFunctions = functions.filter(
         (func) =>
-            func.funct_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            func.funct_descrip.toLowerCase().includes(searchTerm.toLowerCase()),
+            func.funcName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            func.funcDescrip.toLowerCase().includes(searchTerm.toLowerCase()),
     )
 
     const handleEdit = (id: number) => {
@@ -83,6 +71,8 @@ export default function FunctionListPage() {
                         </div>
                     </div>
 
+                    {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+
                     <div className="rounded-md border">
                         <Table>
                             <TableHeader>
@@ -94,7 +84,13 @@ export default function FunctionListPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {filteredFunctions.length === 0 ? (
+                                {loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                                            Chargement...
+                                        </TableCell>
+                                    </TableRow>
+                                ) : filteredFunctions.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
                                             Aucune fonction trouvée
@@ -102,10 +98,10 @@ export default function FunctionListPage() {
                                     </TableRow>
                                 ) : (
                                     filteredFunctions.map((func) => (
-                                        <TableRow key={func.funct_code}>
-                                            <TableCell className="font-medium">{func.funct_code}</TableCell>
-                                            <TableCell className="font-medium">{func.funct_name}</TableCell>
-                                            <TableCell className="text-sm text-muted-foreground">{func.funct_descrip}</TableCell>
+                                        <TableRow key={func.funcCode}>
+                                            <TableCell className="font-medium">{func.funcCode}</TableCell>
+                                            <TableCell className="font-medium">{func.funcName}</TableCell>
+                                            <TableCell className="text-sm text-muted-foreground">{func.funcDescrip}</TableCell>
                                             <TableCell className="text-right">
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
@@ -114,7 +110,7 @@ export default function FunctionListPage() {
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleEdit(func.funct_code)}>Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => handleEdit(func.funcCode)}>Edit</DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </TableCell>

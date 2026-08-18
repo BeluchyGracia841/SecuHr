@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -11,127 +11,108 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { payrollService } from "@/service/payroll-service";
+import type { Payroll } from "@/types/payroll";
 
 interface ActivationState {
   activationType: "Aucun" | "Présence" | "Paie";
   selectedItem: string;
-  payrollStatus: "En cours" | "Finalisée";
   isLoading: boolean;
   message: string;
+  error: string;
 }
 
-interface WorktimeRecord {
-  id: string;
-  startDate: string;
-  endDate: string;
-  display: string;
-}
-
-interface PayrollRecord {
-  code: string;
-  name: string;
-  status: "En cours" | "Finalisée";
-}
-
-// Mock data
-const MOCK_WORKTIMES: WorktimeRecord[] = [
-  {
-    id: "wt_001",
-    startDate: "2026-03-31",
-    endDate: "2026-04-06",
-    display: "31 mars 2026 - 6 avril 2026",
-  },
-  {
-    id: "wt_002",
-    startDate: "2026-04-07",
-    endDate: "2026-04-13",
-    display: "7 avril 2026 - 13 avril 2026",
-  },
-  {
-    id: "wt_003",
-    startDate: "2026-04-14",
-    endDate: "2026-04-20",
-    display: "14 avril 2026 - 20 avril 2026",
-  },
-];
-
-const MOCK_PAYROLLS: PayrollRecord[] = [
-  { code: "2026.04.01", name: "Paie Avril 2026", status: "En cours" },
-  { code: "2026.03.02", name: "Paie Mars 2026", status: "Finalisée" },
-];
-
-const LATEST_PAYROLL = MOCK_PAYROLLS[0];
-
+// NOTE: le backend n'expose aucun endpoint pour les "horaires de présence"
+// activables (voir payrollService.getWorktimeRecords - retourne toujours []).
+// Ce volet de la page reste donc vide tant que cet endpoint n'existe pas côté
+// backend, plutôt que d'afficher de fausses données.
 export default function ActivationPage() {
   const navigate = useNavigate();
+  const [payrolls, setPayrolls] = useState<Payroll[]>([]);
+  const [loadingPayrolls, setLoadingPayrolls] = useState(true);
   const [state, setState] = useState<ActivationState>({
     activationType: "Aucun",
     selectedItem: "",
-    payrollStatus: LATEST_PAYROLL.status,
     isLoading: false,
     message: "",
+    error: "",
   });
+
+  useEffect(() => {
+    payrollService
+      .getPayrolls()
+      .then(setPayrolls)
+      .catch(() => setState((prev) => ({ ...prev, error: "Erreur lors du chargement des paies" })))
+      .finally(() => setLoadingPayrolls(false));
+  }, []);
+
+  const selectedPayroll = payrolls.find((p) => p.pyr_code === state.selectedItem) ?? null;
 
   const getAvailableItems = () => {
     if (state.activationType === "Présence") {
-      // Only show worktimes if payroll status is "En cours"
-      return state.payrollStatus === "En cours" ? MOCK_WORKTIMES : [];
+      return [] // aucun endpoint backend pour les horaires de présence
     } else if (state.activationType === "Paie") {
-      return MOCK_PAYROLLS;
+      return payrolls;
     }
     return [];
   };
 
   const canActivate = () => {
     if (state.activationType === "Paie") {
-      return state.payrollStatus === "Finalisée";
+      return selectedPayroll?.pyr_status === "Finalisée";
     }
     return state.selectedItem !== "";
   };
 
   const canDeactivate = () => {
     if (state.activationType === "Paie") {
-      return state.payrollStatus === "En cours";
+      return selectedPayroll?.pyr_status === "En cours";
     }
     return state.selectedItem !== "";
   };
 
-  const handleActivate = () => {
-    setState((prev) => ({ ...prev, isLoading: true, message: "" }));
+  const handleActivate = async () => {
+    if (state.activationType !== "Paie" || !selectedPayroll) return;
 
-    // Simulate processing
-    setTimeout(() => {
-      const itemName =
-        state.activationType === "Paie"
-          ? LATEST_PAYROLL.name
-          : state.selectedItem;
+    setState((prev) => ({ ...prev, isLoading: true, message: "", error: "" }));
+    try {
+      await payrollService.reactivatePayroll(selectedPayroll.pyr_code);
+      const updated = await payrollService.getPayrolls();
+      setPayrolls(updated);
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        message: `${itemName} a été réactivée avec succès.`,
-        payrollStatus:
-          state.activationType === "Paie" ? "En cours" : prev.payrollStatus,
+        message: `${selectedPayroll.pyr_name} a été réactivée avec succès.`,
       }));
-    }, 1500);
+    } catch (err: any) {
+      setState((prev) => ({
+        ...prev,
+        isLoading: false,
+        error: err.response?.data?.message ?? "Erreur lors de la réactivation",
+      }));
+    }
   };
 
-  const handleDeactivate = () => {
-    setState((prev) => ({ ...prev, isLoading: true, message: "" }));
+  const handleDeactivate = async () => {
+    if (state.activationType !== "Paie" || !selectedPayroll) return;
 
-    // Simulate processing
-    setTimeout(() => {
-      const itemName =
-        state.activationType === "Paie"
-          ? LATEST_PAYROLL.name
-          : state.selectedItem;
+    setState((prev) => ({ ...prev, isLoading: true, message: "", error: "" }));
+    try {
+      await payrollService.postPayroll(selectedPayroll.pyr_code);
+      const updated = await payrollService.getPayrolls();
+      setPayrolls(updated);
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        message: `${itemName} a été désactivée/postée avec succès.`,
-        payrollStatus:
-          state.activationType === "Paie" ? "Finalisée" : prev.payrollStatus,
+        message: `${selectedPayroll.pyr_name} a été désactivée/postée avec succès.`,
       }));
-    }, 1500);
+    } catch (err: any) {
+      setState((prev) => ({
+        ...prev,
+        isLoading: false,
+        error: err.response?.data?.message ?? "Erreur lors de la finalisation",
+      }));
+    }
   };
 
   const handleTypeChange = (value: string) => {
@@ -140,6 +121,7 @@ export default function ActivationPage() {
       activationType: value as "Aucun" | "Présence" | "Paie",
       selectedItem: "",
       message: "",
+      error: "",
     }));
   };
 
@@ -148,6 +130,7 @@ export default function ActivationPage() {
       ...prev,
       selectedItem: value,
       message: "",
+      error: "",
     }));
   };
 
@@ -204,27 +187,27 @@ export default function ActivationPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Spécifier</SelectItem>
-                    {getAvailableItems().map((item: any) => (
-                      <SelectItem
-                        key={item.id || item.code}
-                        value={item.id || item.code}
-                      >
-                        {item.display || item.name}
+                    {getAvailableItems().map((item: Payroll) => (
+                      <SelectItem key={item.pyr_code} value={item.pyr_code}>
+                        {item.pyr_name}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
 
-                {state.activationType === "Présence" &&
-                  state.payrollStatus !== "En cours" && (
-                    <Alert className="bg-yellow-50 border-yellow-200">
-                      <AlertCircle className="h-4 w-4 text-yellow-600" />
-                      <AlertDescription className="text-yellow-700">
-                        Les horaires ne peuvent être affichés que si le statut
-                        de la paie est "En cours".
-                      </AlertDescription>
-                    </Alert>
-                  )}
+                {state.activationType === "Présence" && (
+                  <Alert className="bg-yellow-50 border-yellow-200">
+                    <AlertCircle className="h-4 w-4 text-yellow-600" />
+                    <AlertDescription className="text-yellow-700">
+                      Cette fonctionnalité nécessite un endpoint backend qui
+                      n'existe pas encore (gestion des horaires de présence
+                      activables).
+                    </AlertDescription>
+                  </Alert>
+                )}
+                {state.activationType === "Paie" && loadingPayrolls && (
+                  <p className="text-sm text-muted-foreground">Chargement des paies...</p>
+                )}
               </div>
             )}
 
@@ -237,9 +220,17 @@ export default function ActivationPage() {
                 </AlertDescription>
               </Alert>
             )}
+            {state.error && (
+              <Alert className="bg-red-50 border-red-200">
+                <AlertCircle className="h-4 w-4 text-red-600" />
+                <AlertDescription className="text-red-700">
+                  {state.error}
+                </AlertDescription>
+              </Alert>
+            )}
 
             {/* Current Status Info */}
-            {state.activationType === "Paie" && (
+            {state.activationType === "Paie" && selectedPayroll && (
               <div className="p-4 bg-blue-50 rounded border border-blue-200">
                 <h4 className="font-semibold text-blue-900 mb-2">
                   Statut Actuel
@@ -247,22 +238,22 @@ export default function ActivationPage() {
                 <div className="space-y-2 text-sm text-blue-800">
                   <p>
                     <span className="font-medium">Paie:</span>{" "}
-                    {LATEST_PAYROLL.name}
+                    {selectedPayroll.pyr_name}
                   </p>
                   <p>
                     <span className="font-medium">Code:</span>{" "}
-                    {LATEST_PAYROLL.code}
+                    {selectedPayroll.pyr_code}
                   </p>
                   <p>
                     <span className="font-medium">Statut:</span>{" "}
                     <span
                       className={`px-2 py-1 rounded text-xs font-semibold ${
-                        state.payrollStatus === "En cours"
+                        selectedPayroll.pyr_status === "En cours"
                           ? "bg-blue-200 text-blue-900"
                           : "bg-green-200 text-green-900"
                       }`}
                     >
-                      {state.payrollStatus}
+                      {selectedPayroll.pyr_status}
                     </span>
                   </p>
                 </div>
@@ -283,7 +274,7 @@ export default function ActivationPage() {
                 disabled={
                   !canActivate() ||
                   state.isLoading ||
-                  state.activationType === "Aucun"
+                  state.activationType !== "Paie"
                 }
                 className={`${canActivate() ? "bg-green-600 hover:bg-green-700" : "bg-gray-400"} text-white`}
               >
@@ -297,7 +288,7 @@ export default function ActivationPage() {
                 disabled={
                   !canDeactivate() ||
                   state.isLoading ||
-                  state.activationType === "Aucun"
+                  state.activationType !== "Paie"
                 }
                 className={`${canDeactivate() ? "bg-red-600 hover:bg-red-700" : "bg-gray-400"} text-white`}
               >
@@ -315,7 +306,7 @@ export default function ActivationPage() {
             <ul className="text-sm text-gray-600 space-y-2 list-disc list-inside">
               <li>
                 <strong>Présence:</strong> Réactive les horaires pour
-                modification
+                modification (non disponible - endpoint backend manquant)
               </li>
               <li>
                 <strong>Paie:</strong> Bascule le statut entre "En cours" et

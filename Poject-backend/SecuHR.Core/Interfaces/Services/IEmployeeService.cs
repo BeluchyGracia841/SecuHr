@@ -18,6 +18,10 @@ namespace SecurHR.Core.Interfaces.Services
           Task<bool> AddEmployeeContactUrgenceAsync(string empCode, CreateEmployeeDto employeeDto);
           Task<bool> AddEmployeeHealthStatusAsync(string empCode, EmployeeHealthStatusDto healthDto);
           Task<bool> AddEmployeeDoctorAsync(string empCode, CreateEmployeeDoctorDto doctorDto);
+          Task<PagedResultDto<EmployeeDoctorResponseDto>> GetAllDoctorsAsync(int page = 1, int pageSize = 10, string search = "");
+          Task<EmployeeDoctorResponseDto> GetDoctorByIdAsync(int docCode);
+          Task<EmployeeDoctorResponseDto> UpdateDoctorAsync(int docCode, CreateEmployeeDoctorDto doctorDto);
+          Task<bool> DeleteDoctorAsync(int docCode);
           Task<bool> AddEmployeeDependentAsync(string empCode, CreateEmployeeDependentDto dependentDto);
           Task<bool> AddEmployeeQualificationAsync(string empCode, CreateEmployeeQualificationDto qualificationDto);
           Task<bool> AddEmployeeExperienceAsync(string empCode, CreateEmployeeExperienceDto experienceDto);

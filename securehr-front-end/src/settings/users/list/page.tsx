@@ -8,57 +8,25 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../../components/ui/dropdown-menu"
 import { Users, Search, Plus, Download, MoreVertical, Edit, RotateCcw } from "lucide-react"
 import { Button } from "../../../components/ui/button"
-
-// --- Mock Data ---
-const mockUsers = [
-  {
-    id: 1,
-    username: "jdupont",
-    firstName: "Jean",
-    lastName: "Dupont",
-    email: "jean.dupont@example.com",
-    function: "Gestionnaire",
-    rights: "admin",
-    status: "actif",
-  },
-  {
-    id: 2,
-    username: "mmartin",
-    firstName: "Marie",
-    lastName: "Martin",
-    email: "marie.martin@example.com",
-    function: "Ressources Humaines",
-    rights: "gestion",
-    status: "actif",
-  },
-  {
-    id: 3,
-    username: "pdurand",
-    firstName: "Pierre",
-    lastName: "Durand",
-    email: "pierre.durand@example.com",
-    function: "Comptable",
-    rights: "lecture",
-    status: "inactif",
-  },
-  {
-    id: 4,
-    username: "sleblanc",
-    firstName: "Sophie",
-    lastName: "Leblanc",
-    email: "sophie.leblanc@example.com",
-    function: "Employé",
-    rights: "lecture",
-    status: "actif",
-  },
-]
+import { getUsers, resetUserPassword, type UserInfo } from "@/service/user-service"
 
 export default function UserListPage() {
   const navigate = useNavigate()
-  const [users, setUsers] = useState(mockUsers)
-  const [filteredUsers, setFilteredUsers] = useState(mockUsers)
+  const [users, setUsers] = useState<UserInfo[]>([])
+  const [filteredUsers, setFilteredUsers] = useState<UserInfo[]>([])
   const [searchTerm, setSearchTerm] = useState("")
-  const [searchField, setSearchField] = useState("all")
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getUsers()
+      .then((data) => {
+        setUsers(data)
+        setFilteredUsers(data)
+      })
+      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des utilisateurs"))
+      .finally(() => setLoading(false))
+  }, [])
 
   useEffect(() => {
     if (!searchTerm.trim()) {
@@ -67,53 +35,33 @@ export default function UserListPage() {
     }
 
     const term = searchTerm.toLowerCase()
-    const filtered = users.filter((user) => {
-      switch (searchField) {
-        case "username":
-          return user.username.toLowerCase().includes(term)
-        case "name":
-          return user.firstName.toLowerCase().includes(term) || user.lastName.toLowerCase().includes(term)
-        case "function":
-          return user.function.toLowerCase().includes(term)
-        case "email":
-          return user.email.toLowerCase().includes(term)
-        case "rights":
-          return user.rights.toLowerCase().includes(term)
-        case "status":
-          return user.status.toLowerCase().includes(term)
-        default:
-          return (
-            user.username.toLowerCase().includes(term) ||
-            user.firstName.toLowerCase().includes(term) ||
-            user.lastName.toLowerCase().includes(term) ||
-            user.email.toLowerCase().includes(term) ||
-            user.function.toLowerCase().includes(term) ||
-            user.rights.toLowerCase().includes(term) ||
-            user.status.toLowerCase().includes(term)
-          )
-      }
-    })
-
+    const filtered = users.filter(
+      (user) =>
+        user.username.toLowerCase().includes(term) ||
+        user.firstName.toLowerCase().includes(term) ||
+        user.lastName.toLowerCase().includes(term) ||
+        user.email.toLowerCase().includes(term) ||
+        user.fonction.toLowerCase().includes(term) ||
+        user.userRole.toLowerCase().includes(term) ||
+        user.userStatus.toLowerCase().includes(term),
+    )
     setFilteredUsers(filtered)
-  }, [searchTerm, searchField, users])
+  }, [searchTerm, users])
 
-  // ✅ Use navigate instead of window.location.href
   const handleNewUser = () => {
     navigate("/settings/users/new")
   }
 
-  const handleModifyUser = (userId: number) => {
-    navigate(`/settings/users/modify/${userId}`)
+  const handleModifyUser = (username: string) => {
+    navigate(`/settings/users/modify/${username}`)
   }
 
   const handleExport = () => {
-    console.log("Exporting user list to Excel...")
-
     const headers = ["Code Utilisateur", "Nom", "Prénom", "Email", "Fonction", "Droits", "Statut"]
     const csvContent = [
       headers.join(","),
       ...filteredUsers.map((user) =>
-        [user.username, user.lastName, user.firstName, user.email, user.function, user.rights, user.status].join(","),
+        [user.username, user.lastName, user.firstName, user.email, user.fonction, user.userRole, user.userStatus].join(","),
       ),
     ].join("\n")
 
@@ -127,45 +75,22 @@ export default function UserListPage() {
     document.body.removeChild(link)
   }
 
-  const handleResetPassword = async (user: any) => {
+  const handleResetPassword = async (user: UserInfo) => {
     try {
-      console.log("Resetting password for user:", user.email)
-      const generatePassword = () => {
-        const chars = "abcdefghijklmnopqrstuvwxyz"
-        const upperChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        const numbers = "0123456789"
-        const symbols = "!@#$%^&*"
-        let password = ""
-        password += numbers[Math.floor(Math.random() * numbers.length)]
-        password += numbers[Math.floor(Math.random() * numbers.length)]
-        password += upperChars[Math.floor(Math.random() * upperChars.length)]
-        password += symbols[Math.floor(Math.random() * symbols.length)]
-        password += symbols[Math.floor(Math.random() * symbols.length)]
-        const allChars = chars + upperChars + numbers + symbols
-        for (let i = 0; i < 10; i++) {
-          password += allChars[Math.floor(Math.random() * allChars.length)]
-        }
-        return password.split("").sort(() => Math.random() - 0.5).join("")
-      }
-      const newPassword = generatePassword()
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      const emailContent = `Votre mot de passe a été réinitialisé. Cliquez sur le lien suivant afin de le mettre à jour : ${window.location.origin}/auth/reset-password?token=${btoa(user.email)}&temp=${btoa(newPassword)}`
-      console.log("Password reset email sent:", emailContent)
+      await resetUserPassword(user.username)
       alert("Le mot de passe a été réinitialisé et un email a été envoyé à l'utilisateur.")
-    } catch (error) {
-      console.error("Error resetting password:", error)
-      alert("Erreur lors de la réinitialisation du mot de passe.")
+    } catch (error: any) {
+      alert(error.response?.data?.message ?? "Erreur lors de la réinitialisation du mot de passe.")
     }
   }
 
-  const getRightsLabel = (rights: string) => {
+  const getRightsLabel = (role: string) => {
     const labels: Record<string, string> = {
-      proprio: "Propriétaire",
+      super_admin: "Super Administrateur",
       admin: "Administrateur",
-      gestion: "Gestion",
-      lecture: "Lecture",
+      user: "Utilisateur",
     }
-    return labels[rights] || rights
+    return labels[role] || role
   }
 
   const getStatusBadge = (status: string) => {
@@ -217,57 +142,63 @@ export default function UserListPage() {
               </div>
             </div>
 
-            {/* Table */}
-            <div className="border rounded-lg overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-gray-50">
-                    <TableHead>Code Utilisateur</TableHead>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Prénom</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Fonction</TableHead>
-                    <TableHead>Droits</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead className="w-20">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredUsers.map((user) => (
-                    <TableRow key={user.id} className="hover:bg-gray-50">
-                      <TableCell className="font-medium">{user.username}</TableCell>
-                      <TableCell>{user.lastName}</TableCell>
-                      <TableCell>{user.firstName}</TableCell>
-                      <TableCell>{user.email}</TableCell>
-                      <TableCell>{user.function}</TableCell>
-                      <TableCell>{getRightsLabel(user.rights)}</TableCell>
-                      <TableCell>{getStatusBadge(user.status)}</TableCell>
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleModifyUser(user.id)}>
-                              <Edit className="w-4 h-4 mr-2" />
-                              Modifie
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleResetPassword(user)}>
-                              <RotateCcw className="w-4 h-4 mr-2" />
-                              Réinitialise
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+            {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
 
-            {filteredUsers.length === 0 && (
+            {/* Table */}
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Chargement...</p>
+            ) : (
+              <div className="border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-gray-50">
+                      <TableHead>Code Utilisateur</TableHead>
+                      <TableHead>Nom</TableHead>
+                      <TableHead>Prénom</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Fonction</TableHead>
+                      <TableHead>Droits</TableHead>
+                      <TableHead>Statut</TableHead>
+                      <TableHead className="w-20">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredUsers.map((user) => (
+                      <TableRow key={user.username} className="hover:bg-gray-50">
+                        <TableCell className="font-medium">{user.username}</TableCell>
+                        <TableCell>{user.lastName}</TableCell>
+                        <TableCell>{user.firstName}</TableCell>
+                        <TableCell>{user.email}</TableCell>
+                        <TableCell>{user.fonction}</TableCell>
+                        <TableCell>{getRightsLabel(user.userRole)}</TableCell>
+                        <TableCell>{getStatusBadge(user.userStatus)}</TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleModifyUser(user.username)}>
+                                <Edit className="w-4 h-4 mr-2" />
+                                Modifie
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleResetPassword(user)}>
+                                <RotateCcw className="w-4 h-4 mr-2" />
+                                Réinitialise
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+
+            {!loading && filteredUsers.length === 0 && (
               <div className="text-center py-8 text-gray-500">Aucun utilisateur trouvé pour cette recherche.</div>
             )}
           </CardContent>

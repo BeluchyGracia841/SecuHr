@@ -1,37 +1,43 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
+import { getFunctionById, updateFunction } from "@/service/function-service"
 
 export default function ModifyFunctionPage() {
 
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const funcCode = Number(id)
 
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
-    funct_code: 0,
-    funct_name: "",
-    funct_descrip: "",
+    funcCode: 0,
+    funcName: "",
+    funcDescrip: "",
   })
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   useEffect(() => {
-    if(id){
-    const mockFunction = {
-      funct_code: parseInt(id) || 1,
-      funct_name: "Agent de Sécurité",
-      funct_descrip: "Assurer la sécurité des locaux et des personnes, effectuer des rondes de surveillance",
-    }
-    setFormData(mockFunction)
-}
-  }, [id])
+    getFunctionById(funcCode)
+      .then((func) =>
+        setFormData({
+          funcCode: func.funcCode,
+          funcName: func.funcName,
+          funcDescrip: func.funcDescrip,
+        }),
+      )
+      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement de la fonction"))
+      .finally(() => setLoading(false))
+  }, [funcCode])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -44,14 +50,14 @@ export default function ModifyFunctionPage() {
   const validateForm = () => {
     const newErrors: Record<string, boolean> = {}
 
-    if (!formData.funct_name.trim()) {
-      newErrors.funct_name = true
+    if (!formData.funcName.trim()) {
+      newErrors.funcName = true
     }
-    if (!formData.funct_descrip.trim()) {
-      newErrors.funct_descrip = true
+    if (!formData.funcDescrip.trim()) {
+      newErrors.funcDescrip = true
     }
-    if (formData.funct_descrip.length > 200) {
-      newErrors.funct_descrip = true
+    if (formData.funcDescrip.length > 120) {
+      newErrors.funcDescrip = true
     }
 
     setErrors(newErrors)
@@ -62,13 +68,25 @@ export default function ModifyFunctionPage() {
     setIsEditing(true)
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateForm()) {
       return
     }
 
-    console.log("Saving function:", formData)
-    setIsEditing(false)
+    setSaving(true)
+    setApiError(null)
+    try {
+      await updateFunction(funcCode, {
+        funcName: formData.funcName,
+        funcDescrip: formData.funcDescrip,
+      })
+      setIsEditing(false)
+      navigate("/settings/functions/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour de la fonction")
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleClose = () => {
@@ -82,49 +100,55 @@ export default function ModifyFunctionPage() {
         <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-sm border p-8">
           <h2 className="text-2xl font-semibold text-[#001f3f] mb-6">Modifier la Fonction</h2>
 
+          {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
+
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Chargement...</p>
+          ) : (
+          <>
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="funct_code" className="text-[#001f3f] font-medium">
+              <Label htmlFor="funcCode" className="text-[#001f3f] font-medium">
                 Code
               </Label>
-              <Input id="funct_code" name="funct_code" value={formData.funct_code} disabled className="bg-gray-100" />
+              <Input id="funcCode" name="funcCode" value={formData.funcCode} disabled className="bg-gray-100" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="funct_name" className="text-[#001f3f] font-medium">
+              <Label htmlFor="funcName" className="text-[#001f3f] font-medium">
                 Nom de la Fonction <span className="text-red-500">*</span>
               </Label>
               <Input
-                id="funct_name"
-                name="funct_name"
-                value={formData.funct_name}
+                id="funcName"
+                name="funcName"
+                value={formData.funcName}
                 onChange={handleChange}
                 disabled={!isEditing}
                 maxLength={80}
-                className={`${!isEditing ? "bg-gray-100" : ""} ${errors.funct_name ? "border-red-500" : ""}`}
+                className={`${!isEditing ? "bg-gray-100" : ""} ${errors.funcName ? "border-red-500" : ""}`}
               />
-              {errors.funct_name && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.funcName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="funct_descrip" className="text-[#001f3f] font-medium">
+              <Label htmlFor="funcDescrip" className="text-[#001f3f] font-medium">
                 Description <span className="text-red-500">*</span>
               </Label>
               <Textarea
-                id="funct_descrip"
-                name="funct_descrip"
-                value={formData.funct_descrip}
+                id="funcDescrip"
+                name="funcDescrip"
+                value={formData.funcDescrip}
                 onChange={handleChange}
                 disabled={!isEditing}
-                maxLength={200}
+                maxLength={120}
                 rows={4}
-                className={`${!isEditing ? "bg-gray-100" : ""} ${errors.funct_descrip ? "border-red-500" : ""}`}
+                className={`${!isEditing ? "bg-gray-100" : ""} ${errors.funcDescrip ? "border-red-500" : ""}`}
               />
               <div className="flex justify-between items-center">
-                {errors.funct_descrip && (
-                  <p className="text-sm text-red-500">Ce champ est obligatoire (max 200 caractères)</p>
+                {errors.funcDescrip && (
+                  <p className="text-sm text-red-500">Ce champ est obligatoire (max 120 caractères)</p>
                 )}
-                <p className="text-sm text-muted-foreground ml-auto">{formData.funct_descrip.length}/200 caractères</p>
+                <p className="text-sm text-muted-foreground ml-auto">{formData.funcDescrip.length}/120 caractères</p>
               </div>
             </div>
           </div>
@@ -138,11 +162,13 @@ export default function ModifyFunctionPage() {
                 Modifie
               </Button>
             ) : (
-              <Button onClick={handleSave} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
-                Sauvegarde
+              <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
+                {saving ? "Sauvegarde..." : "Sauvegarde"}
               </Button>
             )}
           </div>
+          </>
+          )}
         </div>
       </main>
     </div>

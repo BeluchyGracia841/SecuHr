@@ -24,8 +24,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Loader2, Plus, Download, Trash2, RotateCcw, CheckCircle2, AlertCircle } from "lucide-react"
+import { ArrowLeft, Loader2, Plus, Download, Trash2, RotateCcw, CheckCircle2, AlertCircle, AlertTriangle } from "lucide-react"
 import { systemSettingsService, type BackupRecord } from "@/service/system-settings-service"
+import { authService } from "@/service/auth-service"
 
 export default function BackupRestorePage() {
   const navigate = useNavigate()
@@ -36,6 +37,8 @@ export default function BackupRestorePage() {
   const [error, setError] = useState<string | null>(null)
   const [showBackupDialog, setShowBackupDialog] = useState(false)
   const [backupForm, setBackupForm] = useState({ name: "", notes: "" })
+  const [restoreTarget, setRestoreTarget] = useState<BackupRecord | null>(null)
+  const canManage = authService.getCurrentUser()?.userRole === "super_admin"
 
   useEffect(() => {
     loadBackups()
@@ -78,15 +81,14 @@ export default function BackupRestorePage() {
     }
   }
 
-  const handleRestoreBackup = async (backupId: string) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir restaurer cette sauvegarde? Cela supprimera les données actuelles.")) {
-      return
-    }
+  const handleConfirmRestore = async () => {
+    if (!restoreTarget) return
 
     try {
       setSaving(true)
       setError(null)
-      await systemSettingsService.restoreBackup(backupId)
+      await systemSettingsService.restoreBackup(restoreTarget.id)
+      setRestoreTarget(null)
       setSuccess(true)
       setTimeout(() => {
         setSuccess(false)
@@ -100,8 +102,8 @@ export default function BackupRestorePage() {
     }
   }
 
-  const handleDeleteBackup = async (backupId: string) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette sauvegarde?")) {
+  const handleDeleteBackup = async (backupId: number) => {
+    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette sauvegarde? Cette action est irréversible.")) {
       return
     }
 
@@ -120,7 +122,7 @@ export default function BackupRestorePage() {
     }
   }
 
-  const handleDownloadBackup = async (backupId: string, backupName: string) => {
+  const handleDownloadBackup = async (backupId: number, backupName: string) => {
     try {
       setSaving(true)
       setError(null)
@@ -326,28 +328,32 @@ export default function BackupRestorePage() {
                               >
                                 <Download className="w-4 h-4" />
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleRestoreBackup(backup.id)}
-                                disabled={saving}
-                                title="Restaurer"
-                                className="text-blue-600 hover:text-blue-700"
-                              >
-                                <RotateCcw className="w-4 h-4" />
-                              </Button>
+                              {canManage && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setRestoreTarget(backup)}
+                                  disabled={saving}
+                                  title="Restaurer"
+                                  className="text-blue-600 hover:text-blue-700"
+                                >
+                                  <RotateCcw className="w-4 h-4" />
+                                </Button>
+                              )}
                             </>
                           )}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDeleteBackup(backup.id)}
-                            disabled={saving}
-                            title="Supprimer"
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          {canManage && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteBackup(backup.id)}
+                              disabled={saving}
+                              title="Supprimer"
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -358,6 +364,41 @@ export default function BackupRestorePage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Restore Confirmation Dialog */}
+      <Dialog open={!!restoreTarget} onOpenChange={(open) => !open && setRestoreTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-700">
+              <AlertTriangle className="w-5 h-5" />
+              Confirmer la restauration
+            </DialogTitle>
+            <DialogDescription>
+              Cette action est irréversible. La restauration de la sauvegarde{" "}
+              <strong>{restoreTarget?.name}</strong> va écraser la base de données actuelle
+              avec les données de cette sauvegarde. Toutes les modifications effectuées depuis
+              sa création seront définitivement perdues.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-3 justify-end pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setRestoreTarget(null)}
+              disabled={saving}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={handleConfirmRestore}
+              disabled={saving}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Oui, restaurer et écraser les données actuelles
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

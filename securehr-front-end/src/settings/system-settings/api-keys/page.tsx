@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/table"
 import { ArrowLeft, Loader2, Plus, Copy, Trash2, Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react"
 import { systemSettingsService, type APIKey } from "@/service/system-settings-service"
+import { authService } from "@/service/auth-service"
 
 export default function APIKeysPage() {
   const navigate = useNavigate()
@@ -34,8 +35,9 @@ export default function APIKeysPage() {
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showNewKeyDialog, setShowNewKeyDialog] = useState(false)
-  const [showKey, setShowKey] = useState<string | null>(null)
+  const [showKey, setShowKey] = useState<number | null>(null)
   const [newKeyForm, setNewKeyForm] = useState({ name: "", description: "" })
+  const canRevoke = authService.getCurrentUser()?.userRole === "super_admin"
 
   useEffect(() => {
     loadAPIKeys()
@@ -79,7 +81,7 @@ export default function APIKeysPage() {
     }
   }
 
-  const handleRevokeKey = async (keyId: string) => {
+  const handleRevokeKey = async (keyId: number) => {
     if (!window.confirm("Êtes-vous sûr de vouloir révoquer cette clé API?")) {
       return
     }
@@ -292,16 +294,20 @@ export default function APIKeysPage() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleRevokeKey(key.id)}
-                          disabled={saving}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="w-4 h-4 mr-1" />
-                          Révoquer
-                        </Button>
+                        {canRevoke ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleRevokeKey(key.id)}
+                            disabled={saving}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4 mr-1" />
+                            Révoquer
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-gray-400">Super admin requis</span>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}

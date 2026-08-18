@@ -187,8 +187,17 @@ namespace SecuHR.Services.Implementations
                // Générer un lien d'invitation
                var inviteLink = $"{_configuration["AppUrl"]}/register?code={invitation.CodeInvint}";
 
-               // Envoyer l'email
-               await _emailService.SendInvitationEmailAsync(invitation.Email, invitation.FirstName, inviteLink);
+               // Envoyer l'email - l'invitation est déjà enregistrée en base à ce stade,
+               // une panne du serveur SMTP (ex: pas de config SMTP en environnement de dev)
+               // ne doit pas faire échouer la création de l'invitation elle-même.
+               try
+               {
+                    await _emailService.SendInvitationEmailAsync(invitation.Email, invitation.FirstName, inviteLink);
+               }
+               catch (Exception ex)
+               {
+                    Console.WriteLine($"[SendInvitationAsync] Échec de l'envoi de l'email d'invitation à {invitation.Email}: {ex.Message}");
+               }
 
                return true;
           }

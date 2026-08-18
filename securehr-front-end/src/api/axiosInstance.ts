@@ -42,7 +42,18 @@ axiosInstance.interceptors.request.use(
 // Response interceptor
 axiosInstance.interceptors.response.use(
   (response) => {
-    if (response.data) {
+    // Les réponses binaires (téléchargements de sauvegardes, export CSV des
+    // journaux d'audit, etc.) ne doivent jamais passer par toCamelCase : un
+    // Blob n'a aucune propriété énumérable propre, donc Object.fromEntries
+    // le transformerait silencieusement en objet `{}` et casserait le
+    // téléchargement du fichier.
+    const isBinaryResponse =
+      response.config?.responseType === "blob" ||
+      response.config?.responseType === "arraybuffer" ||
+      (typeof Blob !== "undefined" && response.data instanceof Blob) ||
+      (typeof ArrayBuffer !== "undefined" && response.data instanceof ArrayBuffer);
+
+    if (response.data && !isBinaryResponse) {
       response.data = toCamelCase(response.data);
     }
     return response;

@@ -1,41 +1,92 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Link, useParams } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Loader2 } from "lucide-react"
+import {
+  getWorkStationById,
+  updateWorkStation,
+  getWorkStationEmployeeCount,
+  type WorkStation,
+} from "@/service/workstation-service"
+
+interface EditableFields {
+  sname: string
+  scontactName: string
+  scontactTitle: string
+  scontactPhone: string
+  scontactEmail: string
+  sopenDate: string
+  status: "Actif" | "Inactif"
+}
+
+const emptyForm: EditableFields = {
+  sname: "",
+  scontactName: "",
+  scontactTitle: "",
+  scontactPhone: "",
+  scontactEmail: "",
+  sopenDate: "",
+  status: "Actif",
+}
 
 export default function ModifyWorkStationPage() {
-  const { id: stationId } = useParams<{ id?: string }>() // added: read id from route
+  const { id: stationId } = useParams<{ id?: string }>()
 
+  const [loading, setLoading] = useState(true)
   const [isEditing, setIsEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, boolean>>({})
-  const [formData, setFormData] = useState({
-    code: "HQ0001",
-    name: "Siège Social - Principal",
-    contactName: "Marie Leclerc",
-    contactTitle: "Gestionnaire",
-    contactPhone: "514-555-1234",
-    contactEmail: "marie@company.com",
-    street1: "123 Rue Principale",
-    street2: "",
-    city: "Montreal",
-    state: "QC",
-    postcode: "H1A 0A1",
-    country: "Canada",
-    assignedEmployee: "",
-  })
+  const [apiError, setApiError] = useState<string | null>(null)
+  const [station, setStation] = useState<WorkStation | null>(null)
+  const [formData, setFormData] = useState<EditableFields>(emptyForm)
+  const [employeeCount, setEmployeeCount] = useState<number | null>(null)
 
-  const [assignedEmployees] = useState([
-    { id: 1, name: "Jean Dupont", position: "Gardien", startDate: "2022-01-15" },
-    { id: 2, name: "Marie Leclerc", position: "Gestionnaire", startDate: "2020-01-15" },
-    { id: 3, name: "Pierre Tremblay", position: "Superviseur", startDate: "2021-06-20" },
-  ])
+  useEffect(() => {
+    if (!stationId) return
+    let cancelled = false
+    const load = async () => {
+      setLoading(true)
+      setApiError(null)
+      try {
+        const data = await getWorkStationById(stationId)
+        if (cancelled) return
+        setStation(data)
+        setFormData({
+          sname: data.sname,
+          scontactName: data.scontactName,
+          scontactTitle: data.scontactTitle,
+          scontactPhone: data.scontactPhone,
+          scontactEmail: data.scontactEmail ?? "",
+          sopenDate: data.sopenDate ? data.sopenDate.split("T")[0] : "",
+          status: data.status,
+        })
+        // Pas d'endpoint pour lister les employés d'un poste, seulement leur nombre.
+        try {
+          const count = await getWorkStationEmployeeCount(stationId)
+          if (!cancelled) setEmployeeCount(count)
+        } catch {
+          if (!cancelled) setEmployeeCount(null)
+        }
+      } catch (err: any) {
+        if (!cancelled) {
+          setApiError(err.response?.data?.message ?? "Poste de travail non trouvé")
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [stationId])
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: keyof EditableFields, value: string) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -51,28 +102,62 @@ export default function ModifyWorkStationPage() {
   const validateForm = () => {
     const newErrors: Record<string, boolean> = {}
 
-    if (!formData.name.trim()) newErrors.name = true
-    if (!formData.contactName.trim()) newErrors.contactName = true
-    if (!formData.contactTitle) newErrors.contactTitle = true
-    if (!formData.contactPhone.trim()) newErrors.contactPhone = true
-    if (!formData.contactEmail.trim()) newErrors.contactEmail = true
-    if (!formData.street1.trim()) newErrors.street1 = true
-    if (!formData.city.trim()) newErrors.city = true
-    if (!formData.state.trim()) newErrors.state = true
-    if (!formData.postcode.trim()) newErrors.postcode = true
+    if (!formData.sname.trim()) newErrors.sname = true
+    if (!formData.scontactName.trim()) newErrors.scontactName = true
+    if (!formData.scontactTitle) newErrors.scontactTitle = true
+    if (!formData.scontactPhone.trim()) newErrors.scontactPhone = true
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSave = () => {
-    if (validateForm()) {
-      console.log("Saving work station:", formData)
+  const handleSave = async () => {
+    if (!stationId) return
+    if (!validateForm()) return
+
+    setSaving(true)
+    setApiError(null)
+    try {
+      const updated = await updateWorkStation(stationId, {
+        sname: formData.sname,
+        scontactName: formData.scontactName,
+        scontactTitle: formData.scontactTitle,
+        scontactPhone: formData.scontactPhone,
+        scontactEmail: formData.scontactEmail || undefined,
+        sopenDate: formData.sopenDate || undefined,
+        status: formData.status,
+      })
+      setStation(updated)
       setIsEditing(false)
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du poste de travail")
+    } finally {
+      setSaving(false)
     }
   }
 
   const functions = ["Gestionnaire", "Superviseur", "Coordinatrice", "Responsable", "Directeur"]
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[#001f3f]" />
+      </div>
+    )
+  }
+
+  if (!station) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
+        <p className="text-red-500">{apiError ?? "Poste de travail non trouvé"}</p>
+        <Link to="/settings/workstations/list">
+          <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+            Retour à la liste
+          </Button>
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -83,26 +168,29 @@ export default function ModifyWorkStationPage() {
               <h2 className="text-xl font-semibold text-[#001f3f]">Détails du Poste de Travail</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
+                disabled={saving}
                 className={isEditing ? "bg-[#ff6600] hover:bg-[#e55a00] text-white" : "bg-gray-300 text-gray-700"}
               >
-                {isEditing ? "Sauvegarde" : "Modifie Poste"}
+                {saving ? "Sauvegarde..." : isEditing ? "Sauvegarde" : "Modifie Poste"}
               </Button>
             </div>
+
+            {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Code du Poste</label>
-                  <Input placeholder="Code" value={formData.code} disabled className="bg-gray-100 cursor-not-allowed" />
+                  <Input placeholder="Code" value={station.scode} disabled className="bg-gray-100 cursor-not-allowed" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Poste</label>
                   <Input
                     placeholder="Nom du poste"
-                    value={formData.name}
-                    onChange={(e) => handleInputChange("name", e.target.value)}
+                    value={formData.sname}
+                    onChange={(e) => handleInputChange("sname", e.target.value)}
                     disabled={!isEditing}
-                    className={errors.name ? "border-red-500" : ""}
+                    className={errors.sname ? "border-red-500" : ""}
                   />
                 </div>
               </div>
@@ -116,20 +204,20 @@ export default function ModifyWorkStationPage() {
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Contact</label>
                   <Input
                     placeholder="Nom complet"
-                    value={formData.contactName}
-                    onChange={(e) => handleInputChange("contactName", e.target.value)}
+                    value={formData.scontactName}
+                    onChange={(e) => handleInputChange("scontactName", e.target.value)}
                     disabled={!isEditing}
-                    className={errors.contactName ? "border-red-500" : ""}
+                    className={errors.scontactName ? "border-red-500" : ""}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Titre/Fonction</label>
                   <Select
-                    value={formData.contactTitle}
-                    onValueChange={(value) => isEditing && handleInputChange("contactTitle", value)}
+                    value={formData.scontactTitle}
+                    onValueChange={(value) => isEditing && handleInputChange("scontactTitle", value)}
                     disabled={!isEditing}
                   >
-                    <SelectTrigger disabled={!isEditing} className={errors.contactTitle ? "border-red-500" : ""}>
+                    <SelectTrigger disabled={!isEditing} className={errors.scontactTitle ? "border-red-500" : ""}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -148,97 +236,47 @@ export default function ModifyWorkStationPage() {
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Téléphone</label>
                   <Input
                     placeholder="Téléphone"
-                    value={formData.contactPhone}
-                    onChange={(e) => handleInputChange("contactPhone", e.target.value)}
+                    value={formData.scontactPhone}
+                    onChange={(e) => handleInputChange("scontactPhone", e.target.value)}
                     disabled={!isEditing}
-                    className={errors.contactPhone ? "border-red-500" : ""}
+                    className={errors.scontactPhone ? "border-red-500" : ""}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Email</label>
                   <Input
                     placeholder="Email"
-                    value={formData.contactEmail}
-                    onChange={(e) => handleInputChange("contactEmail", e.target.value)}
+                    value={formData.scontactEmail}
+                    onChange={(e) => handleInputChange("scontactEmail", e.target.value)}
                     disabled={!isEditing}
-                    className={errors.contactEmail ? "border-red-500" : ""}
-                  />
-                </div>
-              </div>
-
-              <hr className="my-4" />
-
-              <h3 className="text-sm font-semibold text-[#001f3f]">Adresse du Poste</h3>
-
-              <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Rue - Ligne 1</label>
-                <Input
-                  placeholder="Adresse principale"
-                  value={formData.street1}
-                  onChange={(e) => handleInputChange("street1", e.target.value)}
-                  disabled={!isEditing}
-                  className={errors.street1 ? "border-red-500" : ""}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Rue - Ligne 2</label>
-                <Input
-                  placeholder="Adresse secondaire"
-                  value={formData.street2}
-                  onChange={(e) => handleInputChange("street2", e.target.value)}
-                  disabled={!isEditing}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Ville</label>
-                  <Input
-                    placeholder="Ville"
-                    value={formData.city}
-                    onChange={(e) => handleInputChange("city", e.target.value)}
-                    disabled={!isEditing}
-                    className={errors.city ? "border-red-500" : ""}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Etat/Province</label>
-                  <Input
-                    placeholder="Province"
-                    value={formData.state}
-                    onChange={(e) => handleInputChange("state", e.target.value)}
-                    disabled={!isEditing}
-                    className={errors.state ? "border-red-500" : ""}
+                    className={errors.scontactEmail ? "border-red-500" : ""}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Code Postal</label>
+                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Date d'Ouverture</label>
                   <Input
-                    placeholder="Code postal"
-                    value={formData.postcode}
-                    onChange={(e) => handleInputChange("postcode", e.target.value)}
+                    type="date"
+                    value={formData.sopenDate}
+                    onChange={(e) => handleInputChange("sopenDate", e.target.value)}
                     disabled={!isEditing}
-                    className={errors.postcode ? "border-red-500" : ""}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Pays</label>
+                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
                   <Select
-                    value={formData.country}
-                    onValueChange={(value) => isEditing && handleInputChange("country", value)}
+                    value={formData.status}
+                    onValueChange={(value) => isEditing && handleInputChange("status", value as "Actif" | "Inactif")}
                     disabled={!isEditing}
                   >
                     <SelectTrigger disabled={!isEditing}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Canada">Canada</SelectItem>
-                      <SelectItem value="USA">USA</SelectItem>
-                      <SelectItem value="Mexico">Mexico</SelectItem>
+                      <SelectItem value="Actif">Actif</SelectItem>
+                      <SelectItem value="Inactif">Inactif</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -247,34 +285,28 @@ export default function ModifyWorkStationPage() {
               <hr className="my-4" />
 
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-sm font-semibold text-[#001f3f]">Agents et Employés Assignés</h3>
-                <Link to={`/settings/workstations/modify/${stationId ?? ""}/address`}>
+                <h3 className="text-sm font-semibold text-[#001f3f]">Adresse du Poste</h3>
+                <Link to={`/settings/workstations/modify/${stationId ?? ""}/adddress`}>
                   <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
                     Modifie Adresse
                   </Button>
                 </Link>
               </div>
+              <p className="text-sm text-gray-600">
+                {station.saddress ?? station.address?.completeAddress ?? "Aucune adresse attachée."}
+              </p>
 
-              <div className="border border-gray-200 rounded-lg overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-gray-100">
-                      <TableHead className="text-[#001f3f] font-semibold">Nom de l'Agent</TableHead>
-                      <TableHead className="text-[#001f3f] font-semibold">Poste</TableHead>
-                      <TableHead className="text-[#001f3f] font-semibold">Date de Début</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {assignedEmployees.map((emp) => (
-                      <TableRow key={emp.id}>
-                        <TableCell>{emp.name}</TableCell>
-                        <TableCell>{emp.position}</TableCell>
-                        <TableCell>{emp.startDate}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <hr className="my-4" />
+
+              <h3 className="text-sm font-semibold text-[#001f3f]">Agents et Employés Assignés</h3>
+              <p className="text-sm text-gray-600">
+                {employeeCount !== null
+                  ? `${employeeCount} employé(s) affecté(s) à ce poste.`
+                  : "Nombre d'employés affectés indisponible."}
+              </p>
+              {/* TODO: le backend n'expose pas encore de liste des employés affectés à un
+                  poste (GET /Station/{code}/employee-count ne renvoie qu'un total). Quand un
+                  endpoint de liste existera, remplacer ce bloc par un vrai tableau. */}
             </div>
           </div>
 

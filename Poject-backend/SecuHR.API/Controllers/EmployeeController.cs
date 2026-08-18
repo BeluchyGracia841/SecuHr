@@ -165,6 +165,59 @@ namespace SecurHR.API.Controllers
                }
           }
 
+          [HttpGet("doctors")]
+          public async Task<IActionResult> GetAllDoctors([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string search = "")
+          {
+               var result = await _employeeService.GetAllDoctorsAsync(page, pageSize, search);
+               return ApiResponse(result);
+          }
+
+          [HttpGet("doctors/{docCode}")]
+          public async Task<IActionResult> GetDoctorById(int docCode)
+          {
+               try
+               {
+                    var result = await _employeeService.GetDoctorByIdAsync(docCode);
+                    return ApiResponse(result);
+               }
+               catch (System.Exception ex)
+               {
+                    return ApiNotFound(ex.Message);
+               }
+          }
+
+          [HttpPut("doctors/{docCode}")]
+          [Authorize(Roles = "super_admin,admin")]
+          public async Task<IActionResult> UpdateDoctor(int docCode, [FromBody] CreateEmployeeDoctorDto doctorDto)
+          {
+               try
+               {
+                    var result = await _employeeService.UpdateDoctorAsync(docCode, doctorDto);
+                    return ApiResponse(result, "Médecin mis à jour avec succès");
+               }
+               catch (System.Exception ex)
+               {
+                    return ApiBadRequest(ex.Message);
+               }
+          }
+
+          [HttpDelete("doctors/{docCode}")]
+          [Authorize(Roles = "super_admin,admin")]
+          public async Task<IActionResult> DeleteDoctor(int docCode)
+          {
+               try
+               {
+                    var result = await _employeeService.DeleteDoctorAsync(docCode);
+                    if (result)
+                         return ApiNoContent("Médecin supprimé avec succès");
+                    return ApiNotFound("Médecin non trouvé");
+               }
+               catch (System.Exception ex)
+               {
+                    return ApiBadRequest(ex.Message);
+               }
+          }
+
           [HttpPost("{id}/dependent")]
           [Authorize(Roles = "super_admin,admin")]
           public async Task<IActionResult> AddDependent(string id, [FromBody] CreateEmployeeDependentDto dependentDto)

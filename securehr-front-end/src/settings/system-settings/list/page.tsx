@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { AlertCircle, Settings, Key, Database, FileText, Zap, BarChart3, Shield, ChevronRight } from "lucide-react"
+import { AlertCircle, Settings, Key, Database, FileText, Zap, BarChart3, Shield, ChevronRight, Loader2 } from "lucide-react"
 import { systemSettingsService } from "@/service/system-settings-service"
 
 interface SettingsCategory {
@@ -150,6 +150,15 @@ export default function SystemSettingsListPage() {
       </div>
 
       {/* System Health Alert */}
+      {loading && !systemHealth && (
+        <Card>
+          <CardContent className="pt-6 flex items-center justify-center gap-2 text-gray-500">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span>Chargement de l'état du système...</span>
+          </CardContent>
+        </Card>
+      )}
+
       {systemHealth && (
         <Card className={error ? "border-red-200" : systemHealth.status === "critical" ? "border-red-200" : "border-green-200"}>
           <CardHeader>

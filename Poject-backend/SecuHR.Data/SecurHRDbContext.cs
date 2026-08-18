@@ -107,6 +107,21 @@ namespace SecurHR.Data
         public DbSet<StockLog> StockLogs { get; set; }
 
         // ============================================
+        // 9b. TABLES ADMINISTRATION / PARAMÈTRES SYSTÈME
+        // ============================================
+        public DbSet<SystemConfig> SystemConfigs { get; set; }
+        public DbSet<ApiKey> ApiKeys { get; set; }
+        public DbSet<BackupRecord> BackupRecords { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<MaintenanceTask> MaintenanceTasks { get; set; }
+
+        // ============================================
+        // 9c. COMMUNICATION (MESSAGES / ANNONCES)
+        // ============================================
+        public DbSet<Message> Messages { get; set; }
+        public DbSet<Announcement> Announcements { get; set; }
+
+        // ============================================
         // 10. CONFIGURATIONS DES ENTITÉS
         // ============================================
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -448,6 +463,34 @@ namespace SecurHR.Data
                 .WithOne(ui => ui.UserDb)
                 .HasForeignKey<UserDb>(ud => ud.CodeInvint)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Message - UserDb (expéditeur / destinataire) : Restrict des deux
+            // côtés pour éviter les chemins de cascade multiples vers user_db
+            // que SQL Server refuse (plusieurs FK CASCADE vers la même table).
+            modelBuilder.Entity<Message>()
+                .HasOne(m => m.Sender)
+                .WithMany()
+                .HasForeignKey(m => m.SenderUsername)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Message>()
+                .HasOne(m => m.Recipient)
+                .WithMany()
+                .HasForeignKey(m => m.RecipientUsername)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Announcement - UserDb (auteur) / Branch (cible, null = globale)
+            modelBuilder.Entity<Announcement>()
+                .HasOne(a => a.Author)
+                .WithMany()
+                .HasForeignKey(a => a.AuthorUsername)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Announcement>()
+                .HasOne(a => a.Branch)
+                .WithMany()
+                .HasForeignKey(a => a.BranchId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // Autres relations simplifiées...
             // (Pour gagner de la place, je continue avec les relations principales)

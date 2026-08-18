@@ -1,30 +1,69 @@
 "use client"
 
-import { useState } from "react"
-import { Link } from "react-router-dom"
+import { useState, useEffect } from "react"
+import { useNavigate, Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { createWorkStation } from "@/service/workstation-service"
+
+// Le brouillon est conservé en sessionStorage le temps que l'utilisateur navigue
+// vers la sous-page "Adresse" et en revienne, sans perdre sa saisie.
+const DRAFT_KEY = "workstationDraft"
+const ADDRESS_CODE_KEY = "workstationAddressCode"
+
+interface DraftFormData {
+  scode: string
+  sname: string
+  scontactName: string
+  scontactTitle: string
+  scontactPhone: string
+  scontactEmail: string
+  sopenDate: string
+  status: "Actif" | "Inactif"
+}
+
+const defaultFormData: DraftFormData = {
+  scode: "",
+  sname: "",
+  scontactName: "",
+  scontactTitle: "",
+  scontactPhone: "",
+  scontactEmail: "",
+  sopenDate: new Date().toISOString().split("T")[0],
+  status: "Actif",
+}
 
 export default function NewWorkStationPage() {
+  const navigate = useNavigate()
   const [errors, setErrors] = useState<Record<string, boolean>>({})
-  const [addressButtonActive, setAddressButtonActive] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
-  const [formData, setFormData] = useState({
-    code: "",
-    name: "",
-    contactName: "",
-    contactTitle: "",
-    contactPhone: "",
-    contactEmail: "",
-    city: "",
-    state: "",
-    country: "Canada",
-    openDate: new Date().toISOString().split("T")[0],
-    status: "Actif",
+  const [formData, setFormData] = useState<DraftFormData>(() => {
+    const draft = sessionStorage.getItem(DRAFT_KEY)
+    if (draft) {
+      try {
+        return { ...defaultFormData, ...JSON.parse(draft) }
+      } catch {
+        // brouillon corrompu, on repart d'un formulaire vide
+      }
+    }
+    return defaultFormData
   })
 
-  const handleInputChange = (field: string, value: string) => {
+  const [saddressCode] = useState<number | undefined>(() => {
+    const stored = sessionStorage.getItem(ADDRESS_CODE_KEY)
+    return stored ? Number(stored) : undefined
+  })
+
+  // Persiste le brouillon à chaque changement pour survivre à la navigation
+  // vers/depuis la page d'adresse.
+  useEffect(() => {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(formData))
+  }, [formData])
+
+  const handleInputChange = (field: keyof DraftFormData, value: string) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -40,23 +79,56 @@ export default function NewWorkStationPage() {
   const validateForm = () => {
     const newErrors: Record<string, boolean> = {}
 
-    if (!formData.code.trim()) newErrors.code = true
-    if (!formData.name.trim()) newErrors.name = true
-    if (!formData.contactName.trim()) newErrors.contactName = true
-    if (!formData.contactTitle) newErrors.contactTitle = true
-    if (!formData.contactPhone.trim()) newErrors.contactPhone = true
-    if (!formData.contactEmail.trim()) newErrors.contactEmail = true
-    if (!formData.city.trim()) newErrors.city = true
-    if (!formData.state.trim()) newErrors.state = true
+    if (!formData.scode.trim()) newErrors.scode = true
+    if (formData.scode.trim().length > 6) newErrors.scode = true
+    if (!formData.sname.trim()) newErrors.sname = true
+    if (!formData.scontactName.trim()) newErrors.scontactName = true
+    if (!formData.scontactTitle) newErrors.scontactTitle = true
+    if (!formData.scontactPhone.trim()) newErrors.scontactPhone = true
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSave = () => {
-    if (validateForm()) {
-      setAddressButtonActive(true)
-      console.log("Saving work station:", formData)
+  const addressButtonActive = Boolean(
+    formData.scode.trim() &&
+      formData.sname.trim() &&
+      formData.scontactName.trim() &&
+      formData.scontactTitle &&
+      formData.scontactPhone.trim(),
+  )
+
+  const handleGoToAddress = () => {
+    if (!validateForm()) return
+    navigate("/settings/workstations/new/address")
+  }
+
+  const handleSave = async () => {
+    if (!validateForm()) return
+
+    setSaving(true)
+    setApiError(null)
+    try {
+      await createWorkStation({
+        scode: formData.scode.trim(),
+        sname: formData.sname,
+        scontactName: formData.scontactName,
+        scontactTitle: formData.scontactTitle,
+        scontactPhone: formData.scontactPhone,
+        scontactEmail: formData.scontactEmail || undefined,
+        sopenDate: formData.sopenDate,
+        status: formData.status,
+        saddressCode,
+      })
+      sessionStorage.removeItem(DRAFT_KEY)
+      sessionStorage.removeItem(ADDRESS_CODE_KEY)
+      navigate("/settings/workstations/list")
+    } catch (err: any) {
+      setApiError(
+        err.response?.data?.message ?? "Erreur lors de la création du poste de travail",
+      )
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -68,6 +140,7 @@ export default function NewWorkStationPage() {
         <div className="bg-white rounded-lg shadow max-w-2xl w-full">
           <div className="p-6">
             <h2 className="text-xl font-semibold text-[#001f3f] mb-6">Informations du Poste de Travail</h2>
+            {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -77,18 +150,19 @@ export default function NewWorkStationPage() {
                   <Input
                     placeholder="Ex: HQ0001"
                     maxLength={6}
-                    value={formData.code}
-                    onChange={(e) => handleInputChange("code", e.target.value)}
-                    className={errors.code ? "border-red-500" : ""}
+                    value={formData.scode}
+                    onChange={(e) => handleInputChange("scode", e.target.value)}
+                    className={errors.scode ? "border-red-500" : ""}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Poste *</label>
                   <Input
                     placeholder="Ex: Siège Social - Principal"
-                    value={formData.name}
-                    onChange={(e) => handleInputChange("name", e.target.value)}
-                    className={errors.name ? "border-red-500" : ""}
+                    maxLength={40}
+                    value={formData.sname}
+                    onChange={(e) => handleInputChange("sname", e.target.value)}
+                    className={errors.sname ? "border-red-500" : ""}
                   />
                 </div>
               </div>
@@ -102,18 +176,19 @@ export default function NewWorkStationPage() {
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Contact *</label>
                   <Input
                     placeholder="Nom complet"
-                    value={formData.contactName}
-                    onChange={(e) => handleInputChange("contactName", e.target.value)}
-                    className={errors.contactName ? "border-red-500" : ""}
+                    maxLength={60}
+                    value={formData.scontactName}
+                    onChange={(e) => handleInputChange("scontactName", e.target.value)}
+                    className={errors.scontactName ? "border-red-500" : ""}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Titre/Fonction *</label>
                   <Select
-                    value={formData.contactTitle}
-                    onValueChange={(value) => handleInputChange("contactTitle", value)}
+                    value={formData.scontactTitle}
+                    onValueChange={(value) => handleInputChange("scontactTitle", value)}
                   >
-                    <SelectTrigger className={errors.contactTitle ? "border-red-500" : ""}>
+                    <SelectTrigger className={errors.scontactTitle ? "border-red-500" : ""}>
                       <SelectValue placeholder="Sélectionner une fonction" />
                     </SelectTrigger>
                     <SelectContent>
@@ -130,93 +205,61 @@ export default function NewWorkStationPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">
-                    Téléphone * (code zone + numéro)
+                    Téléphone * (16 caractères max)
                   </label>
                   <Input
-                    placeholder="514-555-1234"
+                    placeholder="509 4676-1234"
                     maxLength={16}
-                    value={formData.contactPhone}
-                    onChange={(e) => handleInputChange("contactPhone", e.target.value)}
-                    className={errors.contactPhone ? "border-red-500" : ""}
+                    value={formData.scontactPhone}
+                    onChange={(e) => handleInputChange("scontactPhone", e.target.value)}
+                    className={errors.scontactPhone ? "border-red-500" : ""}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Email * (20 caractères max)</label>
+                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Email (100 caractères max)</label>
                   <Input
                     type="email"
                     placeholder="contact@company.com"
-                    maxLength={20}
-                    value={formData.contactEmail}
-                    onChange={(e) => handleInputChange("contactEmail", e.target.value)}
-                    className={errors.contactEmail ? "border-red-500" : ""}
+                    maxLength={100}
+                    value={formData.scontactEmail}
+                    onChange={(e) => handleInputChange("scontactEmail", e.target.value)}
                   />
                 </div>
               </div>
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#001f3f]">Localisation</h3>
+              <h3 className="text-sm font-semibold text-[#001f3f]">Adresse</h3>
+              <p className="text-sm text-gray-600">
+                {saddressCode
+                  ? `Adresse #${saddressCode} attachée à ce poste.`
+                  : "Aucune adresse attachée pour l'instant (optionnel)."}
+              </p>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Ville *</label>
+                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Date d'Ouverture *</label>
                   <Input
-                    placeholder="Montreal"
-                    maxLength={40}
-                    value={formData.city}
-                    onChange={(e) => handleInputChange("city", e.target.value)}
-                    className={errors.city ? "border-red-500" : ""}
+                    type="date"
+                    value={formData.sopenDate}
+                    onChange={(e) => handleInputChange("sopenDate", e.target.value)}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Région/Etat *</label>
-                  <Input
-                    placeholder="QC"
-                    maxLength={16}
-                    value={formData.state}
-                    onChange={(e) => handleInputChange("state", e.target.value)}
-                    className={errors.state ? "border-red-500" : ""}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Pays *</label>
-                  <Select value={formData.country} onValueChange={(value) => handleInputChange("country", value)}>
+                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
+                  <Select
+                    value={formData.status}
+                    onValueChange={(value) => handleInputChange("status", value as "Actif" | "Inactif")}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Canada">Canada</SelectItem>
-                      <SelectItem value="USA">USA</SelectItem>
-                      <SelectItem value="Mexico">Mexico</SelectItem>
+                      <SelectItem value="Actif">Actif</SelectItem>
+                      <SelectItem value="Inactif">Inactif</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Date d'Ouverture</label>
-                  <Input
-                    type="date"
-                    value={formData.openDate}
-                    onChange={(e) => handleInputChange("openDate", e.target.value)}
-                    disabled
-                    className="bg-gray-100"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
-                <Select value={formData.status} onValueChange={(value) => handleInputChange("status", value)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Actif">Actif</SelectItem>
-                    <SelectItem value="Fermé">Fermé</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
             </div>
           </div>
@@ -228,16 +271,16 @@ export default function NewWorkStationPage() {
               </Button>
             </Link>
             <div className="flex gap-2">
-              <Link to="/settings/workstations/new/address">
-                <Button
-                  disabled={!addressButtonActive}
-                  className={`${addressButtonActive ? "bg-[#ff6600] hover:bg-[#e55a00]" : "bg-gray-400"} text-white`}
-                >
-                  Adresse
-                </Button>
-              </Link>
-              <Button onClick={handleSave} className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-                Sauvegarde
+              <Button
+                type="button"
+                onClick={handleGoToAddress}
+                disabled={!addressButtonActive}
+                className={`${addressButtonActive ? "bg-[#ff6600] hover:bg-[#e55a00]" : "bg-gray-400"} text-white`}
+              >
+                Adresse
+              </Button>
+              <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
+                {saving ? "Sauvegarde..." : "Sauvegarde"}
               </Button>
             </div>
           </div>

@@ -1,32 +1,55 @@
+import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Printer, ArrowLeft, Download } from "lucide-react"
 import type { Payroll } from "@/types/payroll"
-
-const MOCK_PAYROLL: Payroll = {
-  pyr_code: "2026.04.01",
-  pyr_date: "2026-04-01",
-  pyr_name: "Paie Avril 2026",
-  pyr_startdate: "2026-04-01",
-  pyr_endate: "2026-04-30",
-  pyr_status: "Finalisée",
-  pyr_tgsalary: 125000,
-  other_tearnings: 8500,
-  pyr_twithdraw: 28750,
-  pyr_tnsalary: 104750,
-}
+import { payrollService } from "@/service/payroll-service"
 
 export default function PayrollPrintPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const [payroll, setPayroll] = useState<Payroll | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    payrollService
+      .getPayrollByCode(id)
+      .then((data) => {
+        if (!data) {
+          setError("Paie non trouvée")
+        } else {
+          setPayroll(data)
+        }
+      })
+      .catch(() => setError("Erreur lors du chargement de la paie"))
+      .finally(() => setLoading(false))
+  }, [id])
 
   const handlePrint = () => {
     window.print()
   }
 
   const handleDownloadPDF = () => {
-    alert("Téléchargement en PDF simulé pour: " + MOCK_PAYROLL.pyr_name)
+    alert("Le téléchargement PDF n'est pas encore disponible (fonctionnalité à venir côté serveur).")
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 p-8 flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">Chargement...</p>
+      </div>
+    )
+  }
+
+  if (error || !payroll) {
+    return (
+      <div className="min-h-screen bg-gray-100 p-8 flex items-center justify-center">
+        <p className="text-sm text-red-500">{error ?? "Paie non trouvée"}</p>
+      </div>
+    )
   }
 
   return (
@@ -53,7 +76,7 @@ export default function PayrollPrintPage() {
           {/* Header */}
           <div className="text-center mb-8 pb-6 border-b-2 border-[#001f3f]">
             <h1 className="text-3xl font-bold text-[#001f3f]">FEUILLE DE PAIE</h1>
-            <p className="text-gray-600 mt-2">{MOCK_PAYROLL.pyr_name}</p>
+            <p className="text-gray-600 mt-2">{payroll.pyr_name}</p>
           </div>
 
           {/* Information Section */}
@@ -62,15 +85,15 @@ export default function PayrollPrintPage() {
               <h3 className="font-semibold text-[#001f3f] mb-3">Information de Paie</h3>
               <div className="space-y-2 text-sm">
                 <p>
-                  <span className="font-medium">Code:</span> {MOCK_PAYROLL.pyr_code}
+                  <span className="font-medium">Code:</span> {payroll.pyr_code}
                 </p>
                 <p>
                   <span className="font-medium">Date:</span>{" "}
-                  {new Date(MOCK_PAYROLL.pyr_date).toLocaleDateString("fr-FR")}
+                  {new Date(payroll.pyr_date).toLocaleDateString("fr-FR")}
                 </p>
                 <p>
                   <span className="font-medium">Statut:</span>{" "}
-                  <span className="font-semibold">{MOCK_PAYROLL.pyr_status}</span>
+                  <span className="font-semibold">{payroll.pyr_status}</span>
                 </p>
               </div>
             </div>
@@ -80,11 +103,11 @@ export default function PayrollPrintPage() {
               <div className="space-y-2 text-sm">
                 <p>
                   <span className="font-medium">Du:</span>{" "}
-                  {new Date(MOCK_PAYROLL.pyr_startdate).toLocaleDateString("fr-FR")}
+                  {new Date(payroll.pyr_startdate).toLocaleDateString("fr-FR")}
                 </p>
                 <p>
                   <span className="font-medium">Au:</span>{" "}
-                  {new Date(MOCK_PAYROLL.pyr_endate).toLocaleDateString("fr-FR")}
+                  {new Date(payroll.pyr_endate).toLocaleDateString("fr-FR")}
                 </p>
               </div>
             </div>
@@ -98,25 +121,25 @@ export default function PayrollPrintPage() {
                 <tr className="bg-gray-100 border-t-2 border-b-2 border-[#001f3f]">
                   <td className="p-3 font-semibold text-[#001f3f]">Salaire Brut Total</td>
                   <td className="p-3 text-right font-bold">
-                    {MOCK_PAYROLL.pyr_tgsalary.toLocaleString("fr-FR")} €
+                    {payroll.pyr_tgsalary.toLocaleString("fr-FR")} €
                   </td>
                 </tr>
                 <tr className="border-b border-gray-300">
                   <td className="p-3">Autres Revenus</td>
                   <td className="p-3 text-right">
-                    {MOCK_PAYROLL.other_tearnings.toLocaleString("fr-FR")} €
+                    {payroll.other_tearnings.toLocaleString("fr-FR")} €
                   </td>
                 </tr>
                 <tr className="border-b border-gray-300">
                   <td className="p-3">Prélèvements</td>
                   <td className="p-3 text-right">
-                    -{MOCK_PAYROLL.pyr_twithdraw.toLocaleString("fr-FR")} €
+                    -{payroll.pyr_twithdraw.toLocaleString("fr-FR")} €
                   </td>
                 </tr>
                 <tr className="bg-green-50 border-t-2 border-b-2 border-green-600">
                   <td className="p-3 font-semibold text-green-900">Salaire Net Total</td>
                   <td className="p-3 text-right font-bold text-green-900">
-                    {MOCK_PAYROLL.pyr_tnsalary.toLocaleString("fr-FR")} €
+                    {payroll.pyr_tnsalary.toLocaleString("fr-FR")} €
                   </td>
                 </tr>
               </tbody>

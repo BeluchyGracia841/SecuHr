@@ -9,10 +9,12 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Save, X, Edit } from "lucide-react"
+import { getLeaveById, updateLeave } from "@/service/leave-service"
 
 export default function ModifyLeavePage() {
  const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const lvCode = id as string
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
     code: "",
@@ -20,20 +22,29 @@ export default function ModifyLeavePage() {
     description: "",
     duration: "",
     paymentTerm: "",
+    cumulent: 0,
   })
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Mock data - in real app, fetch from database
-    const mockLeave = {
-      code: "L001",
-      name: "Congé annuel",
-      description: "Congé annuel payé pour tous les employés",
-      duration: "15",
-      paymentTerm: "Payé",
-    }
-    setFormData(mockLeave)
-  }, [id])
+    if (!lvCode) return
+    getLeaveById(lvCode)
+      .then((leave) =>
+        setFormData({
+          code: leave.lvCode,
+          name: leave.lvName,
+          description: leave.lvDescrip,
+          duration: String(leave.lvDuration),
+          paymentTerm: leave.lvPmtTerm,
+          cumulent: leave.lvCumulent,
+        }),
+      )
+      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement du type de congé"))
+      .finally(() => setLoading(false))
+  }, [lvCode])
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -56,11 +67,25 @@ export default function ModifyLeavePage() {
     setIsEditing(true)
   }
 
-  const handleSave = () => {
-    if (validateForm()) {
-      console.log("Saving leave:", formData)
-      // TODO: Save to database
+  const handleSave = async () => {
+    if (!validateForm()) return
+
+    setSaving(true)
+    setApiError(null)
+    try {
+      await updateLeave(lvCode, {
+        lvName: formData.name,
+        lvDescrip: formData.description,
+        lvDuration: Number.parseInt(formData.duration),
+        lvPmtTerm: formData.paymentTerm,
+        lvCumulent: formData.cumulent,
+      })
       setIsEditing(false)
+      navigate("/settings/leaves/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du type de congé")
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -77,6 +102,11 @@ export default function ModifyLeavePage() {
             <CardTitle className="text-2xl font-bold text-[#001f3f]">Modifier le Type de Congé</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            {apiError && <p className="text-sm text-red-500">{apiError}</p>}
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Chargement...</p>
+            ) : (
+            <>
             <div className="space-y-2">
               <Label htmlFor="code">Code</Label>
               <Input id="code" value={formData.code} disabled className="bg-gray-100" />
@@ -161,13 +191,15 @@ export default function ModifyLeavePage() {
                     <X className="w-4 h-4 mr-2" />
                     Ferme
                   </Button>
-                  <Button onClick={handleSave} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
+                  <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
                     <Save className="w-4 h-4 mr-2" />
-                    Sauvegarde
+                    {saving ? "Sauvegarde..." : "Sauvegarde"}
                   </Button>
                 </>
               )}
             </div>
+            </>
+            )}
           </CardContent>
         </Card>
       </main>

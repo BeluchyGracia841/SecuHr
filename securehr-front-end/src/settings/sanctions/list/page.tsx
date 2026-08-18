@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -7,44 +7,28 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Search, MoreVertical, Edit } from "lucide-react"
 import { useNavigate, Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
+import { getSanctions, type Sanction } from "@/service/sanction-service"
 
 export default function SanctionsListPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("")
 
-  // Mock data for sanctions
-  const [sanctions] = useState([
-    {
-      id: 1,
-      code: "AVER",
-      name: "Avertissement",
-      description: "Avertissement écrit pour comportement inapproprié",
-    },
-    {
-      id: 2,
-      code: "SUSP",
-      name: "Suspension",
-      description: "Suspension temporaire sans salaire",
-    },
-    {
-      id: 3,
-      code: "RETR",
-      name: "Rétrogradation",
-      description: "Rétrogradation à un poste inférieur",
-    },
-    {
-      id: 4,
-      code: "LICE",
-      name: "Licenciement",
-      description: "Licenciement pour faute grave",
-    },
-  ])
+  const [sanctions, setSanctions] = useState<Sanction[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getSanctions()
+      .then(setSanctions)
+      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des sanctions"))
+      .finally(() => setLoading(false))
+  }, [])
 
   const filteredSanctions = sanctions.filter(
     (sanction) =>
-      sanction.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sanction.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sanction.description.toLowerCase().includes(searchTerm.toLowerCase()),
+      sanction.sancCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      sanction.sancName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      sanction.sancDescrip.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
   return (
@@ -84,6 +68,7 @@ export default function SanctionsListPage() {
             </div>
           </CardHeader>
           <CardContent>
+            {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
             <Table>
               <TableHeader>
                 <TableRow>
@@ -94,30 +79,44 @@ export default function SanctionsListPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredSanctions.map((sanction) => (
-                  <TableRow key={sanction.id}>
-                    <TableCell className="font-medium">{sanction.code}</TableCell>
-                    <TableCell>{sanction.name}</TableCell>
-                    <TableCell className="max-w-md truncate">{sanction.description}</TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link to={`/settings/sanctions/modify/${sanction.id}`}>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit
-                            </Link>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                      Chargement...
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : filteredSanctions.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                      Aucune sanction trouvée
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredSanctions.map((sanction) => (
+                    <TableRow key={sanction.sancCode}>
+                      <TableCell className="font-medium">{sanction.sancCode}</TableCell>
+                      <TableCell>{sanction.sancName}</TableCell>
+                      <TableCell className="max-w-md truncate">{sanction.sancDescrip}</TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link to={`/settings/sanctions/modify/${sanction.sancCode}`}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                Edit
+                              </Link>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>

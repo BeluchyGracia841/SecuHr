@@ -163,6 +163,19 @@ namespace SecurHR.Services.Implementations
                var exists = await IsDuplicateAsync(s => s.Scode == createDto.Scode);
                if (exists)
                     throw new InvalidOperationException("Un poste avec ce code existe déjà.");
+
+               // La colonne 'Saddress' (adresse dénormalisée) est NOT NULL en base mais n'est
+               // jamais fournie par CreateStationDto - on la calcule à partir de l'adresse liée
+               // (SaddressCode) si disponible, sinon chaîne vide pour respecter la contrainte.
+               if (createDto.SaddressCode.HasValue)
+               {
+                    var address = await _context.Addresses.FindAsync(createDto.SaddressCode.Value);
+                    entity.Saddress = address?.CompleteAddress ?? "";
+               }
+               else
+               {
+                    entity.Saddress = "";
+               }
           }
      }
 }

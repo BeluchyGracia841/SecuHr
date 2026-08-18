@@ -31,6 +31,43 @@ namespace SecurHR.Services.Implementations
                _authService = authService;
           }
 
+          // Surcharge : BaseService.GetAllAsync() interroge UserDb sans .Include(UserInvitation),
+          // or UserResponseDto (FirstName, Email, UserRole...) vient entièrement de la navigation
+          // UserInvitation - sans ce .Include() ces champs remontent tous à null.
+          public override async Task<PagedResultDto<UserResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, string search = "", string filter = "")
+          {
+               var query = _context.UserDbs.Include(u => u.UserInvitation).AsQueryable();
+
+               if (!string.IsNullOrEmpty(search))
+               {
+                    query = query.Where(u =>
+                        u.Username.Contains(search) ||
+                        u.UserInvitation.FirstName.Contains(search) ||
+                        u.UserInvitation.LastName.Contains(search) ||
+                        u.UserInvitation.Email.Contains(search));
+               }
+
+               if (!string.IsNullOrEmpty(filter))
+               {
+                    query = query.Where(u => u.UserInvitation.UserStatus == filter || u.UserInvitation.UserRole == filter);
+               }
+
+               var totalCount = await query.CountAsync();
+               var items = await query
+                   .Skip((page - 1) * pageSize)
+                   .Take(pageSize)
+                   .ToListAsync();
+
+               return new PagedResultDto<UserResponseDto>
+               {
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount,
+                    TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+                    Items = _mapper.Map<System.Collections.Generic.List<UserResponseDto>>(items)
+               };
+          }
+
           public async Task<UserResponseDto> GetUserByUsernameAsync(string username)
           {
                var user = await _context.UserDbs

@@ -84,6 +84,9 @@ builder.Services.AddScoped<IStockReportService, StockReportService>();
 // Services de référence
 builder.Services.AddScoped<IReferenceService, ReferenceService>();
 
+// Administration système (Paramètres Système)
+builder.Services.AddScoped<ISystemSettingsService, SystemSettingsService>();
+
 // ============================================
 // 4. CONFIGURATION DE L'AUTHENTIFICATION JWT
 // ============================================

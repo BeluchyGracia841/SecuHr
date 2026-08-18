@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Loader2, Download, Search } from "lucide-react"
+import { ArrowLeft, Loader2, Download, Search, AlertCircle } from "lucide-react"
 import { systemSettingsService, type AuditLog } from "@/service/system-settings-service"
 
 const CATEGORIES = [
@@ -39,6 +39,7 @@ export default function AuditLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedStatus, setSelectedStatus] = useState("all")
@@ -50,12 +51,14 @@ export default function AuditLogsPage() {
   const loadLogs = async () => {
     try {
       setLoading(true)
+      setError(null)
       const auditLogs = await systemSettingsService.getAuditLogs({
         category: selectedCategory !== "all" ? selectedCategory : undefined,
         limit: 1000,
       })
       setLogs(auditLogs)
     } catch (err) {
+      setError("Erreur lors du chargement des journaux d'audit")
       console.error("Audit logs load error:", err)
     } finally {
       setLoading(false)
@@ -65,6 +68,7 @@ export default function AuditLogsPage() {
   const handleExport = async () => {
     try {
       setExporting(true)
+      setError(null)
       const blob = await systemSettingsService.exportAuditLogs()
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
@@ -73,6 +77,7 @@ export default function AuditLogsPage() {
       a.click()
       URL.revokeObjectURL(url)
     } catch (err) {
+      setError("Erreur lors de l'export des journaux d'audit")
       console.error("Export error:", err)
     } finally {
       setExporting(false)
@@ -137,6 +142,16 @@ export default function AuditLogsPage() {
         </Button>
       </div>
 
+      {/* Messages */}
+      {error && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="pt-6 flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 text-red-600" />
+            <span className="text-red-800">{error}</span>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Filters */}
       <Card>
         <CardHeader>
@@ -146,14 +161,16 @@ export default function AuditLogsPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <Label htmlFor="search">Rechercher</Label>
-              <Input
-                id="search"
-                placeholder="Action, utilisateur, détails..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="mt-2"
-                prefix={<Search className="w-4 h-4" />}
-              />
+              <div className="relative mt-2">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  id="search"
+                  placeholder="Action, utilisateur, détails..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
             </div>
 
             <div>

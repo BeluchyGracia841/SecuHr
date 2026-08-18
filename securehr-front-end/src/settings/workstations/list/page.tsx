@@ -15,13 +15,13 @@ export default function WorkStationListPage() {
   const [workStations, setWorkStations] = useState<WorkStation[]>([])
 
   const [criteria1, setCriteria1] = useState({
-    field: "name",
+    field: "sname",
     operator: "contains",
     value: "",
   })
 
   const [criteria2, setCriteria2] = useState({
-    field: "city",
+    field: "saddress",
     operator: "contains",
     value: "",
   })
@@ -44,15 +44,13 @@ export default function WorkStationListPage() {
   }, [])
 
   const fieldLabels: Record<string, string> = {
-    name: "Poste de travail",
-    contactName: "Contact",
-    contactPhone: "Téléphone",
-    contactEmail: "Email contact",
-    city: "Ville",
-    state: "Région",
-    country: "Pays",
-    openDate: "Date d'ouverture",
-    closeDate: "Date de fermeture",
+    sname: "Poste de travail",
+    scontactName: "Contact",
+    scontactPhone: "Téléphone",
+    scontactEmail: "Email contact",
+    saddress: "Adresse",
+    sopenDate: "Date d'ouverture",
+    closureDate: "Date de fermeture",
   }
 
   const operators: Record<string, string> = {
@@ -64,15 +62,13 @@ export default function WorkStationListPage() {
   }
 
   const fieldOperators: Record<string, string[]> = {
-    name: ["contains", "equals"],
-    contactName: ["contains", "equals"],
-    contactPhone: ["contains", "equals"],
-    contactEmail: ["contains", "equals"],
-    city: ["contains", "equals"],
-    state: ["contains", "equals"],
-    country: ["contains", "equals"],
-    openDate: ["before", "after", "between", "equals"],
-    closeDate: ["before", "after", "between", "equals"],
+    sname: ["contains", "equals"],
+    scontactName: ["contains", "equals"],
+    scontactPhone: ["contains", "equals"],
+    scontactEmail: ["contains", "equals"],
+    saddress: ["contains", "equals"],
+    sopenDate: ["before", "after", "between", "equals"],
+    closureDate: ["before", "after", "between", "equals"],
   }
 
   const applyFilter = (station: any, criteria: any): boolean => {
@@ -110,17 +106,15 @@ export default function WorkStationListPage() {
   }
 
   const downloadExcel = () => {
-    const headers = ["Code", "Nom", "Contact", "Titre", "Téléphone", "Email", "Ville", "Région", "Pays", "Statut"]
+    const headers = ["Code", "Nom", "Contact", "Titre", "Téléphone", "Email", "Adresse", "Statut"]
     const rows = filteredStations.map((s) => [
-      s.code,
-      s.name,
-      s.contactName,
-      s.contactTitle,
-      s.contactPhone,
-      s.contactEmail,
-      s.city,
-      s.state,
-      s.country,
+      s.scode,
+      s.sname,
+      s.scontactName,
+      s.scontactTitle,
+      s.scontactPhone,
+      s.scontactEmail,
+      s.saddress ?? s.address?.completeAddress ?? "",
       s.status,
     ])
 
@@ -268,7 +262,7 @@ export default function WorkStationListPage() {
                   <TableHead className="text-[#001f3f] font-semibold">Contact</TableHead>
                   <TableHead className="text-[#001f3f] font-semibold">Titre</TableHead>
                   <TableHead className="text-[#001f3f] font-semibold">Téléphone</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Ville</TableHead>
+                  <TableHead className="text-[#001f3f] font-semibold">Adresse</TableHead>
                   <TableHead className="text-[#001f3f] font-semibold">Statut</TableHead>
                   <TableHead className="text-[#001f3f] font-semibold">Actions</TableHead>
                 </TableRow>
@@ -289,13 +283,13 @@ export default function WorkStationListPage() {
                   </TableRow>
                 ) : (
                   filteredStations.map((station) => (
-                    <TableRow key={station.id} className="hover:bg-gray-50">
-                      <TableCell className="font-mono text-sm">{station.code}</TableCell>
-                      <TableCell className="font-medium">{station.name}</TableCell>
-                      <TableCell>{station.contactName}</TableCell>
-                      <TableCell>{station.contactTitle}</TableCell>
-                      <TableCell>{station.contactPhone}</TableCell>
-                      <TableCell>{station.city}</TableCell>
+                    <TableRow key={station.scode} className="hover:bg-gray-50">
+                      <TableCell className="font-mono text-sm">{station.scode}</TableCell>
+                      <TableCell className="font-medium">{station.sname}</TableCell>
+                      <TableCell>{station.scontactName}</TableCell>
+                      <TableCell>{station.scontactTitle}</TableCell>
+                      <TableCell>{station.scontactPhone}</TableCell>
+                      <TableCell>{station.saddress ?? station.address?.completeAddress ?? "—"}</TableCell>
                       <TableCell>
                         <span
                           className={`px-2 py-1 rounded text-xs font-medium ${station.status === "Actif" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
@@ -313,10 +307,10 @@ export default function WorkStationListPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
-                              <Link to={`/settings/workstations/modify/${station.id}`}>Modifie</Link>
+                              <Link to={`/settings/workstations/modify/${station.scode}`}>Modifie</Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
-                              <Link to={`/settings/addresses/search`}>Adresse</Link>
+                              <Link to={`/settings/workstations/modify/${station.scode}/adddress`}>Adresse</Link>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

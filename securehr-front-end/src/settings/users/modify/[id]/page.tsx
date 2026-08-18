@@ -1,62 +1,43 @@
 "use client"
 import { useState, useEffect } from "react"
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { User, Edit3, Save, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-
-const mockUser = {
-  id: 1,
-  username: "jdupont",
-  firstName: "Jean",
-  lastName: "Dupont",
-  email: "jean.dupont@example.com",
-  function: "Gestionnaire",
-  rights: "admin",
-  status: "actif",
-}
+import { getUserByUsername, updateUser, type UserInfo, type UserRole, type UserStatus } from "@/service/user-service"
 
 export default function ModifyUserPage() {
-  const params = useParams()
-  const userId = params.id
+  const navigate = useNavigate()
+  const params = useParams<{ id: string }>()
+  const username = params.id ?? ""
 
-  const [userData] = useState(mockUser)
+  const [userData, setUserData] = useState<UserInfo | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [apiError, setApiError] = useState<string | null>(null)
   const [formData, setFormData] = useState({
-    function: mockUser.function,
-    rights: mockUser.rights,
-    status: mockUser.status,
+    fonction: "",
+    userRole: "user" as UserRole,
+    userStatus: "actif" as UserStatus,
   })
 
-  const functions = [
-    "Gestionnaire",
-    "Ressources Humaines",
-    "Comptable",
-    "Employé",
-    "Superviseur",
-    "Directeur",
-    "Assistant",
-  ]
-
-  const userRoles = [
-    { value: "proprio", label: "Propriétaire" },
-    { value: "admin", label: "Administrateur" },
-    { value: "gestion", label: "Gestion" },
-    { value: "lecture", label: "Lecture" },
-  ]
-
   useEffect(() => {
-    console.log("Loading user data for ID:", userId)
-    setFormData({
-      function: userData.function,
-      rights: userData.rights,
-      status: userData.status,
-    })
-  }, [userId, userData])
+    getUserByUsername(username)
+      .then((user) => {
+        setUserData(user)
+        setFormData({
+          fonction: user.fonction,
+          userRole: user.userRole,
+          userStatus: user.userStatus,
+        })
+      })
+      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement de l'utilisateur"))
+      .finally(() => setLoading(false))
+  }, [username])
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -68,46 +49,49 @@ export default function ModifyUserPage() {
 
   const handleSave = async () => {
     setIsSaving(true)
+    setApiError(null)
 
     try {
-      const updatedData = {
-        ...userData,
-        function: formData.function,
-        rights: formData.rights,
-        status: formData.status,
-        updated_at: new Date().toISOString(),
-      }
-
-      console.log("Saving user modifications:", updatedData)
-
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      window.location.href = "/settings/users/list"
-    } catch (error) {
-      console.error("Error saving user modifications:", error)
+      await updateUser(username, formData)
+      navigate("/settings/users/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la sauvegarde")
     } finally {
       setIsSaving(false)
     }
   }
 
   const handleCancel = () => {
-    window.location.href = "/settings/users/list"
+    navigate("/settings/users/list")
   }
 
-  const getRightsLabel = (rights: string) => {
+  const getRightsLabel = (role: string) => {
     const labels: Record<string, string> = {
-      proprio: "Propriétaire",
+      super_admin: "Super Administrateur",
       admin: "Administrateur",
-      gestion: "Gestion",
-      lecture: "Lecture",
+      user: "Utilisateur",
     }
-    return labels[rights] || rights
+    return labels[role] || role
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">Chargement...</p>
+      </div>
+    )
+  }
+
+  if (!userData) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p className="text-sm text-red-500">{apiError ?? "Utilisateur non trouvé"}</p>
+      </div>
+    )
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
-     
-
       <div className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
@@ -117,6 +101,7 @@ export default function ModifyUserPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -146,50 +131,39 @@ export default function ModifyUserPage() {
                 <h3 className="text-lg font-medium text-[#001f3f]">Informations modifiables</h3>
 
                 <div className="space-y-2">
-                  <Label htmlFor="function">Fonction</Label>
+                  <Label htmlFor="fonction">Fonction</Label>
+                  <Input
+                    id="fonction"
+                    value={formData.fonction}
+                    onChange={(e) => handleInputChange("fonction", e.target.value)}
+                    disabled={!isEditing}
+                    className={!isEditing ? "bg-gray-100 cursor-not-allowed" : ""}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="userRole">Droits</Label>
                   <Select
-                    value={formData.function}
-                    onValueChange={(value) => handleInputChange("function", value)}
+                    value={formData.userRole}
+                    onValueChange={(value) => handleInputChange("userRole", value)}
                     disabled={!isEditing}
                   >
                     <SelectTrigger className={!isEditing ? "bg-gray-100 cursor-not-allowed" : ""}>
-                      <SelectValue />
+                      <SelectValue>{getRightsLabel(formData.userRole)}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {functions.map((func) => (
-                        <SelectItem key={func} value={func}>
-                          {func}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="super_admin">Super Administrateur</SelectItem>
+                      <SelectItem value="admin">Administrateur</SelectItem>
+                      <SelectItem value="user">Utilisateur</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="rights">Droits</Label>
+                  <Label htmlFor="userStatus">Statut</Label>
                   <Select
-                    value={formData.rights}
-                    onValueChange={(value) => handleInputChange("rights", value)}
-                    disabled={!isEditing}
-                  >
-                    <SelectTrigger className={!isEditing ? "bg-gray-100 cursor-not-allowed" : ""}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {userRoles.map((role) => (
-                        <SelectItem key={role.value} value={role.value}>
-                          {role.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="status">Statut</Label>
-                  <Select
-                    value={formData.status}
-                    onValueChange={(value) => handleInputChange("status", value)}
+                    value={formData.userStatus}
+                    onValueChange={(value) => handleInputChange("userStatus", value)}
                     disabled={!isEditing}
                   >
                     <SelectTrigger className={!isEditing ? "bg-gray-100 cursor-not-allowed" : ""}>
