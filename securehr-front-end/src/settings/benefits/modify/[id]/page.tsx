@@ -2,35 +2,40 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { Button } from "../../../../components/ui/button"
-import { Input } from "../../../../components/ui/input"
-import { Label } from "../../../../components/ui/label"
-import { Textarea } from "../../../../components/ui/textarea"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { getBenefitById, updateBenefit } from "@/service/benefit-service"
 
 export default function ModifyBenefitPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const benefitId = id as string
+  const benefitCode = Number(id)
 
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
-    benefit_code: "",
-    benefit_name: "",
-    benefit_descrip: "",
-    benefit_eligibility: "",
+    benefitName: "",
+    benefitDescrip: "",
+    benefitEligibility: "",
   })
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   useEffect(() => {
-    // TODO: Fetch benefit data from database
-    // Mock data for now
-    setFormData({
-      benefit_code: benefitId,
-      benefit_name: "Assurance santé",
-      benefit_descrip: "Couverture médicale complète pour l'employé et sa famille",
-      benefit_eligibility: "Employés permanents avec 3 mois d'ancienneté",
-    })
-  }, [benefitId])
+    getBenefitById(benefitCode)
+      .then((benefit) =>
+        setFormData({
+          benefitName: benefit.benefitName,
+          benefitDescrip: benefit.benefitDescrip,
+          benefitEligibility: benefit.benefitEligibility,
+        }),
+      )
+      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement du bénéfice"))
+      .finally(() => setLoading(false))
+  }, [benefitCode])
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -41,9 +46,9 @@ export default function ModifyBenefitPage() {
 
   const validateForm = () => {
     const newErrors: Record<string, boolean> = {}
-    if (!formData.benefit_name.trim()) newErrors.benefit_name = true
-    if (!formData.benefit_descrip.trim()) newErrors.benefit_descrip = true
-    if (!formData.benefit_eligibility.trim()) newErrors.benefit_eligibility = true
+    if (!formData.benefitName.trim()) newErrors.benefitName = true
+    if (!formData.benefitDescrip.trim()) newErrors.benefitDescrip = true
+    if (!formData.benefitEligibility.trim()) newErrors.benefitEligibility = true
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -53,14 +58,22 @@ export default function ModifyBenefitPage() {
     setIsEditing(true)
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateForm()) {
       return
     }
 
-    // TODO: Save to database
-    console.log("Saving benefit:", formData)
-    setIsEditing(false)
+    setSaving(true)
+    setApiError(null)
+    try {
+      await updateBenefit(benefitCode, formData)
+      setIsEditing(false)
+      navigate("/settings/benefits/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du bénéfice")
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleClose = () => {
@@ -73,62 +86,66 @@ export default function ModifyBenefitPage() {
 
       <main className="container mx-auto px-6 py-8">
         <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-sm border p-6">
+          {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Chargement...</p>
+          ) : (
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="benefit_code">Code</Label>
-              <Input id="benefit_code" value={formData.benefit_code} disabled className="bg-gray-50" />
+              <Label htmlFor="benefitCode">Code</Label>
+              <Input id="benefitCode" value={id} disabled className="bg-gray-50" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="benefit_name">
+              <Label htmlFor="benefitName">
                 Nom du Bénéfice <span className="text-red-500">*</span>
               </Label>
               <Input
-                id="benefit_name"
-                value={formData.benefit_name}
-                onChange={(e) => handleChange("benefit_name", e.target.value)}
+                id="benefitName"
+                value={formData.benefitName}
+                onChange={(e) => handleChange("benefitName", e.target.value)}
                 disabled={!isEditing}
-                maxLength={80}
-                className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefit_name ? "border-red-500" : ""}`}
+                maxLength={20}
+                className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefitName ? "border-red-500" : ""}`}
               />
-              {errors.benefit_name && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.benefitName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="benefit_descrip">
+              <Label htmlFor="benefitDescrip">
                 Description <span className="text-red-500">*</span>
               </Label>
               <Textarea
-                id="benefit_descrip"
-                value={formData.benefit_descrip}
-                onChange={(e) => handleChange("benefit_descrip", e.target.value)}
+                id="benefitDescrip"
+                value={formData.benefitDescrip}
+                onChange={(e) => handleChange("benefitDescrip", e.target.value)}
                 disabled={!isEditing}
                 maxLength={120}
                 rows={3}
-                className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefit_descrip ? "border-red-500" : ""}`}
+                className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefitDescrip ? "border-red-500" : ""}`}
               />
               <div className="flex justify-between text-sm text-muted-foreground">
-                {errors.benefit_descrip && <span className="text-red-500">Ce champ est obligatoire</span>}
-                <span className="ml-auto">{formData.benefit_descrip.length}/120</span>
+                {errors.benefitDescrip && <span className="text-red-500">Ce champ est obligatoire</span>}
+                <span className="ml-auto">{formData.benefitDescrip.length}/120</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="benefit_eligibility">
+              <Label htmlFor="benefitEligibility">
                 Éligibilité <span className="text-red-500">*</span>
               </Label>
               <Textarea
-                id="benefit_eligibility"
-                value={formData.benefit_eligibility}
-                onChange={(e) => handleChange("benefit_eligibility", e.target.value)}
+                id="benefitEligibility"
+                value={formData.benefitEligibility}
+                onChange={(e) => handleChange("benefitEligibility", e.target.value)}
                 disabled={!isEditing}
                 maxLength={80}
                 rows={2}
-                className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefit_eligibility ? "border-red-500" : ""}`}
+                className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefitEligibility ? "border-red-500" : ""}`}
               />
               <div className="flex justify-between text-sm text-muted-foreground">
-                {errors.benefit_eligibility && <span className="text-red-500">Ce champ est obligatoire</span>}
-                <span className="ml-auto">{formData.benefit_eligibility.length}/80</span>
+                {errors.benefitEligibility && <span className="text-red-500">Ce champ est obligatoire</span>}
+                <span className="ml-auto">{formData.benefitEligibility.length}/80</span>
               </div>
             </div>
 
@@ -141,12 +158,13 @@ export default function ModifyBenefitPage() {
                   Modifie
                 </Button>
               ) : (
-                <Button onClick={handleSave} className="bg-[#001f3f] hover:bg-[#001f3f]/90">
-                  Sauvegarde
+                <Button onClick={handleSave} disabled={saving} className="bg-[#001f3f] hover:bg-[#001f3f]/90">
+                  {saving ? "Sauvegarde..." : "Sauvegarde"}
                 </Button>
               )}
             </div>
           </div>
+          )}
         </div>
       </main>
     </div>

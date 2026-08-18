@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate, Link } from "react-router-dom"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,57 +8,29 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Search, MoreVertical, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-
-interface Loan {
-  id: number
-  code: string
-  name: string
-  description: string
-  maxAmount: number
-  interestRate: number
-  maxDuration: number
-}
+import { Badge } from "@/components/ui/badge"
+import { getLoans, type Loan } from "@/service/loan-service"
 
 export default function LoansListPage() {
- const navigate = useNavigate() 
+ const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = useState("")
 
-  // Mock data - replace with actual database query
-  const [loans] = useState<Loan[]>([
-    {
-      id: 1,
-      code: "LOAN001",
-      name: "Prêt Personnel",
-      description: "Prêt personnel pour les employés permanents",
-      maxAmount: 5000,
-      interestRate: 5.5,
-      maxDuration: 24,
-    },
-    {
-      id: 2,
-      code: "LOAN002",
-      name: "Avance sur Salaire",
-      description: "Avance sur salaire mensuel",
-      maxAmount: 2000,
-      interestRate: 0,
-      maxDuration: 3,
-    },
-    {
-      id: 3,
-      code: "LOAN003",
-      name: "Prêt Urgence",
-      description: "Prêt d'urgence pour situations exceptionnelles",
-      maxAmount: 3000,
-      interestRate: 3.0,
-      maxDuration: 12,
-    },
-  ])
+  const [loans, setLoans] = useState<Loan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getLoans()
+      .then(setLoans)
+      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des prêts et avances"))
+      .finally(() => setLoading(false))
+  }, [])
 
   const filteredLoans = loans.filter(
     (loan) =>
-      loan.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      loan.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      loan.description.toLowerCase().includes(searchTerm.toLowerCase()),
+      loan.slName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      loan.slDescrip.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      loan.slCategory.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
   const handleEdit = (id: number) => {
@@ -98,6 +70,7 @@ export default function LoansListPage() {
             </div>
           </CardHeader>
           <CardContent>
+            {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
             <div className="mb-6">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -118,28 +91,36 @@ export default function LoansListPage() {
                     <TableHead className="text-white">Code</TableHead>
                     <TableHead className="text-white">Nom</TableHead>
                     <TableHead className="text-white">Description</TableHead>
-                    <TableHead className="text-white">Montant Max</TableHead>
-                    <TableHead className="text-white">Taux d'Intérêt</TableHead>
-                    <TableHead className="text-white">Durée Max (mois)</TableHead>
+                    <TableHead className="text-white">Catégorie</TableHead>
+                    <TableHead className="text-white">Éligibilité</TableHead>
                     <TableHead className="text-white text-right">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredLoans.length === 0 ? (
+                  {loading ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                      <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                        Chargement...
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredLoans.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8 text-gray-500">
                         Aucun prêt ou avance trouvé
                       </TableCell>
                     </TableRow>
                   ) : (
                     filteredLoans.map((loan) => (
-                      <TableRow key={loan.id}>
-                        <TableCell className="font-medium">{loan.code}</TableCell>
-                        <TableCell>{loan.name}</TableCell>
-                        <TableCell className="max-w-xs truncate">{loan.description}</TableCell>
-                        <TableCell>{loan.maxAmount.toLocaleString()} $</TableCell>
-                        <TableCell>{loan.interestRate}%</TableCell>
-                        <TableCell>{loan.maxDuration}</TableCell>
+                      <TableRow key={loan.slCode}>
+                        <TableCell className="font-medium">{loan.slCode}</TableCell>
+                        <TableCell>{loan.slName}</TableCell>
+                        <TableCell className="max-w-xs truncate">{loan.slDescrip}</TableCell>
+                        <TableCell>
+                          <Badge variant={loan.slCategory === "Prêt Interne" ? "default" : "secondary"}>
+                            {loan.slCategory}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="max-w-xs truncate">{loan.slEligibility}</TableCell>
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -148,7 +129,7 @@ export default function LoansListPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(loan.id)}>Edit</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleEdit(loan.slCode)}>Edit</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>

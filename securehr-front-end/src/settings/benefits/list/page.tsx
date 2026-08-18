@@ -1,51 +1,34 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Search, MoreVertical, Edit } from "lucide-react"
-
-interface Benefit {
-    benefit_code: number
-    benefit_name: string
-    benefit_descrip: string
-    benefit_eligibility: string
-}
+import { getBenefits, type Benefit } from "@/service/benefit-service"
 
 export default function BenefitsListPage() {
     const navigate = useNavigate()
     const [searchTerm, setSearchTerm] = useState("")
 
-    // Mock data - replace with actual database query
-    const [benefits] = useState<Benefit[]>([
-        {
-            benefit_code: 1,
-            benefit_name: "Assurance santé",
-            benefit_descrip: "Couverture médicale complète pour l'employé et sa famille",
-            benefit_eligibility: "Employés permanents avec 3 mois d'ancienneté",
-        },
-        {
-            benefit_code: 2,
-            benefit_name: "Plan de retraite",
-            benefit_descrip: "Contribution de l'employeur au plan de retraite",
-            benefit_eligibility: "Tous les employés permanents",
-        },
-        {
-            benefit_code: 3,
-            benefit_name: "Jours de congé supplémentaires",
-            benefit_descrip: "Jours de congé additionnels basés sur l'ancienneté",
-            benefit_eligibility: "Employés avec plus de 5 ans d'ancienneté",
-        },
-    ])
+    const [benefits, setBenefits] = useState<Benefit[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        getBenefits()
+            .then(setBenefits)
+            .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des bénéfices"))
+            .finally(() => setLoading(false))
+    }, [])
 
     const filteredBenefits = benefits.filter(
         (benefit) =>
-            benefit.benefit_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            benefit.benefit_descrip.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            benefit.benefit_eligibility.toLowerCase().includes(searchTerm.toLowerCase()),
+            benefit.benefitName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            benefit.benefitDescrip.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            benefit.benefitEligibility.toLowerCase().includes(searchTerm.toLowerCase()),
     )
 
     const handleEdit = (benefitId: number) => {
@@ -90,6 +73,8 @@ export default function BenefitsListPage() {
                         </div>
                     </div>
 
+                    {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+
                     <div className="border rounded-lg">
                         <Table>
                             <TableHeader>
@@ -102,7 +87,13 @@ export default function BenefitsListPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {filteredBenefits.length === 0 ? (
+                                {loading ? (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                                            Chargement...
+                                        </TableCell>
+                                    </TableRow>
+                                ) : filteredBenefits.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
                                             Aucun bénéfice trouvé
@@ -110,11 +101,11 @@ export default function BenefitsListPage() {
                                     </TableRow>
                                 ) : (
                                     filteredBenefits.map((benefit) => (
-                                        <TableRow key={benefit.benefit_code}>
-                                            <TableCell className="font-medium">{benefit.benefit_code}</TableCell>
-                                            <TableCell>{benefit.benefit_name}</TableCell>
-                                            <TableCell className="max-w-xs truncate">{benefit.benefit_descrip}</TableCell>
-                                            <TableCell className="max-w-xs truncate">{benefit.benefit_eligibility}</TableCell>
+                                        <TableRow key={benefit.benefitCode}>
+                                            <TableCell className="font-medium">{benefit.benefitCode}</TableCell>
+                                            <TableCell>{benefit.benefitName}</TableCell>
+                                            <TableCell className="max-w-xs truncate">{benefit.benefitDescrip}</TableCell>
+                                            <TableCell className="max-w-xs truncate">{benefit.benefitEligibility}</TableCell>
                                             <TableCell>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
@@ -123,7 +114,7 @@ export default function BenefitsListPage() {
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleEdit(benefit.benefit_code)}>
+                                                        <DropdownMenuItem onClick={() => handleEdit(benefit.benefitCode)}>
                                                             <Edit className="w-4 h-4 mr-2" />
                                                             Edit
                                                         </DropdownMenuItem>

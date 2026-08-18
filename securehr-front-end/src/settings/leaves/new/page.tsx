@@ -9,16 +9,20 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Save, X } from "lucide-react"
+import { createLeave } from "@/service/leave-service"
 
 export default function NewLeavePage() {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
+    code: "",
     name: "",
     description: "",
     duration: "",
     paymentTerm: "",
   })
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -29,6 +33,7 @@ export default function NewLeavePage() {
 
   const validateForm = () => {
     const newErrors: Record<string, boolean> = {}
+    if (!formData.code.trim() || formData.code.trim().length !== 4) newErrors.code = true
     if (!formData.name.trim()) newErrors.name = true
     if (!formData.description.trim()) newErrors.description = true
     if (!formData.duration || Number.parseInt(formData.duration) <= 0) newErrors.duration = true
@@ -38,11 +43,25 @@ export default function NewLeavePage() {
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSave = () => {
-    if (validateForm()) {
-      console.log("Saving leave:", formData)
-      // TODO: Save to database
+  const handleSave = async () => {
+    if (!validateForm()) return
+
+    setSaving(true)
+    setApiError(null)
+    try {
+      await createLeave({
+        lvCode: formData.code.trim().toUpperCase(),
+        lvName: formData.name,
+        lvDescrip: formData.description,
+        lvDuration: Number.parseInt(formData.duration),
+        lvPmtTerm: formData.paymentTerm,
+        lvCumulent: 0,
+      })
       navigate("/settings/leaves/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la création du type de congé")
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -51,6 +70,7 @@ export default function NewLeavePage() {
   }
 
   const isFormValid =
+    formData.code.trim().length === 4 &&
     formData.name.trim() &&
     formData.description.trim() &&
     formData.duration &&
@@ -66,6 +86,23 @@ export default function NewLeavePage() {
             <CardTitle className="text-2xl font-bold text-[#001f3f]">Créer un Nouveau Type de Congé</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            {apiError && <p className="text-sm text-red-500">{apiError}</p>}
+            <div className="space-y-2">
+              <Label htmlFor="code">
+                Code <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="code"
+                value={formData.code}
+                onChange={(e) => handleChange("code", e.target.value.toUpperCase())}
+                placeholder="Ex: L001"
+                maxLength={4}
+                className={errors.code ? "border-red-500" : ""}
+              />
+              <p className="text-sm text-muted-foreground">Exactement 4 caractères</p>
+              {errors.code && <p className="text-sm text-red-500">Le code doit comporter exactement 4 caractères</p>}
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="name">
                 Nom du Congé <span className="text-red-500">*</span>
@@ -75,6 +112,7 @@ export default function NewLeavePage() {
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 placeholder="Ex: Congé annuel"
+                maxLength={40}
                 className={errors.name ? "border-red-500" : ""}
               />
               {errors.name && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
@@ -136,11 +174,11 @@ export default function NewLeavePage() {
               </Button>
               <Button
                 onClick={handleSave}
-                disabled={!isFormValid}
+                disabled={!isFormValid || saving}
                 className="bg-[#ff6600] hover:bg-[#ff6600]/90 disabled:opacity-50"
               >
                 <Save className="w-4 h-4 mr-2" />
-                Sauvegarde
+                {saving ? "Sauvegarde..." : "Sauvegarde"}
               </Button>
             </div>
           </CardContent>

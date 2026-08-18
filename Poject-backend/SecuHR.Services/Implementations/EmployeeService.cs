@@ -249,6 +249,74 @@ namespace SecurHR.Services.Implementations
                return true;
           }
 
+          public async Task<PagedResultDto<EmployeeDoctorResponseDto>> GetAllDoctorsAsync(int page = 1, int pageSize = 10, string search = "")
+          {
+               var query = _context.EmployeeDoctorInfos
+                   .Include(d => d.Address)
+                   .AsQueryable();
+
+               if (!string.IsNullOrEmpty(search))
+               {
+                    query = query.Where(d => d.DocName.Contains(search) || d.DocPhone.Contains(search) || d.EmpCode.Contains(search));
+               }
+
+               var totalCount = await query.CountAsync();
+               var items = await query
+                   .OrderBy(d => d.DocName)
+                   .Skip((page - 1) * pageSize)
+                   .Take(pageSize)
+                   .ToListAsync();
+
+               return new PagedResultDto<EmployeeDoctorResponseDto>
+               {
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount,
+                    TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+                    Items = _mapper.Map<List<EmployeeDoctorResponseDto>>(items)
+               };
+          }
+
+          public async Task<EmployeeDoctorResponseDto> GetDoctorByIdAsync(int docCode)
+          {
+               var doctor = await _context.EmployeeDoctorInfos
+                   .Include(d => d.Address)
+                   .FirstOrDefaultAsync(d => d.DocCode == docCode);
+
+               if (doctor == null)
+                    throw new KeyNotFoundException($"Le médecin avec le code {docCode} n'existe pas.");
+
+               return _mapper.Map<EmployeeDoctorResponseDto>(doctor);
+          }
+
+          public async Task<EmployeeDoctorResponseDto> UpdateDoctorAsync(int docCode, CreateEmployeeDoctorDto doctorDto)
+          {
+               var doctor = await _context.EmployeeDoctorInfos.FindAsync(docCode);
+               if (doctor == null)
+                    throw new KeyNotFoundException($"Le médecin avec le code {docCode} n'existe pas.");
+
+               doctor.DocName = doctorDto.DocName;
+               doctor.DocPhone = doctorDto.DocPhone;
+               doctor.AddressCode = doctorDto.AddressCode;
+               doctor.UpdatedAt = DateTime.UtcNow;
+
+               await _context.SaveChangesAsync();
+
+               return await GetDoctorByIdAsync(docCode);
+          }
+
+          public async Task<bool> DeleteDoctorAsync(int docCode)
+          {
+               var doctor = await _context.EmployeeDoctorInfos.FindAsync(docCode);
+               if (doctor == null)
+                    return false;
+
+               _context.EmployeeDoctorInfos.Remove(doctor);
+               await _context.SaveChangesAsync();
+
+               return true;
+          }
+
           public async Task<bool> AddEmployeeDependentAsync(string empCode, CreateEmployeeDependentDto dependentDto)
           {
                var employee = await _dbSet.FindAsync(empCode);

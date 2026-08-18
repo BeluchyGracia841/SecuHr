@@ -1,160 +1,135 @@
-import React, { useState } from "react"
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
+import { createLoan } from "@/service/loan-service"
 
 export default function NewLoanPage() {
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    maxAmount: "",
-    interestRate: "",
-    maxDuration: "",
+    slName: "",
+    slDescrip: "",
+    slCategory: "",
+    slEligibility: "",
   })
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: false }))
+  const handleChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: false }))
   }
 
   const validateForm = () => {
     const newErrors: Record<string, boolean> = {}
-    if (!formData.name.trim()) newErrors.name = true
-    if (!formData.description.trim()) newErrors.description = true
-    if (!formData.maxAmount || Number(formData.maxAmount) <= 0) newErrors.maxAmount = true
-    if (!formData.interestRate || Number(formData.interestRate) < 0) newErrors.interestRate = true
-    if (!formData.maxDuration || Number(formData.maxDuration) <= 0) newErrors.maxDuration = true
+    if (!formData.slName.trim()) newErrors.slName = true
+    if (!formData.slDescrip.trim()) newErrors.slDescrip = true
+    if (!formData.slCategory) newErrors.slCategory = true
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateForm()) return
 
-    // TODO: Save to backend
-    console.log("Saving loan:", formData)
-
-    // Redirect to list page
-    navigate("/settings/loans/list")
+    setSaving(true)
+    setApiError(null)
+    try {
+      await createLoan(formData)
+      navigate("/settings/loans/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la création du prêt/avance")
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleCancel = () => {
     navigate("/settings/loans/list")
   }
 
-  const isFormValid =
-    formData.name.trim() &&
-    formData.description.trim() &&
-    formData.maxAmount &&
-    Number(formData.maxAmount) > 0 &&
-    formData.interestRate &&
-    Number(formData.interestRate) >= 0 &&
-    formData.maxDuration &&
-    Number(formData.maxDuration) > 0
+  const isFormValid = formData.slName.trim() && formData.slDescrip.trim() && formData.slCategory
 
   return (
     <div className="min-h-screen bg-gray-50">
 
       <main className="container mx-auto px-6 py-8">
-        <Card className="max-w-3xl mx-auto">
+        <Card className="max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-[#001f3f]">
               Créer un Nouveau Prêt ou Avance sur Salaire
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             <form className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slName" className="text-[#001f3f] font-semibold">
                   Nom du Prêt/Avance *
                 </Label>
                 <Input
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
+                  id="slName"
+                  value={formData.slName}
+                  onChange={(e) => handleChange("slName", e.target.value)}
                   placeholder="Ex: Prêt Personnel"
-                  className={errors.name ? "border-red-500" : ""}
+                  maxLength={20}
+                  className={errors.slName ? "border-red-500" : ""}
                 />
-                {errors.name && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                {errors.slName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slDescrip" className="text-[#001f3f] font-semibold">
                   Description *
                 </Label>
                 <Textarea
-                  id="description"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleChange}
+                  id="slDescrip"
+                  value={formData.slDescrip}
+                  onChange={(e) => handleChange("slDescrip", e.target.value)}
                   placeholder="Décrivez le type de prêt ou avance..."
                   rows={4}
-                  className={errors.description ? "border-red-500" : ""}
+                  maxLength={120}
+                  className={errors.slDescrip ? "border-red-500" : ""}
                 />
-                {errors.description && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                <p className="text-sm text-muted-foreground">{formData.slDescrip.length}/120 caractères</p>
+                {errors.slDescrip && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="maxAmount" className="text-[#001f3f] font-semibold">
-                    Montant Maximum ($) *
-                  </Label>
-                  <Input
-                    id="maxAmount"
-                    name="maxAmount"
-                    type="number"
-                    min="0"
-                    step="100"
-                    value={formData.maxAmount}
-                    onChange={handleChange}
-                    placeholder="5000"
-                    className={errors.maxAmount ? "border-red-500" : ""}
-                  />
-                  {errors.maxAmount && <p className="text-sm text-red-500">Montant invalide</p>}
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="slCategory" className="text-[#001f3f] font-semibold">
+                  Catégorie *
+                </Label>
+                <Select value={formData.slCategory} onValueChange={(value) => handleChange("slCategory", value)}>
+                  <SelectTrigger className={errors.slCategory ? "border-red-500" : ""}>
+                    <SelectValue placeholder="Sélectionnez..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Prêt Interne">Prêt Interne</SelectItem>
+                    <SelectItem value="Prêt Externe">Prêt Externe</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.slCategory && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="interestRate" className="text-[#001f3f] font-semibold">
-                    Taux d'Intérêt (%) *
-                  </Label>
-                  <Input
-                    id="interestRate"
-                    name="interestRate"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={formData.interestRate}
-                    onChange={handleChange}
-                    placeholder="5.5"
-                    className={errors.interestRate ? "border-red-500" : ""}
-                  />
-                  {errors.interestRate && <p className="text-sm text-red-500">Taux invalide</p>}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="maxDuration" className="text-[#001f3f] font-semibold">
-                    Durée Maximum (mois) *
-                  </Label>
-                  <Input
-                    id="maxDuration"
-                    name="maxDuration"
-                    type="number"
-                    min="1"
-                    value={formData.maxDuration}
-                    onChange={handleChange}
-                    placeholder="24"
-                    className={errors.maxDuration ? "border-red-500" : ""}
-                  />
-                  {errors.maxDuration && <p className="text-sm text-red-500">Durée invalide</p>}
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="slEligibility" className="text-[#001f3f] font-semibold">
+                  Éligibilité
+                </Label>
+                <Textarea
+                  id="slEligibility"
+                  value={formData.slEligibility}
+                  onChange={(e) => handleChange("slEligibility", e.target.value)}
+                  placeholder="Conditions d'éligibilité (optionnel)..."
+                  rows={2}
+                  maxLength={80}
+                />
+                <p className="text-sm text-muted-foreground">{formData.slEligibility.length}/80 caractères</p>
               </div>
 
               <div className="flex justify-end space-x-4 pt-6">
@@ -169,10 +144,10 @@ export default function NewLoanPage() {
                 <Button
                   type="button"
                   onClick={handleSave}
-                  disabled={!isFormValid}
+                  disabled={!isFormValid || saving}
                   className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white disabled:opacity-50"
                 >
-                  Sauvegarder
+                  {saving ? "Sauvegarde..." : "Sauvegarder"}
                 </Button>
               </div>
             </form>

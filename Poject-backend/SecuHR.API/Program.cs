@@ -4,7 +4,6 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 //using SecuHR.Core.Interfaces.Services;
 using SecuHR.Data;
-using SecuHR.Interfaces;
 using SecuHR.Services.Implementations;
 //using SecuHR.Services.Mappings;
 using SecurHR.Core.Interfaces.Services;
@@ -84,6 +83,9 @@ builder.Services.AddScoped<IStockReportService, StockReportService>();
 
 // Services de référence
 builder.Services.AddScoped<IReferenceService, ReferenceService>();
+
+// Administration système (Paramètres Système)
+builder.Services.AddScoped<ISystemSettingsService, SystemSettingsService>();
 
 // ============================================
 // 4. CONFIGURATION DE L'AUTHENTIFICATION JWT

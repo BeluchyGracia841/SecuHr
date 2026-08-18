@@ -1,43 +1,119 @@
-// src/services/department-service.ts
-import axios from "axios"
+// Service de gestion des départements - connecté au vrai backend (DepartmentController.cs)
+import axiosInstance from "@/api/axiosInstance";
 
-// Define the type structure based on your table
+const API_BASE = "/Department";
+
+// Forme exacte attendue/renvoyée par le backend (DepartmentResponseDto), après conversion
+// camelCase par axiosInstance.
 export interface Department {
-  dept_code?: number        // Primary key (auto-incremented by DB)
-  dept_name: string         // Department name
-  dept_descrip: string      // Department description (main mission)
-  dept_status: "Actif" | "Fermé"  // Status (default: Actif)
-  dept_lead?: string        // Employee leading the department (optional)
+  deptCode: number;
+  deptName: string;
+  deptDescrip: string;
+  deptStatus: "Actif" | "Fermé";
+  deptLead?: string;
+  branchId?: number;
+  branchName?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-// Base API URL (change according to your backend)
-const API_URL = "http://localhost:5000/api/departments"
+export type CreateDepartmentInput = Omit<
+  Department,
+  "deptCode" | "branchName" | "createdAt" | "updatedAt"
+>;
+export type UpdateDepartmentInput = Partial<CreateDepartmentInput>;
 
-// Get all departments
-export const getDepartments = async (): Promise<Department[]> => {
-  const response = await axios.get(API_URL)
-  return response.data
+interface ApiResponse<T> {
+  success: boolean;
+  message: string | null;
+  data: T;
 }
 
-// Get one department by code
-export const getDepartmentById = async (dept_code: number): Promise<Department> => {
-  const response = await axios.get(`${API_URL}/${dept_code}`)
-  return response.data
+interface PagedResult<T> {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  items: T[];
 }
 
-// Add a new department
-export const addDepartment = async (department: Department): Promise<Department> => {
-  const response = await axios.post(API_URL, department)
-  return response.data
-}
+// GET /api/Department
+export const getDepartments = async (params?: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  filter?: string;
+}): Promise<Department[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<PagedResult<Department>>>(
+    API_BASE,
+    {
+      params: {
+        page: params?.page ?? 1,
+        pageSize: params?.pageSize ?? 100,
+        search: params?.search ?? "",
+        filter: params?.filter ?? "",
+      },
+    },
+  );
+  return data.data.items;
+};
 
-// Update an existing department
-export const updateDepartment = async (dept_code: number, department: Department): Promise<Department> => {
-  const response = await axios.put(`${API_URL}/${dept_code}`, department)
-  return response.data
-}
+// GET /api/Department/{id}
+export const getDepartmentById = async (deptCode: number): Promise<Department> => {
+  const { data } = await axiosInstance.get<ApiResponse<Department>>(
+    `${API_BASE}/${deptCode}`,
+  );
+  return data.data;
+};
 
-// Delete a department (optional if business allows)
-export const deleteDepartment = async (dept_code: number): Promise<void> => {
-  await axios.delete(`${API_URL}/${dept_code}`)
-}
+// POST /api/Department (nécessite le rôle super_admin ou admin côté backend)
+export const createDepartment = async (
+  department: CreateDepartmentInput,
+): Promise<Department> => {
+  const { data } = await axiosInstance.post<ApiResponse<Department>>(
+    API_BASE,
+    department,
+  );
+  return data.data;
+};
+
+// PUT /api/Department/{id} (nécessite le rôle super_admin ou admin côté backend)
+export const updateDepartment = async (
+  deptCode: number,
+  department: UpdateDepartmentInput,
+): Promise<Department> => {
+  const { data } = await axiosInstance.put<ApiResponse<Department>>(
+    `${API_BASE}/${deptCode}`,
+    department,
+  );
+  return data.data;
+};
+
+// PATCH /api/Department/{id}/status (nécessite le rôle super_admin ou admin côté backend)
+export const updateDepartmentStatus = async (
+  deptCode: number,
+  status: "Actif" | "Fermé",
+): Promise<void> => {
+  await axiosInstance.patch(`${API_BASE}/${deptCode}/status`, { status });
+};
+
+// PATCH /api/Department/{id}/lead (nécessite le rôle super_admin ou admin côté backend)
+export const assignDepartmentLead = async (
+  deptCode: number,
+  leadName: string,
+): Promise<void> => {
+  await axiosInstance.patch(`${API_BASE}/${deptCode}/lead`, { leadName });
+};
+
+// DELETE /api/Department/{id} (nécessite le rôle super_admin côté backend)
+export const deleteDepartment = async (deptCode: number): Promise<void> => {
+  await axiosInstance.delete(`${API_BASE}/${deptCode}`);
+};
+
+// GET /api/Department/{id}/employee-count
+export const getDepartmentEmployeeCount = async (deptCode: number): Promise<number> => {
+  const { data } = await axiosInstance.get<ApiResponse<{ count: number }>>(
+    `${API_BASE}/${deptCode}/employee-count`,
+  );
+  return data.data.count;
+};

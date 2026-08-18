@@ -8,15 +8,18 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
+import { createFunction } from "@/service/function-service"
 
 export default function NewFunctionPage() {
     const navigate = useNavigate()
 
     const [formData, setFormData] = useState({
-        funct_name: "",
-        funct_descrip: "",
+        funcName: "",
+        funcDescrip: "",
     })
     const [errors, setErrors] = useState<Record<string, boolean>>({})
+    const [saving, setSaving] = useState(false)
+    const [apiError, setApiError] = useState<string | null>(null)
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target
@@ -30,30 +33,35 @@ export default function NewFunctionPage() {
     const validateForm = () => {
         const newErrors: Record<string, boolean> = {}
 
-        if (!formData.funct_name.trim()) {
-            newErrors.funct_name = true
+        if (!formData.funcName.trim()) {
+            newErrors.funcName = true
         }
-        if (!formData.funct_descrip.trim()) {
-            newErrors.funct_descrip = true
+        if (!formData.funcDescrip.trim()) {
+            newErrors.funcDescrip = true
         }
-        if (formData.funct_descrip.length > 200) {
-            newErrors.funct_descrip = true
+        if (formData.funcDescrip.length > 120) {
+            newErrors.funcDescrip = true
         }
 
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
     }
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!validateForm()) {
             return
         }
 
-        // TODO: Save to database
-        console.log("Saving function:", formData)
-
-
-        navigate("/settings/functions/list")
+        setSaving(true)
+        setApiError(null)
+        try {
+            await createFunction(formData)
+            navigate("/settings/functions/list")
+        } catch (err: any) {
+            setApiError(err.response?.data?.message ?? "Erreur lors de la création de la fonction")
+        } finally {
+            setSaving(false)
+        }
     }
 
     const handleCancel = () => {
@@ -61,7 +69,7 @@ export default function NewFunctionPage() {
     }
 
     const isFormValid =
-        formData.funct_name.trim() && formData.funct_descrip.trim() && formData.funct_descrip.length <= 200
+        formData.funcName.trim() && formData.funcDescrip.trim() && formData.funcDescrip.length <= 120
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -69,42 +77,44 @@ export default function NewFunctionPage() {
                 <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-sm border p-8">
                     <h2 className="text-2xl font-semibold text-[#001f3f] mb-6">Créer une Nouvelle Fonction</h2>
 
+                    {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
+
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <Label htmlFor="funct_name" className="text-[#001f3f] font-medium">
+                            <Label htmlFor="funcName" className="text-[#001f3f] font-medium">
                                 Nom de la Fonction <span className="text-red-500">*</span>
                             </Label>
                             <Input
-                                id="funct_name"
-                                name="funct_name"
-                                value={formData.funct_name}
+                                id="funcName"
+                                name="funcName"
+                                value={formData.funcName}
                                 onChange={handleChange}
                                 placeholder="Ex: Agent de Sécurité"
                                 maxLength={80}
-                                className={errors.funct_name ? "border-red-500" : ""}
+                                className={errors.funcName ? "border-red-500" : ""}
                             />
-                            {errors.funct_name && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                            {errors.funcName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="funct_descrip" className="text-[#001f3f] font-medium">
+                            <Label htmlFor="funcDescrip" className="text-[#001f3f] font-medium">
                                 Description <span className="text-red-500">*</span>
                             </Label>
                             <Textarea
-                                id="funct_descrip"
-                                name="funct_descrip"
-                                value={formData.funct_descrip}
+                                id="funcDescrip"
+                                name="funcDescrip"
+                                value={formData.funcDescrip}
                                 onChange={handleChange}
-                                placeholder="Description des principales responsabilités du rôle (max 200 caractères)"
-                                maxLength={200}
+                                placeholder="Description des principales responsabilités du rôle (max 120 caractères)"
+                                maxLength={120}
                                 rows={4}
-                                className={errors.funct_descrip ? "border-red-500" : ""}
+                                className={errors.funcDescrip ? "border-red-500" : ""}
                             />
                             <div className="flex justify-between items-center">
-                                {errors.funct_descrip && (
-                                    <p className="text-sm text-red-500">Ce champ est obligatoire (max 200 caractères)</p>
+                                {errors.funcDescrip && (
+                                    <p className="text-sm text-red-500">Ce champ est obligatoire (max 120 caractères)</p>
                                 )}
-                                <p className="text-sm text-muted-foreground ml-auto">{formData.funct_descrip.length}/200 caractères</p>
+                                <p className="text-sm text-muted-foreground ml-auto">{formData.funcDescrip.length}/120 caractères</p>
                             </div>
                         </div>
                     </div>
@@ -115,10 +125,10 @@ export default function NewFunctionPage() {
                         </Button>
                         <Button
                             onClick={handleSave}
-                            disabled={!isFormValid}
+                            disabled={!isFormValid || saving}
                             className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Sauvegarde
+                            {saving ? "Sauvegarde..." : "Sauvegarde"}
                         </Button>
                     </div>
                 </div>

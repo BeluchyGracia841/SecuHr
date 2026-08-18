@@ -1,198 +1,223 @@
-// src/service/workstation-service.ts
-import axiosInstance from "../api/axiosInstance"
+// Service de gestion des postes de travail - connecté au vrai backend (StationController.cs)
+import axiosInstance from "@/api/axiosInstance";
+import type { Address } from "@/service/address-service";
 
+const API_BASE = "/Station";
+
+// Forme exacte attendue/renvoyée par le backend (StationResponseDto), après conversion
+// camelCase par axiosInstance.
 export interface WorkStation {
-  id: number
-  code: string
-  name: string
-  contactName: string
-  contactTitle: string
-  contactPhone: string
-  contactEmail: string
-  city: string
-  state: string
-  country: string
-  openDate: string
-  closeDate: string | null
-  status: "Actif" | "Inactif"
+  scode: string; // clé primaire, 6 caractères max
+  sname: string;
+  scontactName: string;
+  scontactTitle: string;
+  scontactPhone: string;
+  scontactEmail?: string;
+  sopenDate: string; // date ISO
+  saddressCode?: number;
+  saddress?: string;
+  address?: Address;
+  status: "Actif" | "Inactif";
+  closureDate?: string;
+  branchId?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-// Mock data for testing
-const MOCK_WORKSTATIONS: WorkStation[] = [
-  {
-    id: 1,
-    code: "HQ0001",
-    name: "Siège Social - Principal",
-    contactName: "Marie Leclerc",
-    contactTitle: "Gestionnaire",
-    contactPhone: "509 4676-1234",
-    contactEmail: "marie@company.com",
-    city: "Port-au-Prince",
-    state: "QC",
-    country: "Haiti",
-    openDate: "2020-01-15",
-    closeDate: null,
-    status: "Actif",
-  },
-  {
-    id: 2,
-    code: "NOR0001",
-    name: "Bureau Sud - Haiti",
-    contactName: "Pierre Tremblay",
-    contactTitle: "Superviseur",
-    contactPhone: "509 3418-555",
-    contactEmail: "pierre@company.com",
-    city: "Les Cayes",
-    state: "QC",
-    country: "Haiti",
-    openDate: "2019-06-20",
-    closeDate: null,
-    status: "Actif",
-  },
-  {
-    id: 3,
-    code: "CLI0001",
-    name: "Client ABC - Haiti",
-    contactName: "Sophie Gagnon",
-    contactTitle: "Coordinatrice",
-    contactPhone: "509 4676-1234",
-    contactEmail: "sophie@company.com",
-    city: "Cap-Haïtien",
-    state: "QC",
-    country: "Haiti",
-    openDate: "2021-03-10",
-    closeDate: null,
-    status: "Actif",
-  },
-  {
-    id: 4,
-    code: "EST0001",
-    name: "Bureau Est - Haiti",
-    contactName: "Jean Martin",
-    contactTitle: "Directeur",
-    contactPhone: "509 4676-1234",
-    contactEmail: "jean@company.com",
-    city: "Jacmel",
-    state: "QC",
-    country: "Haiti",
-    openDate: "2022-01-01",
-    closeDate: null,
-    status: "Actif",
-  },
-  {
-    id: 5,
-    code: "OLD0001",
-    name: "Ancien Bureau - Fermé",
-    contactName: "N/A",
-    contactTitle: "N/A",
-    contactPhone: "N/A",
-    contactEmail: "N/A",
-    city: "Toronto",
-    state: "ON",
-    country: "Haiti",
-    openDate: "2015-03-01",
-    closeDate: "2020-12-31",
-    status: "Inactif",
-  },
-]
+export type CreateWorkStationInput = Omit<
+  WorkStation,
+  "saddress" | "address" | "branchId" | "createdAt" | "updatedAt"
+>;
+export type UpdateWorkStationInput = Partial<
+  Omit<CreateWorkStationInput, "scode">
+>;
 
-// Toggle for using mock data (set to false when API is ready)
-const USE_MOCK_DATA = true
-
-// GET ALL
-export const getWorkStations = async (): Promise<WorkStation[]> => {
-  if (USE_MOCK_DATA) {
-    return MOCK_WORKSTATIONS
-  }
-  const res = await axiosInstance.get("/workstations")
-  return res.data
+interface ApiResponse<T> {
+  success: boolean;
+  message: string | null;
+  data: T;
 }
 
-// GET ONE
-export const getWorkStationById = async (id: number): Promise<WorkStation> => {
-  if (USE_MOCK_DATA) {
-    const station = MOCK_WORKSTATIONS.find((w) => w.id === id)
-    if (!station) throw new Error("Poste de travail non trouvé")
-    return station
-  }
-  const res = await axiosInstance.get(`/workstations/${id}`)
-  return res.data
+interface PagedResult<T> {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  items: T[];
 }
 
-// CREATE
-export const createWorkStation = async (data: Omit<WorkStation, "id">): Promise<WorkStation> => {
-  if (USE_MOCK_DATA) {
-    const newStation: WorkStation = {
-      ...data,
-      id: Math.max(...MOCK_WORKSTATIONS.map((w) => w.id)) + 1,
-    }
-    return newStation
-  }
-  const res = await axiosInstance.post("/workstations", data)
-  return res.data
-}
+// GET /api/Station
+export const getWorkStations = async (params?: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  filter?: string;
+}): Promise<WorkStation[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<PagedResult<WorkStation>>>(
+    API_BASE,
+    {
+      params: {
+        page: params?.page ?? 1,
+        pageSize: params?.pageSize ?? 100,
+        search: params?.search ?? "",
+        filter: params?.filter ?? "",
+      },
+    },
+  );
+  return data.data.items;
+};
 
-// UPDATE
-export const updateWorkStation = async (id: number, data: Partial<WorkStation>): Promise<WorkStation> => {
-  if (USE_MOCK_DATA) {
-    const station = MOCK_WORKSTATIONS.find((w) => w.id === id)
-    if (!station) throw new Error("Poste de travail non trouvé")
-    return { ...station, ...data }
-  }
-  const res = await axiosInstance.put(`/workstations/${id}`, data)
-  return res.data
-}
+// GET /api/Station/{code}
+export const getWorkStationById = async (
+  code: string,
+): Promise<WorkStation> => {
+  const { data } = await axiosInstance.get<ApiResponse<WorkStation>>(
+    `${API_BASE}/${code}`,
+  );
+  return data.data;
+};
 
-// DELETE
-export const deleteWorkStation = async (id: number): Promise<void> => {
-  if (USE_MOCK_DATA) {
-    const index = MOCK_WORKSTATIONS.findIndex((w) => w.id === id)
-    if (index === -1) throw new Error("Poste de travail non trouvé")
-    return
-  }
-  await axiosInstance.delete(`/workstations/${id}`)
-}
+// GET /api/Station/status/{status}
+export const getWorkStationsByStatus = async (
+  status: string,
+  params?: { page?: number; pageSize?: number },
+): Promise<WorkStation[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<PagedResult<WorkStation>>>(
+    `${API_BASE}/status/${status}`,
+    {
+      params: {
+        page: params?.page ?? 1,
+        pageSize: params?.pageSize ?? 100,
+      },
+    },
+  );
+  return data.data.items;
+};
 
-// SEARCH WITH CRITERIA
+// GET /api/Station/branch/{branchId}
+export const getWorkStationsByBranch = async (
+  branchId: number,
+  params?: { page?: number; pageSize?: number },
+): Promise<WorkStation[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<PagedResult<WorkStation>>>(
+    `${API_BASE}/branch/${branchId}`,
+    {
+      params: {
+        page: params?.page ?? 1,
+        pageSize: params?.pageSize ?? 100,
+      },
+    },
+  );
+  return data.data.items;
+};
+
+// GET /api/Station/{code}/employee-count
+export const getWorkStationEmployeeCount = async (
+  code: string,
+): Promise<number> => {
+  const { data } = await axiosInstance.get<ApiResponse<number>>(
+    `${API_BASE}/${code}/employee-count`,
+  );
+  return data.data;
+};
+
+// POST /api/Station (nécessite le rôle super_admin ou admin côté backend)
+export const createWorkStation = async (
+  station: CreateWorkStationInput,
+): Promise<WorkStation> => {
+  const { data } = await axiosInstance.post<ApiResponse<WorkStation>>(
+    API_BASE,
+    station,
+  );
+  return data.data;
+};
+
+// PUT /api/Station/{code} (nécessite le rôle super_admin ou admin côté backend)
+export const updateWorkStation = async (
+  code: string,
+  station: UpdateWorkStationInput,
+): Promise<WorkStation> => {
+  const { data } = await axiosInstance.put<ApiResponse<WorkStation>>(
+    `${API_BASE}/${code}`,
+    station,
+  );
+  return data.data;
+};
+
+// PATCH /api/Station/{code}/status (nécessite le rôle super_admin ou admin côté backend)
+export const updateWorkStationStatus = async (
+  code: string,
+  status: "Actif" | "Inactif",
+): Promise<void> => {
+  await axiosInstance.patch(`${API_BASE}/${code}/status`, { status });
+};
+
+// POST /api/Station/{code}/assign/{empCode} (nécessite le rôle super_admin ou admin côté backend)
+export const assignEmployeeToStation = async (
+  code: string,
+  empCode: string,
+): Promise<void> => {
+  await axiosInstance.post(`${API_BASE}/${code}/assign/${empCode}`);
+};
+
+// DELETE /api/Station/{code}/assign/{empCode} (nécessite le rôle super_admin ou admin côté backend)
+export const removeEmployeeFromStation = async (
+  code: string,
+  empCode: string,
+): Promise<void> => {
+  await axiosInstance.delete(`${API_BASE}/${code}/assign/${empCode}`);
+};
+
+// DELETE /api/Station/{code} (nécessite le rôle super_admin côté backend)
+export const deleteWorkStation = async (code: string): Promise<void> => {
+  await axiosInstance.delete(`${API_BASE}/${code}`);
+};
+
+// SEARCH WITH CRITERIA (filtrage client, pas d'équivalent backend dédié)
 export interface WorkStationSearchCriteria {
-  field: string
-  operator: string
-  value: string
+  field: string;
+  operator: string;
+  value: string;
 }
 
 export const searchWorkStations = async (
   criteria1: WorkStationSearchCriteria,
   criteria2: WorkStationSearchCriteria,
-  logicalOperator: "and" | "or"
+  logicalOperator: "and" | "or",
 ): Promise<WorkStation[]> => {
-  const stations = await getWorkStations()
+  const stations = await getWorkStations();
 
-  const applyFilter = (station: WorkStation, criteria: WorkStationSearchCriteria): boolean => {
-    const value = station[criteria.field as keyof WorkStation]?.toString().toLowerCase() || ""
-    const searchValue = criteria.value.toLowerCase()
+  const applyFilter = (
+    station: WorkStation,
+    criteria: WorkStationSearchCriteria,
+  ): boolean => {
+    const value =
+      station[criteria.field as keyof WorkStation]?.toString().toLowerCase() ||
+      "";
+    const searchValue = criteria.value.toLowerCase();
 
     switch (criteria.operator) {
       case "contains":
-        return value.includes(searchValue)
+        return value.includes(searchValue);
       case "equals":
-        return value === searchValue
+        return value === searchValue;
       case "before":
-        return new Date(value) < new Date(criteria.value)
+        return new Date(value) < new Date(criteria.value);
       case "after":
-        return new Date(value) > new Date(criteria.value)
+        return new Date(value) > new Date(criteria.value);
       default:
-        return true
+        return true;
     }
-  }
+  };
 
   return stations.filter((station) => {
-    const filter1 = applyFilter(station, criteria1)
-    const filter2 = applyFilter(station, criteria2)
+    const filter1 = applyFilter(station, criteria1);
+    const filter2 = applyFilter(station, criteria2);
 
     if (logicalOperator === "and") {
-      return filter1 && filter2
+      return filter1 && filter2;
     } else {
-      return filter1 || filter2
+      return filter1 || filter2;
     }
-  })
-}
+  });
+};

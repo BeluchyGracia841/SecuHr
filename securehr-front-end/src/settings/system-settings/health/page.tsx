@@ -22,22 +22,27 @@ export default function SystemHealthPage() {
   const [health, setHealth] = useState<SystemHealth | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    loadHealth()
-    const interval = setInterval(loadHealth, 30000)
+    loadHealth(true)
+    const interval = setInterval(() => loadHealth(false), 30000)
     return () => clearInterval(interval)
   }, [])
 
-  const loadHealth = async () => {
+  const loadHealth = async (isInitial: boolean) => {
     try {
-      setRefreshing(true)
+      if (isInitial) setLoading(true)
+      else setRefreshing(true)
+      setError(null)
       const healthData = await systemSettingsService.getSystemHealth()
       setHealth(healthData)
     } catch (err) {
+      setError("Erreur lors du chargement de l'état du système")
       console.error("Health check error:", err)
     } finally {
-      setRefreshing(false)
+      if (isInitial) setLoading(false)
+      else setRefreshing(false)
     }
   }
 
@@ -78,14 +83,14 @@ export default function SystemHealthPage() {
     }
   }
 
-  const getUsageColor = (usage: number) => {
-    if (usage >= 90) return "destructive"
-    if (usage >= 75) return "warning"
-    return "default"
+  const getUsageColor = (usage: number): { variant: "destructive" | "secondary" | "default"; label: string } => {
+    if (usage >= 90) return { variant: "destructive", label: "Critique" }
+    if (usage >= 75) return { variant: "secondary", label: "Attention" }
+    return { variant: "default", label: "Optimal" }
   }
 
   const handleRefresh = () => {
-    loadHealth()
+    loadHealth(false)
   }
 
   if (loading && !health) {
@@ -126,6 +131,16 @@ export default function SystemHealthPage() {
         </Button>
       </div>
 
+      {/* Messages */}
+      {error && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="pt-6 flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 text-red-600" />
+            <span className="text-red-800">{error}</span>
+          </CardContent>
+        </Card>
+      )}
+
       {/* System Status */}
       {health && (
         <Card className={`border-2 ${statusInfo.borderColor}`}>
@@ -150,7 +165,12 @@ export default function SystemHealthPage() {
           {/* Disk Usage */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Utilisation Disque</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Utilisation Disque</CardTitle>
+                <Badge variant={getUsageColor(health.diskUsage).variant}>
+                  {getUsageColor(health.diskUsage).label}
+                </Badge>
+              </div>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-end justify-between">
@@ -179,7 +199,12 @@ export default function SystemHealthPage() {
           {/* Memory Usage */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Utilisation Mémoire</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Utilisation Mémoire</CardTitle>
+                <Badge variant={getUsageColor(health.memoryUsage).variant}>
+                  {getUsageColor(health.memoryUsage).label}
+                </Badge>
+              </div>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-end justify-between">

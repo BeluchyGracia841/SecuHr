@@ -6,28 +6,35 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { getSanctionById, updateSanction } from "@/service/sanction-service"
 
 export default function ModifySanctionPage() {
   const navigate = useNavigate()
-  const { id } = useParams<{ id: string }>() 
+  const { id } = useParams<{ id: string }>()
+  const sancCode = id as string
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
-    code: "",
-    name: "",
-    description: "",
+    sancName: "",
+    sancDescrip: "",
+    sancValue: 0,
   })
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Mock fetch - replace with API call
-    const mockSanction = {
-      code: "AVER",
-      name: "Avertissement",
-      description: "Avertissement écrit pour comportement inapproprié",
-    }
-
-    console.log("Editing sanction ID:", id)
-    setFormData(mockSanction)
-  }, [id])
+    if (!sancCode) return
+    getSanctionById(sancCode)
+      .then((sanction) =>
+        setFormData({
+          sancName: sanction.sancName,
+          sancDescrip: sanction.sancDescrip,
+          sancValue: sanction.sancValue,
+        }),
+      )
+      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement de la sanction"))
+      .finally(() => setLoading(false))
+  }, [sancCode])
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -37,10 +44,18 @@ export default function ModifySanctionPage() {
     setIsEditing(true)
   }
 
-  const handleSave = () => {
-    console.log("Saving sanction:", formData)
-    // API call to save data here
-    setIsEditing(false)
+  const handleSave = async () => {
+    setSaving(true)
+    setApiError(null)
+    try {
+      await updateSanction(sancCode, formData)
+      setIsEditing(false)
+      navigate("/settings/sanctions/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour de la sanction")
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleClose = () => {
@@ -57,24 +72,29 @@ export default function ModifySanctionPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            {apiError && <p className="text-sm text-red-500">{apiError}</p>}
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Chargement...</p>
+            ) : (
+            <>
             <div className="space-y-2">
               <Label htmlFor="code" className="text-[#001f3f] font-semibold">
                 Code <span className="text-red-500">*</span>
               </Label>
-              <Input id="code" value={formData.code} disabled className="bg-gray-100" />
+              <Input id="code" value={sancCode} disabled className="bg-gray-100" />
               <p className="text-xs text-muted-foreground">
                 Le code ne peut pas être modifié
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="sancName" className="text-[#001f3f] font-semibold">
                 Nom <span className="text-red-500">*</span>
               </Label>
               <Input
-                id="name"
-                value={formData.name}
-                onChange={(e) => handleChange("name", e.target.value)}
+                id="sancName"
+                value={formData.sancName}
+                onChange={(e) => handleChange("sancName", e.target.value)}
                 maxLength={40}
                 disabled={!isEditing}
                 className={!isEditing ? "bg-gray-100" : ""}
@@ -82,13 +102,13 @@ export default function ModifySanctionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="sancDescrip" className="text-[#001f3f] font-semibold">
                 Description <span className="text-red-500">*</span>
               </Label>
               <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => handleChange("description", e.target.value)}
+                id="sancDescrip"
+                value={formData.sancDescrip}
+                onChange={(e) => handleChange("sancDescrip", e.target.value)}
                 maxLength={120}
                 rows={4}
                 disabled={!isEditing}
@@ -96,7 +116,7 @@ export default function ModifySanctionPage() {
               />
               {isEditing && (
                 <p className="text-xs text-muted-foreground">
-                  {formData.description.length}/120 caractères
+                  {formData.sancDescrip.length}/120 caractères
                 </p>
               )}
             </div>
@@ -119,12 +139,15 @@ export default function ModifySanctionPage() {
               ) : (
                 <Button
                   onClick={handleSave}
+                  disabled={saving}
                   className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
                 >
-                  Sauvegarder
+                  {saving ? "Sauvegarde..." : "Sauvegarder"}
                 </Button>
               )}
             </div>
+            </>
+            )}
           </CardContent>
         </Card>
       </main>

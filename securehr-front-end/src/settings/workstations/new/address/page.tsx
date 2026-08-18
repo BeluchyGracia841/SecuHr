@@ -1,24 +1,27 @@
 "use client"
 
 import { useState } from "react"
-import { Link } from "react-router-dom"
-import { useRouter } from "next/navigation"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { createAddress } from "@/service/address-service"
+
+const ADDRESS_CODE_KEY = "workstationAddressCode"
 
 export default function AddAddressPage() {
-  const router = useRouter()
+  const navigate = useNavigate()
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   const [formData, setFormData] = useState({
-    residentName: "Nouveau Poste de Travail",
+    number: "",
     street1: "",
     street2: "",
     city: "",
     state: "",
     country: "Canada",
-    postalCode: "",
   })
 
   const handleInputChange = (field: string, value: string) => {
@@ -39,16 +42,33 @@ export default function AddAddressPage() {
     if (!formData.street1.trim()) newErrors.street1 = true
     if (!formData.city.trim()) newErrors.city = true
     if (!formData.state.trim()) newErrors.state = true
-    if (!formData.postalCode.trim()) newErrors.postalCode = true
+    if (!formData.country.trim()) newErrors.country = true
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSave = () => {
-    if (validateForm()) {
-      console.log("Address saved:", formData)
-      router.push("/settings/work-stations/list")
+  const handleSave = async () => {
+    if (!validateForm()) return
+
+    setSaving(true)
+    setApiError(null)
+    try {
+      const address = await createAddress({
+        number: formData.number || undefined,
+        street1: formData.street1,
+        street2: formData.street2 || undefined,
+        city: formData.city,
+        state: formData.state,
+        country: formData.country,
+        category: "Station",
+      })
+      sessionStorage.setItem(ADDRESS_CODE_KEY, String(address.addressCode))
+      navigate("/settings/workstations/new")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la création de l'adresse")
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -59,11 +79,19 @@ export default function AddAddressPage() {
         <div className="bg-white rounded-lg shadow max-w-2xl">
           <div className="p-6">
             <h2 className="text-xl font-semibold text-[#001f3f] mb-6">Ajout d'Adresse</h2>
+            {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Domicilié (Inactif)</label>
-                <Input value={formData.residentName} disabled className="bg-gray-100" />
+                <label className="block text-sm font-medium text-[#001f3f] mb-1">
+                  Numéro (optionnel, 20 caractères max)
+                </label>
+                <Input
+                  placeholder="Ex: 123"
+                  maxLength={20}
+                  value={formData.number}
+                  onChange={(e) => handleInputChange("number", e.target.value)}
+                />
               </div>
 
               <div>
@@ -95,7 +123,7 @@ export default function AddAddressPage() {
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Ville * (40 caractères max)</label>
                   <Input
-                    placeholder="Montreal"
+                    placeholder="Port-au-Prince"
                     maxLength={40}
                     value={formData.city}
                     onChange={(e) => handleInputChange("city", e.target.value)}
@@ -105,7 +133,7 @@ export default function AddAddressPage() {
                 <div>
                   <label className="block text-sm font-medium text-[#001f3f] mb-1">Région * (16 caractères max)</label>
                   <Input
-                    placeholder="QC"
+                    placeholder="Ouest"
                     maxLength={16}
                     value={formData.state}
                     onChange={(e) => handleInputChange("state", e.target.value)}
@@ -114,41 +142,31 @@ export default function AddAddressPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Code Postal *</label>
-                  <Input
-                    placeholder="H1A 0A1"
-                    value={formData.postalCode}
-                    onChange={(e) => handleInputChange("postalCode", e.target.value)}
-                    className={errors.postalCode ? "border-red-500" : ""}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Pays *</label>
-                  <Select value={formData.country} onValueChange={(value) => handleInputChange("country", value)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Canada">Canada</SelectItem>
-                      <SelectItem value="USA">USA</SelectItem>
-                      <SelectItem value="Mexico">Mexico</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-[#001f3f] mb-1">Pays * (50 caractères max)</label>
+                <Select value={formData.country} onValueChange={(value) => handleInputChange("country", value)}>
+                  <SelectTrigger className={errors.country ? "border-red-500" : ""}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Haiti">Haiti</SelectItem>
+                    <SelectItem value="Canada">Canada</SelectItem>
+                    <SelectItem value="USA">USA</SelectItem>
+                    <SelectItem value="Mexico">Mexico</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
 
           <div className="p-6 border-t border-gray-200 flex justify-between">
-            <Link to="/settings/work-stations/new">
+            <Link to="/settings/workstations/new">
               <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
                 Sortie
               </Button>
             </Link>
-            <Button onClick={handleSave} className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-              Sauvegarde
+            <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
+              {saving ? "Sauvegarde..." : "Sauvegarde"}
             </Button>
           </div>
         </div>

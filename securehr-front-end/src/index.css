@@ -23,14 +23,23 @@
     --input: 220 13% 91%;
     --ring: 224 71.4% 4.1%;
     --radius: 0.5rem;
+    /* Largeur de la sidebar, mise à jour en JS selon l'état replié/déplié
+       (voir primary-header.tsx) - valeur par défaut ici pour éviter un flash
+       de mauvais décalage du contenu avant le premier rendu React. */
+    --sidebar-width: 16rem;
   }
 
   * {
     @apply border-border;
   }
 
-  body {
+  html, body {
     @apply bg-background text-foreground;
     font-family: "Inter", sans-serif;
+    /* Empêche une page qui déborde d'imposer un défilement horizontal sur
+       tout le document - un tableau ou un header trop large doit défiler
+       dans son propre conteneur (overflow-x-auto), pas décaler toute la page. */
+    overflow-x: hidden;
+    max-width: 100vw;
   }
 }

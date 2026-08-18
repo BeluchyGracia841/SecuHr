@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "hihUGhhpyEqx6+ha93KtCdPdy93RNQ0DUv5mwOiX8bI=",
+  "Source": "SecuHR.API",
+  "BasePath": "_content/SecuHR.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

@@ -73,7 +73,8 @@ namespace SecurHR.Services.Mappings
                // ============================================
                CreateMap<Deductible, DeductibleResponseDto>()
                    .ForMember(dest => dest.Formulas, opt => opt.MapFrom(src => src.Formulas));
-               CreateMap<CreateDeductibleDto, Deductible>();
+               CreateMap<CreateDeductibleDto, Deductible>()
+                   .ForMember(dest => dest.Formulas, opt => opt.Ignore()); // Ajoutées explicitement dans DeductibleService.AfterCreateAsync — le mapping automatique créait un doublon
                CreateMap<UpdateDeductibleDto, Deductible>()
                    .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 

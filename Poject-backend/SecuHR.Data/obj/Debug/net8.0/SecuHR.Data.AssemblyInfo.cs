@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SecuHR.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5e3e82b4b02316d56013a0f2d0adca67015b59fc")]
 [assembly: System.Reflection.AssemblyProductAttribute("SecuHR.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SecuHR.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

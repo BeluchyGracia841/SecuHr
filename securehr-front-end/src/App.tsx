@@ -35,7 +35,9 @@ import NewLeavePage from "./settings/leaves/new/page";
 import ModifyLeavePage from "./settings/leaves/modify/[id]/page";
 import WorkstationListPage from "./settings/workstations/list/page";
 import NewWorkstationPage from "./settings/workstations/new/page";
+import NewWorkstationAddressPage from "./settings/workstations/new/address/page";
 import ModifyWorkstationPage from "./settings/workstations/modify/[id]/page";
+import ModifyWorkstationAddressPage from "./settings/workstations/modify/[id]/adddress/page";
 import ApplicantListPage from "./hr/applicants/list/page";
 import NewApplicantPage from "./hr/applicants/new/page";
 import MainLayout from "./layouts/main-layout";
@@ -92,6 +94,8 @@ import BackupRestorePage from "./settings/system-settings/backup-restore/page";
 import AuditLogsPage from "./settings/system-settings/audit-logs/page";
 import MaintenancePage from "./settings/system-settings/maintenance/page";
 import SystemHealthPage from "./settings/system-settings/health/page";
+import SystemLogPage from "./logs/system/page";
+import AccessLogPage from "./logs/access/page";
 
 function App() {
   const [userRole] = useState<"super_admin" | "admin" | "user">("admin");
@@ -328,8 +332,16 @@ function App() {
               element={<NewWorkstationPage />}
             />
             <Route
+              path="/settings/workstations/new/address"
+              element={<NewWorkstationAddressPage />}
+            />
+            <Route
               path="/settings/workstations/modify/:id"
               element={<ModifyWorkstationPage />}
+            />
+            <Route
+              path="/settings/workstations/modify/:id/adddress"
+              element={<ModifyWorkstationAddressPage />}
             />
 
             {/* Benefits & Advantages */}
@@ -402,6 +414,10 @@ function App() {
               path="/settings/system-settings/health"
               element={<SystemHealthPage />}
             />
+
+            {/* Log */}
+            <Route path="/logs/system" element={<SystemLogPage />} />
+            <Route path="/logs/access" element={<AccessLogPage />} />
 
             {/* Main */}
             <Route path="/" element={<HRDashboard />} />

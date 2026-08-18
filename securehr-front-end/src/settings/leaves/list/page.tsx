@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,15 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Search, MoreVertical, Plus, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-
-interface Leave {
-  id: number
-  code: string
-  name: string
-  description: string
-  duration: number
-  paymentTerm: "Payé" | "Non-payé"
-}
+import { getLeaves, type Leave } from "@/service/leave-service"
 
 export default function LeavesListPage() {
 
@@ -25,43 +17,26 @@ export default function LeavesListPage() {
 
   const [searchTerm, setSearchTerm] = useState("")
 
-  // Mock data
-  const [leaves, setLeaves] = useState<Leave[]>([
-    {
-      id: 1,
-      code: "L001",
-      name: "Congé annuel",
-      description: "Congé annuel payé pour tous les employés",
-      duration: 15,
-      paymentTerm: "Payé",
-    },
-    {
-      id: 2,
-      code: "L002",
-      name: "Congé maladie",
-      description: "Congé pour raisons médicales",
-      duration: 10,
-      paymentTerm: "Payé",
-    },
-    {
-      id: 3,
-      code: "L003",
-      name: "Congé sans solde",
-      description: "Congé personnel non rémunéré",
-      duration: 30,
-      paymentTerm: "Non-payé",
-    },
-  ])
+  const [leaves, setLeaves] = useState<Leave[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getLeaves()
+      .then(setLeaves)
+      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des types de congé"))
+      .finally(() => setLoading(false))
+  }, [])
 
   const filteredLeaves = leaves.filter(
     (leave) =>
-      leave.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      leave.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      leave.description.toLowerCase().includes(searchTerm.toLowerCase()),
+      leave.lvName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      leave.lvCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      leave.lvDescrip.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
-  const handleEdit = (id: number) => {
-    navigate(`/settings/leaves/modify/${id}`)
+  const handleEdit = (code: string) => {
+    navigate(`/settings/leaves/modify/${code}`)
   }
 
   const handleNew = () => {
@@ -94,6 +69,7 @@ export default function LeavesListPage() {
             </div>
           </CardHeader>
           <CardContent>
+            {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
             <div className="mb-6">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -120,7 +96,13 @@ export default function LeavesListPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredLeaves.length === 0 ? (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                        Chargement...
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredLeaves.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                         Aucun type de congé trouvé
@@ -128,19 +110,19 @@ export default function LeavesListPage() {
                     </TableRow>
                   ) : (
                     filteredLeaves.map((leave) => (
-                      <TableRow key={leave.id}>
-                        <TableCell className="font-medium">{leave.code}</TableCell>
-                        <TableCell>{leave.name}</TableCell>
-                        <TableCell className="max-w-md truncate">{leave.description}</TableCell>
-                        <TableCell>{leave.duration}</TableCell>
+                      <TableRow key={leave.lvCode}>
+                        <TableCell className="font-medium">{leave.lvCode}</TableCell>
+                        <TableCell>{leave.lvName}</TableCell>
+                        <TableCell className="max-w-md truncate">{leave.lvDescrip}</TableCell>
+                        <TableCell>{leave.lvDuration}</TableCell>
                         <TableCell>
                           <Badge
-                            variant={leave.paymentTerm === "Payé" ? "default" : "secondary"}
+                            variant={leave.lvPmtTerm === "Payé" ? "default" : "secondary"}
                             className={
-                              leave.paymentTerm === "Payé" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
+                              leave.lvPmtTerm === "Payé" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
                             }
                           >
-                            {leave.paymentTerm}
+                            {leave.lvPmtTerm}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
@@ -151,7 +133,7 @@ export default function LeavesListPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(leave.id)}>Edit</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleEdit(leave.lvCode)}>Edit</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>

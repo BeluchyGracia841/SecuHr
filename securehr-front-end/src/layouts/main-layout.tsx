@@ -27,7 +27,10 @@ export default function MainLayout({ userRole }: MainLayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       <SharedHeader userRole={resolvedRole} currentUser={currentUser} />
-      <main className="p-6">
+      <main
+        className="min-w-0 overflow-x-hidden p-6 transition-[margin-left] duration-200 ease-in-out"
+        style={{ marginLeft: "var(--sidebar-width, 16rem)" }}
+      >
         <Outlet />
       </main>
     </div>

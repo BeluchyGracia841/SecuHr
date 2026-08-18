@@ -1,11 +1,27 @@
 services:
+  # Sur un volume nommé fraîchement créé, /var/opt/mssql/backup appartient à
+  # root - SQL Server tourne en tant qu'utilisateur non-root 'mssql' (uid 10001)
+  # et ne peut donc pas y écrire (BACKUP DATABASE échoue avec "Access is denied").
+  # Ce conteneur s'exécute une fois avant sqlserver pour corriger les droits.
+  backup-volume-init:
+    image: busybox
+    command: chown -R 10001:10001 /var/opt/mssql/backup
+    volumes:
+      - backup_data:/var/opt/mssql/backup
+
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: securhr_sql
+    depends_on:
+      backup-volume-init:
+        condition: service_completed_successfully
     environment:
       - SA_PASSWORD=YourStrong!Passw0rd123
       - ACCEPT_EULA=Y
       - MSSQL_PID=Express
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - backup_data:/var/opt/mssql/backup
     networks:
       - securhr_network
 
@@ -15,6 +31,10 @@ services:
       dockerfile: SecuHR.API/Dockerfile
     depends_on:
       - sqlserver
+    volumes:
+      # Même volume que sqlserver:/var/opt/mssql/backup - SQL Server y écrit les
+      # .bak (BACKUP DATABASE), l'API les lit de là pour le téléchargement.
+      - backup_data:/app/backups
     networks:
       - securhr_network
 
@@ -24,3 +44,4 @@ networks:
 
 volumes:
   sqlserver_data:
+  backup_data:

@@ -59,6 +59,7 @@ namespace SecurHR.Core.DTOs.Responses
      public class EmployeeDoctorResponseDto
      {
           public int DocCode { get; set; }
+          public string EmpCode { get; set; }
           public string DocName { get; set; }
           public string DocPhone { get; set; }
           public int? AddressCode { get; set; }

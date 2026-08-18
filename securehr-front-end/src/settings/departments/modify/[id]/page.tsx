@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useState, useEffect } from "react"
-import { useNavigate, useParams } from "react-router-dom" 
+import { useNavigate, useParams } from "react-router-dom"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -10,48 +10,62 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Save, X, Edit } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getDepartmentById, updateDepartment } from "@/service/department-service"
 
 export default function ModifyDepartmentPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const deptCode = Number(id)
 
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
-    dept_name: "",
-    dept_descrip: "",
-    dept_status: "Actif",
-    dept_lead: "",
+    deptName: "",
+    deptDescrip: "",
+    deptStatus: "Actif" as "Actif" | "Fermé",
+    deptLead: "",
   })
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   useEffect(() => {
-   
-    const mockData = {
-      dept_name: "Sécurité Résidentielle",
-      dept_descrip: "Gestion de la sécurité des zones résidentielles",
-      dept_status: "Actif",
-      dept_lead: "Marie Tremblay",
-    }
-    setFormData(mockData)
-  }, [id])
+    getDepartmentById(deptCode)
+      .then((dept) =>
+        setFormData({
+          deptName: dept.deptName,
+          deptDescrip: dept.deptDescrip,
+          deptStatus: dept.deptStatus,
+          deptLead: dept.deptLead ?? "",
+        }),
+      )
+      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement du département"))
+      .finally(() => setLoading(false))
+  }, [deptCode])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-  
     const newErrors: Record<string, boolean> = {}
-    if (!formData.dept_name.trim()) newErrors.dept_name = true
-    if (!formData.dept_descrip.trim()) newErrors.dept_descrip = true
+    if (!formData.deptName.trim()) newErrors.deptName = true
+    if (!formData.deptDescrip.trim()) newErrors.deptDescrip = true
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
       return
     }
 
-    console.log("Updating department:", { id, ...formData })
-
-    setIsEditing(false)
-    navigate("/settings/departments/list") 
+    setSaving(true)
+    setApiError(null)
+    try {
+      await updateDepartment(deptCode, formData)
+      setIsEditing(false)
+      navigate("/settings/departments/list")
+    } catch (err: any) {
+      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du département")
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleClose = () => {
@@ -69,64 +83,68 @@ export default function ModifyDepartmentPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
+            {loading ? (
+              <p className="text-sm text-muted-foreground">Chargement...</p>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="dept_name">
+                <Label htmlFor="deptName">
                   Nom du Département <span className="text-red-500">*</span>
                 </Label>
                 <Input
-                  id="dept_name"
-                  value={formData.dept_name}
+                  id="deptName"
+                  value={formData.deptName}
                   onChange={(e) => {
-                    setFormData({ ...formData, dept_name: e.target.value })
-                    setErrors({ ...errors, dept_name: false })
+                    setFormData({ ...formData, deptName: e.target.value })
+                    setErrors({ ...errors, deptName: false })
                   }}
                   disabled={!isEditing}
-                  className={errors.dept_name ? "border-red-500" : ""}
+                  className={errors.deptName ? "border-red-500" : ""}
                 />
-                {errors.dept_name && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                {errors.deptName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="dept_descrip">
+                <Label htmlFor="deptDescrip">
                   Description <span className="text-red-500">*</span>
                 </Label>
                 <Textarea
-                  id="dept_descrip"
-                  value={formData.dept_descrip}
+                  id="deptDescrip"
+                  value={formData.deptDescrip}
                   onChange={(e) => {
-                    setFormData({ ...formData, dept_descrip: e.target.value })
-                    setErrors({ ...errors, dept_descrip: false })
+                    setFormData({ ...formData, deptDescrip: e.target.value })
+                    setErrors({ ...errors, deptDescrip: false })
                   }}
                   disabled={!isEditing}
-                  className={errors.dept_descrip ? "border-red-500" : ""}
+                  className={errors.deptDescrip ? "border-red-500" : ""}
                   rows={4}
                   maxLength={120}
                 />
-                {errors.dept_descrip && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
-                <p className="text-sm text-muted-foreground">{formData.dept_descrip.length}/120 caractères</p>
+                {errors.deptDescrip && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                <p className="text-sm text-muted-foreground">{formData.deptDescrip.length}/120 caractères</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="dept_lead">Chef de Département</Label>
+                <Label htmlFor="deptLead">Chef de Département</Label>
                 <Input
-                  id="dept_lead"
-                  value={formData.dept_lead}
-                  onChange={(e) => setFormData({ ...formData, dept_lead: e.target.value })}
+                  id="deptLead"
+                  value={formData.deptLead}
+                  onChange={(e) => setFormData({ ...formData, deptLead: e.target.value })}
                   disabled={!isEditing}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="dept_status">
+                <Label htmlFor="deptStatus">
                   Statut <span className="text-red-500">*</span>
                 </Label>
                 <Select
-                  value={formData.dept_status}
-                  onValueChange={(value) => setFormData({ ...formData, dept_status: value })}
+                  value={formData.deptStatus}
+                  onValueChange={(value) => setFormData({ ...formData, deptStatus: value as "Actif" | "Fermé" })}
                   disabled={!isEditing}
                 >
-                  <SelectTrigger id="dept_status">
+                  <SelectTrigger id="deptStatus">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -158,14 +176,15 @@ export default function ModifyDepartmentPage() {
                       <X className="w-4 h-4 mr-2" />
                       Ferme
                     </Button>
-                    <Button type="submit" className="bg-[#ff6600] hover:bg-[#ff6600]/90">
+                    <Button type="submit" disabled={saving} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
                       <Save className="w-4 h-4 mr-2" />
-                      Sauvegarde
+                      {saving ? "Sauvegarde..." : "Sauvegarde"}
                     </Button>
                   </>
                 )}
               </div>
             </form>
+            )}
           </CardContent>
         </Card>
       </main>

@@ -1,102 +1,113 @@
-// src/services/user-service.ts
-import axios from "axios";
+// Service de gestion des utilisateurs - connecté au vrai backend (UserController.cs + AuthController.cs)
+import axiosInstance from "@/api/axiosInstance";
 
-const API_BASE_URL = "http://localhost:5000/api/users"; // adjust to match your backend route
-
-// ----------------------------
-// 🧱 Data Models
-// ----------------------------
+const API_BASE = "/User";
 
 export type UserRole = "super_admin" | "admin" | "user";
 export type UserStatus = "actif" | "inactif";
 
-export interface UserInvitation {
-  code_Inv?: number;
-  first_name: string;
-  last_name: string;
+// Forme exacte attendue/renvoyée par le backend (UserResponseDto), après conversion camelCase.
+export interface UserInfo {
+  username: string;
+  firstName: string;
+  lastName: string;
   fonction: string;
   email: string;
-  user_role: UserRole;
-  user_status: UserStatus;
+  userRole: UserRole;
+  userStatus: UserStatus;
+  branchId?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface UserAccount {
-  username: string;
-  passcode: string;
-  code_Inv: number;
+export interface CreateUserInvitationInput {
+  firstName: string;
+  lastName: string;
+  fonction: string;
+  email: string;
+  userRole: UserRole;
+  userStatus?: UserStatus;
 }
 
-// Response structure for a registered user
-export interface UserInfo extends UserInvitation {
-  username: string;
+interface ApiResponse<T> {
+  success: boolean;
+  message: string | null;
+  data: T;
 }
 
-// ----------------------------
-// 🚀 API Calls
-// ----------------------------
+interface PagedResult<T> {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  items: T[];
+}
 
-// 1️⃣ Create a user invitation
-export const createUserInvitation = async (data: UserInvitation) => {
-  const response = await axios.post(`${API_BASE_URL}/invitations`, data);
-  return response.data;
+// GET /api/User (nécessite le rôle super_admin ou admin côté backend)
+export const getUsers = async (params?: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  filter?: string;
+}): Promise<UserInfo[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<PagedResult<UserInfo>>>(
+    API_BASE,
+    {
+      params: {
+        page: params?.page ?? 1,
+        pageSize: params?.pageSize ?? 100,
+        search: params?.search ?? "",
+        filter: params?.filter ?? "",
+      },
+    },
+  );
+  return data.data.items;
 };
 
-// 2️⃣ Send the invitation email (after creating the invitation)
-export const sendInvitationEmail = async (email: string, message?: string) => {
-  const response = await axios.post(`${API_BASE_URL}/invitations/send`, {
-    email,
-    message,
-  });
-  return response.data;
+// GET /api/User/{username}
+export const getUserByUsername = async (username: string): Promise<UserInfo> => {
+  const { data } = await axiosInstance.get<ApiResponse<UserInfo>>(
+    `${API_BASE}/${username}`,
+  );
+  return data.data;
 };
 
-// 3️⃣ Complete user registration (step 3 – Fig. 12)
-export const completeUserRegistration = async (account: UserAccount) => {
-  const response = await axios.post(`${API_BASE_URL}/register`, account);
-  return response.data;
+// POST /api/User/invite (nécessite le rôle super_admin ou admin côté backend)
+// Crée une invitation (user_invitation) - l'utilisateur complète son inscription via /api/Auth/register
+export const inviteUser = async (
+  invitation: CreateUserInvitationInput,
+): Promise<void> => {
+  await axiosInstance.post(`${API_BASE}/invite`, invitation);
 };
 
-// 4️⃣ Get all users (step – Fig. 13)
-export const getUsers = async (): Promise<UserInfo[]> => {
-  const response = await axios.get(`${API_BASE_URL}`);
-  return response.data;
-};
-
-// 5️⃣ Search users by name, email, role, or status
-export const searchUsers = async (query: string): Promise<UserInfo[]> => {
-  const response = await axios.get(`${API_BASE_URL}/search`, {
-    params: { q: query },
-  });
-  return response.data;
-};
-
-// 6️⃣ Modify an existing user (Fig. 14)
+// PUT /api/User/{username} (nécessite le rôle super_admin ou admin côté backend)
 export const updateUser = async (
   username: string,
-  updates: Partial<UserInfo>
-) => {
-  const response = await axios.put(`${API_BASE_URL}/${username}`, updates);
-  return response.data;
+  updates: Partial<Pick<UserInfo, "fonction" | "userRole" | "userStatus">>,
+): Promise<UserInfo> => {
+  const { data } = await axiosInstance.put<ApiResponse<UserInfo>>(
+    `${API_BASE}/${username}`,
+    updates,
+  );
+  return data.data;
 };
 
-// 7️⃣ Reset user password (Fig. 15)
-export const resetUserPassword = async (username: string) => {
-  const response = await axios.post(`${API_BASE_URL}/${username}/reset-password`);
-  return response.data;
+// PATCH /api/User/{username}/role (nécessite le rôle super_admin côté backend)
+export const updateUserRole = async (username: string, role: UserRole): Promise<void> => {
+  await axiosInstance.patch(`${API_BASE}/${username}/role`, { role });
 };
 
-// 8️⃣ Save a new password after reset (from reset link)
-export const saveNewPassword = async (
-  username: string,
-  newPassword: string
-) => {
-  const response = await axios.post(`${API_BASE_URL}/${username}/new-password`, {
-    password: newPassword,
-  });
-  return response.data;
+// PATCH /api/User/{username}/status (nécessite le rôle super_admin ou admin côté backend)
+export const updateUserStatus = async (username: string, status: UserStatus): Promise<void> => {
+  await axiosInstance.patch(`${API_BASE}/${username}/status`, { status });
 };
 
-// 9️⃣ Delete user invitation (when canceled)
-export const deleteUserInvitation = async (code_Inv: number) => {
-  await axios.delete(`${API_BASE_URL}/invitations/${code_Inv}`);
+// POST /api/User/{username}/reset-password (nécessite le rôle super_admin ou admin côté backend)
+export const resetUserPassword = async (username: string): Promise<void> => {
+  await axiosInstance.post(`${API_BASE}/${username}/reset-password`);
+};
+
+// DELETE /api/User/{username} (nécessite le rôle super_admin côté backend)
+export const deleteUser = async (username: string): Promise<void> => {
+  await axiosInstance.delete(`${API_BASE}/${username}`);
 };
