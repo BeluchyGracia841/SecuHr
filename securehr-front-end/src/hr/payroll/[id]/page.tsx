@@ -213,13 +213,13 @@ export default function PayrollDetailPage() {
           <Button
             onClick={() => navigate(-1)}
             variant="outline"
-            className="text-[#001f3f]"
+            className="text-[#111827]"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Retour
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-[#001f3f]">Détails Paie</h1>
+            <h1 className="text-3xl font-bold text-[#111827]">Détails Paie</h1>
             <p className="text-gray-600">Code paie: {id}</p>
             {loadError && <p className="text-red-600 mt-1">{loadError}</p>}
             {isLoading && <p className="text-gray-500 mt-1">Chargement...</p>}
@@ -328,7 +328,7 @@ export default function PayrollDetailPage() {
         <Card className="border-gray-300">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-[#001f3f]">
+              <h2 className="text-lg font-semibold text-[#111827]">
                 Employés trouvés: {state.filteredEmployees.length}
               </h2>
               <div className="flex gap-2">
@@ -369,7 +369,7 @@ export default function PayrollDetailPage() {
                 <Button
                   onClick={() => navigate(-1)}
                   variant="outline"
-                  className="text-[#001f3f]"
+                  className="text-[#111827]"
                 >
                   Sortie
                 </Button>
@@ -380,28 +380,28 @@ export default function PayrollDetailPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-[#f0f0f0]">
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Employé
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Numéro ID
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Salaire Brut
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Autres Revenus
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Prélèvements
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Arriérés
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Salaire Net
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Actions
                     </TableHead>
                   </TableRow>

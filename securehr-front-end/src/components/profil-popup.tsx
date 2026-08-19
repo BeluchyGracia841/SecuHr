@@ -65,7 +65,7 @@ export default function ProfilePopup({ open, onClose, user }: ProfilePopupProps)
                 </div>
 
                 <DialogFooter className="mt-4 flex justify-end space-x-2">
-                    <Button variant="outline" className="border-[#001f3f] text-[#001f3f] hover:bg-[#001f3f] hover:text-white bg-transparent"
+                    <Button variant="outline" className="border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white bg-transparent"
                         onClick={onClose}>Annuler</Button>
                     <Button onClick={handleSave}>Enregistrer</Button>
                 </DialogFooter>

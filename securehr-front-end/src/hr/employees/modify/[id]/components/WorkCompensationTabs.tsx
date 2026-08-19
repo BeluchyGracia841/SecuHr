@@ -43,7 +43,7 @@ export function WorkCompensationTabs({ isEditing, onModifie, onSave, onClose }: 
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -73,7 +73,7 @@ export function WorkCompensationTabs({ isEditing, onModifie, onSave, onClose }: 
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -103,7 +103,7 @@ export function WorkCompensationTabs({ isEditing, onModifie, onSave, onClose }: 
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -133,7 +133,7 @@ export function WorkCompensationTabs({ isEditing, onModifie, onSave, onClose }: 
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -163,7 +163,7 @@ export function WorkCompensationTabs({ isEditing, onModifie, onSave, onClose }: 
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -193,7 +193,7 @@ export function WorkCompensationTabs({ isEditing, onModifie, onSave, onClose }: 
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>

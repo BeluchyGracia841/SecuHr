@@ -118,6 +118,52 @@ namespace SecuHR.Data.Migrations
                     b.ToTable("address");
                 });
 
+            modelBuilder.Entity("SecurHR.Core.Models.Announcement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorUsername")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorUsername");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("announcement");
+                });
+
             modelBuilder.Entity("SecurHR.Core.Models.ApiKey", b =>
                 {
                     b.Property<int>("Id")
@@ -1964,6 +2010,54 @@ namespace SecuHR.Data.Migrations
                     b.ToTable("materials");
                 });
 
+            modelBuilder.Entity("SecurHR.Core.Models.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RecipientUsername")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("SenderUsername")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipientUsername");
+
+                    b.HasIndex("SenderUsername");
+
+                    b.ToTable("message");
+                });
+
             modelBuilder.Entity("SecurHR.Core.Models.Munition", b =>
                 {
                     b.Property<int>("MntCode")
@@ -3098,6 +3192,24 @@ namespace SecuHR.Data.Migrations
                     b.ToTable("weapon");
                 });
 
+            modelBuilder.Entity("SecurHR.Core.Models.Announcement", b =>
+                {
+                    b.HasOne("SecurHR.Core.Models.UserDb", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorUsername")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurHR.Core.Models.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Branch");
+                });
+
             modelBuilder.Entity("SecurHR.Core.Models.Applicant", b =>
                 {
                     b.HasOne("SecurHR.Core.Models.Address", "Address")
@@ -3589,6 +3701,25 @@ namespace SecuHR.Data.Migrations
                         .HasForeignKey("BranchId");
 
                     b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("SecurHR.Core.Models.Message", b =>
+                {
+                    b.HasOne("SecurHR.Core.Models.UserDb", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientUsername")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SecurHR.Core.Models.UserDb", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderUsername")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("SecurHR.Core.Models.Munition", b =>

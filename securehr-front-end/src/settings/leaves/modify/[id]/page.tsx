@@ -99,7 +99,7 @@ export default function ModifyLeavePage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#001f3f]">Modifier le Type de Congé</CardTitle>
+            <CardTitle className="text-2xl font-bold text-[#111827]">Modifier le Type de Congé</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {apiError && <p className="text-sm text-red-500">{apiError}</p>}

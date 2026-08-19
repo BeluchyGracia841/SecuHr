@@ -30,9 +30,9 @@ export default function DoctorDetailPage() {
       <div className="min-h-screen bg-background">
         <div className="max-w-4xl mx-auto p-6">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h1 className="text-2xl font-bold text-[#001f3f] mb-6">Détails du Médecin</h1>
+            <h1 className="text-2xl font-bold text-[#111827] mb-6">Détails du Médecin</h1>
             <p className="text-sm text-gray-600 mb-6">{error ?? "Médecin introuvable"}</p>
-            <Button onClick={() => navigate(-1)} variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+            <Button onClick={() => navigate(-1)} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
               Sortie
             </Button>
           </div>
@@ -47,10 +47,10 @@ export default function DoctorDetailPage() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="flex items-start justify-between mb-6">
             <div>
-              <h1 className="text-2xl font-bold text-[#001f3f]">Détails du Médecin</h1>
+              <h1 className="text-2xl font-bold text-[#111827]">Détails du Médecin</h1>
               <p className="text-sm text-gray-600">Consulter les informations enregistrées pour ce médecin.</p>
             </div>
-            <Button onClick={() => navigate(-1)} variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+            <Button onClick={() => navigate(-1)} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
               Sortie
             </Button>
           </div>
@@ -58,19 +58,19 @@ export default function DoctorDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <p className="text-sm font-medium text-gray-600">Médecin</p>
-              <p className="text-base font-semibold text-[#001f3f]">{doctor.docName}</p>
+              <p className="text-base font-semibold text-[#111827]">{doctor.docName}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-gray-600">Code Employé</p>
-              <p className="text-base font-semibold text-[#001f3f]">{doctor.empCode}</p>
+              <p className="text-base font-semibold text-[#111827]">{doctor.empCode}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-gray-600">Téléphone</p>
-              <p className="text-base font-semibold text-[#001f3f]">{doctor.docPhone}</p>
+              <p className="text-base font-semibold text-[#111827]">{doctor.docPhone}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-gray-600">Adresse</p>
-              <p className="text-base font-semibold text-[#001f3f]">{doctor.address?.completeAddress ?? "-"}</p>
+              <p className="text-base font-semibold text-[#111827]">{doctor.address?.completeAddress ?? "-"}</p>
             </div>
           </div>
         </div>

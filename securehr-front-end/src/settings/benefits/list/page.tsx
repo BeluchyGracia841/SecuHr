@@ -64,7 +64,7 @@ export default function BenefitsListPage() {
                             <div className="text-sm text-muted-foreground">{filteredBenefits.length} bénéfice(s)</div>
                         </div>
                         <div className="flex items-center space-x-2">
-                            <Button onClick={handleNewBenefit} className="bg-[#001f3f] hover:bg-[#001f3f]/90">
+                            <Button onClick={handleNewBenefit} className="bg-[#111827] hover:bg-[#111827]/90">
                                 Nouveau
                             </Button>
                             <Button onClick={handleExit} variant="outline">

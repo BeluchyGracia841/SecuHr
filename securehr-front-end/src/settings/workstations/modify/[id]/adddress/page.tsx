@@ -160,7 +160,7 @@ export default function ModifyAddressPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#001f3f]" />
+        <Loader2 className="w-6 h-6 animate-spin text-[#111827]" />
       </div>
     )
   }
@@ -171,7 +171,7 @@ export default function ModifyAddressPage() {
         <div className="bg-white rounded-lg shadow max-w-2xl">
           <div className="p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-semibold text-[#001f3f]">Modification d'Adresse</h2>
+              <h2 className="text-xl font-semibold text-[#111827]">Modification d'Adresse</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
                 disabled={saving}
@@ -186,12 +186,12 @@ export default function ModifyAddressPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Domicilié (Inactif)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">Domicilié (Inactif)</label>
                 <Input value={stationName} disabled className="bg-gray-100" />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Numéro (optionnel)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">Numéro (optionnel)</label>
                 <Input
                   value={formData.number}
                   onChange={(e) => handleInputChange("number", e.target.value)}
@@ -201,7 +201,7 @@ export default function ModifyAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Rue - Ligne 1 *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">Rue - Ligne 1 *</label>
                 <Input
                   value={formData.street1}
                   onChange={(e) => handleInputChange("street1", e.target.value)}
@@ -212,7 +212,7 @@ export default function ModifyAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Rue - Ligne 2 (optionnel)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">Rue - Ligne 2 (optionnel)</label>
                 <Input
                   value={formData.street2}
                   onChange={(e) => handleInputChange("street2", e.target.value)}
@@ -223,7 +223,7 @@ export default function ModifyAddressPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Ville *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Ville *</label>
                   <Input
                     value={formData.city}
                     onChange={(e) => handleInputChange("city", e.target.value)}
@@ -233,7 +233,7 @@ export default function ModifyAddressPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Région *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Région *</label>
                   <Input
                     value={formData.state}
                     onChange={(e) => handleInputChange("state", e.target.value)}
@@ -245,7 +245,7 @@ export default function ModifyAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Pays *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">Pays *</label>
                 <Select
                   value={formData.country}
                   onValueChange={(value) => isEditing && handleInputChange("country", value)}
@@ -267,7 +267,7 @@ export default function ModifyAddressPage() {
 
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to={`/settings/workstations/modify/${stationId ?? ""}`}>
-              <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+              <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                 Sortie
               </Button>
             </Link>

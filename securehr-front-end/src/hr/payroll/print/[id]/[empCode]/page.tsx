@@ -56,7 +56,7 @@ export default function EmployeePayrollSlipPrintPage() {
       <div className="max-w-4xl mx-auto">
         {/* Toolbar */}
         <div className="flex gap-2 mb-6 print:hidden">
-          <Button onClick={() => navigate(-1)} variant="outline" className="text-[#001f3f]">
+          <Button onClick={() => navigate(-1)} variant="outline" className="text-[#111827]">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Retour
           </Button>
@@ -64,7 +64,7 @@ export default function EmployeePayrollSlipPrintPage() {
             <Printer className="w-4 h-4 mr-2" />
             Imprimer
           </Button>
-          <Button onClick={handleDownloadPDF} variant="outline" className="text-[#001f3f]">
+          <Button onClick={handleDownloadPDF} variant="outline" className="text-[#111827]">
             <Download className="w-4 h-4 mr-2" />
             PDF
           </Button>
@@ -73,15 +73,15 @@ export default function EmployeePayrollSlipPrintPage() {
         {/* Print Content */}
         <div className="bg-white p-12 print:p-0">
           {/* Header */}
-          <div className="text-center mb-8 pb-6 border-b-2 border-[#001f3f]">
-            <h1 className="text-3xl font-bold text-[#001f3f]">FICHE DE PAIE</h1>
+          <div className="text-center mb-8 pb-6 border-b-2 border-[#111827]">
+            <h1 className="text-3xl font-bold text-[#111827]">FICHE DE PAIE</h1>
             <p className="text-gray-600 mt-2">{employeePayroll.empyr_name}</p>
           </div>
 
           {/* Employee Information */}
           <div className="grid grid-cols-2 gap-8 mb-8">
             <div>
-              <h3 className="font-semibold text-[#001f3f] mb-3">Employé</h3>
+              <h3 className="font-semibold text-[#111827] mb-3">Employé</h3>
               <div className="space-y-2 text-sm">
                 <p>
                   <span className="font-medium">Code:</span> {employeePayroll.emp_code}
@@ -96,7 +96,7 @@ export default function EmployeePayrollSlipPrintPage() {
             </div>
 
             <div>
-              <h3 className="font-semibold text-[#001f3f] mb-3">Information Paie</h3>
+              <h3 className="font-semibold text-[#111827] mb-3">Information Paie</h3>
               <div className="space-y-2 text-sm">
                 <p>
                   <span className="font-medium">Nom Paie:</span> {employeePayroll.empyr_name}
@@ -107,12 +107,12 @@ export default function EmployeePayrollSlipPrintPage() {
 
           {/* Detailed Salary Information */}
           <div className="mb-8">
-            <h3 className="font-semibold text-[#001f3f] mb-4">Détail du Salaire</h3>
+            <h3 className="font-semibold text-[#111827] mb-4">Détail du Salaire</h3>
             <table className="w-full border-collapse">
               <thead>
-                <tr className="bg-[#f0f0f0] border-b-2 border-[#001f3f]">
-                  <th className="p-3 text-left font-semibold text-[#001f3f]">Rubrique</th>
-                  <th className="p-3 text-right font-semibold text-[#001f3f]">Montant</th>
+                <tr className="bg-[#f0f0f0] border-b-2 border-[#111827]">
+                  <th className="p-3 text-left font-semibold text-[#111827]">Rubrique</th>
+                  <th className="p-3 text-right font-semibold text-[#111827]">Montant</th>
                 </tr>
               </thead>
               <tbody>
@@ -123,9 +123,9 @@ export default function EmployeePayrollSlipPrintPage() {
                   </td>
                 </tr>
 
-                <tr className="bg-blue-50 border-t-2 border-b border-blue-200">
-                  <td className="p-3 font-medium text-blue-900">Autres Revenus</td>
-                  <td className="p-3 text-right font-bold text-blue-900">
+                <tr className="bg-amber-50 border-t-2 border-b border-amber-200">
+                  <td className="p-3 font-medium text-amber-900">Autres Revenus</td>
+                  <td className="p-3 text-right font-bold text-amber-900">
                     {employeePayroll.empyr_othearnings.toLocaleString("fr-FR")} €
                   </td>
                 </tr>
@@ -158,9 +158,9 @@ export default function EmployeePayrollSlipPrintPage() {
 
           {/* Summary */}
           <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="p-4 bg-blue-50 rounded border border-blue-200">
-              <p className="text-sm text-blue-600">Salaire Brut</p>
-              <p className="text-2xl font-bold text-blue-900">
+            <div className="p-4 bg-amber-50 rounded border border-amber-200">
+              <p className="text-sm text-amber-600">Salaire Brut</p>
+              <p className="text-2xl font-bold text-amber-900">
                 {employeePayroll.empyr_gsalary.toLocaleString("fr-FR")} €
               </p>
             </div>

@@ -78,7 +78,7 @@ export default function ModifyDepartmentPage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#001f3f]">
+            <CardTitle className="text-2xl font-bold text-[#111827]">
               Modifier le Département
             </CardTitle>
           </CardHeader>

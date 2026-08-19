@@ -267,7 +267,7 @@ export default function VehiclesList() {
                     <TableCell>{vehicle.vh_type}</TableCell>
                     <TableCell>{vehicle.vh_color}</TableCell>
                     <TableCell>
-                      <span className="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                      <span className="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
                         {vehicle.vh_condition}
                       </span>
                     </TableCell>
@@ -277,7 +277,7 @@ export default function VehiclesList() {
                           vehicle.vh_status === "En stock"
                             ? "bg-green-100 text-green-800"
                             : vehicle.vh_status === "Assigné"
-                              ? "bg-blue-100 text-blue-800"
+                              ? "bg-amber-100 text-amber-800"
                               : "bg-red-100 text-red-800"
                         }`}
                       >

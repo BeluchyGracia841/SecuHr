@@ -128,13 +128,13 @@ export default function NewPayrollPage() {
           <Button
             onClick={() => navigate(-1)}
             variant="outline"
-            className="text-[#001f3f]"
+            className="text-[#111827]"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Retour
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-[#001f3f]">
+            <h1 className="text-3xl font-bold text-[#111827]">
               Créer Nouvelle Paie
             </h1>
             <p className="text-gray-600">
@@ -158,7 +158,7 @@ export default function NewPayrollPage() {
           <div className="space-y-6">
             {/* Payroll Name */}
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="name" className="text-[#111827] font-semibold">
                 Nom de la Paie
               </Label>
               <Input
@@ -190,13 +190,13 @@ export default function NewPayrollPage() {
 
             {/* Dates Section */}
             <div>
-              <h3 className="font-semibold text-[#001f3f] mb-4">
+              <h3 className="font-semibold text-[#111827] mb-4">
                 Période de la Paie
               </h3>
               <div className="grid grid-cols-2 gap-6">
                 {/* Start Date */}
                 <div className="space-y-2">
-                  <Label htmlFor="startDate" className="text-[#001f3f]">
+                  <Label htmlFor="startDate" className="text-[#111827]">
                     Date de Début
                   </Label>
                   <Input
@@ -222,7 +222,7 @@ export default function NewPayrollPage() {
 
                 {/* End Date */}
                 <div className="space-y-2">
-                  <Label htmlFor="endDate" className="text-[#001f3f]">
+                  <Label htmlFor="endDate" className="text-[#111827]">
                     Date de Fin
                   </Label>
                   <Input
@@ -249,9 +249,9 @@ export default function NewPayrollPage() {
             </div>
 
             {/* Info Alert */}
-            <Alert className="bg-blue-50 border-blue-200">
-              <AlertCircle className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-blue-700">
+            <Alert className="bg-amber-50 border-amber-200">
+              <AlertCircle className="h-4 w-4 text-amber-600" />
+              <AlertDescription className="text-amber-700">
                 Une fois créée, la paie sera initialisée avec le statut "En
                 cours". Les instances liées seront automatiquement créées.
               </AlertDescription>
@@ -271,7 +271,7 @@ export default function NewPayrollPage() {
               <Button
                 onClick={() => navigate(-1)}
                 variant="outline"
-                className="text-[#001f3f]"
+                className="text-[#111827]"
               >
                 Annuler
               </Button>
@@ -291,7 +291,7 @@ export default function NewPayrollPage() {
 
         {/* Notes */}
         <Card className="mt-6 p-4 bg-gray-50 border-gray-200">
-          <h4 className="font-semibold text-[#001f3f] mb-2">
+          <h4 className="font-semibold text-[#111827] mb-2">
             Règles de Création
           </h4>
           <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">

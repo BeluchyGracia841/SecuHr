@@ -67,7 +67,7 @@ export default function ModifySanctionPage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#001f3f]">
+            <CardTitle className="text-2xl font-bold text-[#111827]">
               Modifier la Sanction
             </CardTitle>
           </CardHeader>
@@ -78,7 +78,7 @@ export default function ModifySanctionPage() {
             ) : (
             <>
             <div className="space-y-2">
-              <Label htmlFor="code" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="code" className="text-[#111827] font-semibold">
                 Code <span className="text-red-500">*</span>
               </Label>
               <Input id="code" value={sancCode} disabled className="bg-gray-100" />
@@ -88,7 +88,7 @@ export default function ModifySanctionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="sancName" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="sancName" className="text-[#111827] font-semibold">
                 Nom <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -102,7 +102,7 @@ export default function ModifySanctionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="sancDescrip" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="sancDescrip" className="text-[#111827] font-semibold">
                 Description <span className="text-red-500">*</span>
               </Label>
               <Textarea
@@ -125,7 +125,7 @@ export default function ModifySanctionPage() {
               <Button
                 variant="outline"
                 onClick={handleClose}
-                className="border-[#001f3f] text-[#001f3f] hover:bg-[#001f3f] hover:text-white bg-transparent"
+                className="border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white bg-transparent"
               >
                 Fermer
               </Button>

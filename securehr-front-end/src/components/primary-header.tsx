@@ -313,24 +313,30 @@ const SidebarRowButton = forwardRef<
     collapsed: boolean;
     onClick?: () => void;
     showChevron?: boolean;
+    open?: boolean;
     className?: string;
-  }
->(({ icon: Icon, label, collapsed, onClick, showChevron = false, className }, ref) => (
+  } & React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ icon: Icon, label, collapsed, onClick, showChevron = false, open = false, className, ...rest }, ref) => (
   <Button
     ref={ref}
     variant="ghost"
     onClick={onClick}
     aria-label={label}
+    aria-expanded={showChevron ? open : undefined}
     className={cn(
       sidebarRowBase,
       "justify-start gap-3 h-10 px-3",
       collapsed && "justify-center px-0",
+      open && "bg-white/10 text-[#ff6600]",
       className,
     )}
+    {...rest}
   >
     <Icon className="w-[18px] h-[18px] text-[#ff6600] shrink-0" />
     {!collapsed && <span className="flex-1 text-left text-sm font-medium truncate">{label}</span>}
-    {!collapsed && showChevron && <ChevronDown className="w-4 h-4 shrink-0 opacity-70" />}
+    {!collapsed && showChevron && (
+      <ChevronDown className={cn("w-4 h-4 shrink-0 opacity-70 transition-transform", open && "rotate-180")} />
+    )}
   </Button>
 ));
 SidebarRowButton.displayName = "SidebarRowButton";
@@ -365,37 +371,100 @@ const BranchSwitcher = ({
   currentBranch: Branch;
   onSwitch: (branch: Branch) => void;
   collapsed: boolean;
-}) => (
-  <DropdownMenu>
-    <CollapsibleTooltip collapsed={collapsed} label={currentBranch.name}>
-      <DropdownMenuTrigger asChild>
-        <SidebarRowButton icon={GitBranch} label={currentBranch.name} collapsed={collapsed} showChevron />
-      </DropdownMenuTrigger>
-    </CollapsibleTooltip>
-    <DropdownMenuContent side="right" align="start" className="w-64 bg-gray-100">
-      <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-        Changer de branche
-      </div>
-      {branches.map((branch) => (
-        <DropdownMenuItem
-          key={branch.id}
-          onClick={() => onSwitch(branch)}
-          className={branch.id === currentBranch.id ? "bg-accent" : ""}
-        >
-          <Building2 className="w-4 h-4 mr-2" />
-          <div>
-            <div className="font-medium">{branch.name}</div>
-            <div className="text-xs text-muted-foreground">
-              {branch.location}
-            </div>
+}) => {
+  const [open, setOpen] = useState(false);
+
+  if (collapsed) {
+    return (
+      <DropdownMenu>
+        <CollapsibleTooltip collapsed label={currentBranch.name}>
+          <DropdownMenuTrigger asChild>
+            <SidebarRowButton icon={GitBranch} label={currentBranch.name} collapsed showChevron />
+          </DropdownMenuTrigger>
+        </CollapsibleTooltip>
+        <DropdownMenuContent side="right" align="start" className="w-64 bg-gray-100">
+          <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+            Changer de branche
           </div>
-        </DropdownMenuItem>
-      ))}
-    </DropdownMenuContent>
-  </DropdownMenu>
+          {branches.map((branch) => (
+            <DropdownMenuItem
+              key={branch.id}
+              onClick={() => onSwitch(branch)}
+              className={branch.id === currentBranch.id ? "bg-accent" : ""}
+            >
+              <Building2 className="w-4 h-4 mr-2" />
+              <div>
+                <div className="font-medium">{branch.name}</div>
+                <div className="text-xs text-muted-foreground">{branch.location}</div>
+              </div>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
+  return (
+    <div>
+      <SidebarRowButton
+        icon={GitBranch}
+        label={currentBranch.name}
+        collapsed={false}
+        showChevron
+        open={open}
+        onClick={() => setOpen((v) => !v)}
+      />
+      {open && (
+        <div className="mt-0.5 space-y-0.5">
+          {branches.map((branch) => (
+            <button
+              key={branch.id}
+              type="button"
+              onClick={() => onSwitch(branch)}
+              className={cn(
+                "w-full flex items-center gap-2 h-9 pl-4 pr-3 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
+                branch.id === currentBranch.id && "text-[#ff6600]",
+              )}
+            >
+              <Building2 className="w-4 h-4 shrink-0" />
+              <span className="truncate">{branch.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Sous-ligne d'un menu déroulant en place (indentée sous son parent)
+const SidebarSubRow = ({
+  icon: Icon,
+  label,
+  onClick,
+  depth = 1,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  onClick: () => void;
+  depth?: number;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={cn(
+      "w-full flex items-center gap-2 h-9 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
+      depth === 1 ? "pl-4 pr-3" : "pl-8 pr-3",
+    )}
+  >
+    <Icon className="w-4 h-4 shrink-0" />
+    <span className="truncate">{label}</span>
+  </button>
 );
 
-// Groupe de menu générique à un niveau (label + liste d'items à plat)
+// Groupe de menu générique à un niveau (label + liste d'items à plat), rendu
+// comme une liste déroulante en place (accordéon) quand la sidebar est
+// dépliée ; repasse en popup flottant quand la sidebar est repliée en rail
+// d'icônes (pas de place pour déplier en ligne).
 const SidebarMenuGroup = ({
   label,
   icon,
@@ -412,88 +481,277 @@ const SidebarMenuGroup = ({
   }[];
   navigate: ReturnType<typeof useNavigate>;
   collapsed: boolean;
-}) => (
-  <DropdownMenu>
-    <CollapsibleTooltip collapsed={collapsed} label={label}>
-      <DropdownMenuTrigger asChild>
-        <SidebarRowButton icon={icon} label={label} collapsed={collapsed} showChevron />
-      </DropdownMenuTrigger>
-    </CollapsibleTooltip>
-    <DropdownMenuContent side="right" align="start" className="w-48 bg-gray-100">
-      {items.map((item, index) => (
-        <DropdownMenuItem key={index} onClick={() => navigate(item.path)}>
-          <item.icon className="w-4 h-4 mr-2" />
-          {item.label}
-        </DropdownMenuItem>
-      ))}
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+}) => {
+  const [open, setOpen] = useState(false);
 
-// Groupe de menu à deux niveaux (ex: RH > Employé > Liste/Nouveau)
+  if (collapsed) {
+    return (
+      <DropdownMenu>
+        <CollapsibleTooltip collapsed label={label}>
+          <DropdownMenuTrigger asChild>
+            <SidebarRowButton icon={icon} label={label} collapsed showChevron />
+          </DropdownMenuTrigger>
+        </CollapsibleTooltip>
+        <DropdownMenuContent side="right" align="start" className="w-48 bg-gray-100">
+          {items.map((item, index) => (
+            <DropdownMenuItem key={index} onClick={() => navigate(item.path)}>
+              <item.icon className="w-4 h-4 mr-2" />
+              {item.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
+  return (
+    <div>
+      <SidebarRowButton
+        icon={icon}
+        label={label}
+        collapsed={false}
+        showChevron
+        open={open}
+        onClick={() => setOpen((v) => !v)}
+      />
+      {open && (
+        <div className="mt-0.5 space-y-0.5">
+          {items.map((item, index) => (
+            <SidebarSubRow
+              key={index}
+              icon={item.icon}
+              label={item.label}
+              onClick={() => navigate(item.path)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+type NestedEntry = {
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  paths: { list: string; new: string } | { path: string };
+};
+
+type ExtraGroup = {
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  items: { label: string; path: string; icon: React.ComponentType<{ className?: string }> }[];
+};
+
+// Une ligne de second niveau qui se déplie elle-même (ex: "Employé" ->
+// Liste/Nouveau, ou "Paie" -> ses sous-items) - un accordéon dans l'accordéon.
+const SidebarNestedRow = ({
+  entryKey,
+  icon: Icon,
+  label,
+  openKey,
+  setOpenKey,
+  navigate,
+  paths,
+  items,
+}: {
+  entryKey: string;
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  openKey: string | null;
+  setOpenKey: (key: string | null) => void;
+  navigate: ReturnType<typeof useNavigate>;
+} & (
+  | { paths: { list: string; new: string } | { path: string }; items?: undefined }
+  | { paths?: undefined; items: { label: string; path: string; icon: React.ComponentType<{ className?: string }> }[] }
+)) => {
+  const isOpen = openKey === entryKey;
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpenKey(isOpen ? null : entryKey)}
+        className="w-full flex items-center gap-2 h-9 pl-4 pr-3 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors"
+      >
+        <Icon className="w-4 h-4 shrink-0" />
+        <span className="flex-1 text-left truncate">{label}</span>
+        <ChevronDown className={cn("w-3.5 h-3.5 shrink-0 opacity-70 transition-transform", isOpen && "rotate-180")} />
+      </button>
+      {isOpen && (
+        <div className="mt-0.5 space-y-0.5">
+          {paths ? (
+            "path" in paths ? (
+              <SidebarSubRow icon={ListTodo} label="Ouvrir" onClick={() => navigate(paths.path)} depth={2} />
+            ) : (
+              <>
+                <SidebarSubRow icon={ListTodo} label="Liste" onClick={() => navigate(paths.list)} depth={2} />
+                <SidebarSubRow icon={UserPlus} label="Nouveau" onClick={() => navigate(paths.new)} depth={2} />
+              </>
+            )
+          ) : (
+            items.map((item, index) => (
+              <SidebarSubRow
+                key={index}
+                icon={item.icon}
+                label={item.label}
+                onClick={() => navigate(item.path)}
+                depth={2}
+              />
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Groupe de menu à deux niveaux (ex: RH > Employé > Liste/Nouveau), rendu en
+// liste déroulante en place quand la sidebar est dépliée ; popup flottant en
+// mode rail d'icônes.
 const SidebarNestedMenuGroup = ({
   label,
   icon: Icon,
   entries,
   navigate,
   collapsed,
-  extra,
+  extraGroups,
+  leading,
 }: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-  entries: {
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    paths: { list: string; new: string } | { path: string };
-  }[];
+  entries: NestedEntry[];
   navigate: ReturnType<typeof useNavigate>;
   collapsed: boolean;
-  extra?: React.ReactNode;
-}) => (
-  <DropdownMenu>
-    <CollapsibleTooltip collapsed={collapsed} label={label}>
-      <DropdownMenuTrigger asChild>
-        <SidebarRowButton icon={Icon} label={label} collapsed={collapsed} showChevron />
-      </DropdownMenuTrigger>
-    </CollapsibleTooltip>
-    <DropdownMenuContent side="right" align="start" className="w-64">
-      {entries.map((entry, index) => {
-        const paths = entry.paths;
-        return (
-          <DropdownMenu key={index}>
-            <DropdownMenuTrigger asChild>
-              <DropdownMenuItem className="cursor-pointer">
-                <entry.icon className="w-4 h-4 mr-2" />
-                {entry.label}
-                <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
-              </DropdownMenuItem>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="right" className="w-48">
-              {"path" in paths ? (
-                <DropdownMenuItem onClick={() => navigate(paths.path)}>
-                  <ListTodo className="w-4 h-4 mr-2" />
-                  Ouvrir
+  extraGroups?: ExtraGroup[];
+  leading?: { label: string; path: string; icon: React.ComponentType<{ className?: string }> }[];
+}) => {
+  const [open, setOpen] = useState(false);
+  const [openEntryKey, setOpenEntryKey] = useState<string | null>(null);
+
+  if (collapsed) {
+    return (
+      <DropdownMenu>
+        <CollapsibleTooltip collapsed label={label}>
+          <DropdownMenuTrigger asChild>
+            <SidebarRowButton icon={Icon} label={label} collapsed showChevron />
+          </DropdownMenuTrigger>
+        </CollapsibleTooltip>
+        <DropdownMenuContent side="right" align="start" className="w-64">
+          {leading?.map((item, index) => (
+            <DropdownMenuItem key={`leading-${index}`} onClick={() => navigate(item.path)}>
+              <item.icon className="w-4 h-4 mr-2" />
+              {item.label}
+            </DropdownMenuItem>
+          ))}
+          {leading && leading.length > 0 && <DropdownMenuSeparator />}
+          {entries.map((entry, index) => {
+            const paths = entry.paths;
+            return (
+              <DropdownMenu key={index}>
+                <DropdownMenuTrigger asChild>
+                  <DropdownMenuItem className="cursor-pointer">
+                    <entry.icon className="w-4 h-4 mr-2" />
+                    {entry.label}
+                    <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
+                  </DropdownMenuItem>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" className="w-48">
+                  {"path" in paths ? (
+                    <DropdownMenuItem onClick={() => navigate(paths.path)}>
+                      <ListTodo className="w-4 h-4 mr-2" />
+                      Ouvrir
+                    </DropdownMenuItem>
+                  ) : (
+                    <>
+                      <DropdownMenuItem onClick={() => navigate(paths.list)}>
+                        <ListTodo className="w-4 h-4 mr-2" />
+                        Liste
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => navigate(paths.new)}>
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Nouveau
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
+          })}
+          {extraGroups?.map((group, gIndex) => (
+            <DropdownMenu key={`extra-${gIndex}`}>
+              <DropdownMenuTrigger asChild>
+                <DropdownMenuItem className="cursor-pointer">
+                  <group.icon className="w-4 h-4 mr-2" />
+                  {group.label}
+                  <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
                 </DropdownMenuItem>
-              ) : (
-                <>
-                  <DropdownMenuItem onClick={() => navigate(paths.list)}>
-                    <ListTodo className="w-4 h-4 mr-2" />
-                    Liste
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" className="w-48">
+                {group.items.map((item, iIndex) => (
+                  <DropdownMenuItem key={iIndex} onClick={() => navigate(item.path)}>
+                    <item.icon className="w-4 h-4 mr-2" />
+                    {item.label}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate(paths.new)}>
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Nouveau
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      })}
-      {extra}
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
+  return (
+    <div>
+      <SidebarRowButton
+        icon={Icon}
+        label={label}
+        collapsed={false}
+        showChevron
+        open={open}
+        onClick={() => {
+          setOpen((v) => !v);
+          setOpenEntryKey(null);
+        }}
+      />
+      {open && (
+        <div className="mt-0.5 space-y-0.5">
+          {leading?.map((item, index) => (
+            <SidebarSubRow
+              key={`leading-${index}`}
+              icon={item.icon}
+              label={item.label}
+              onClick={() => navigate(item.path)}
+            />
+          ))}
+          {entries.map((entry, index) => (
+            <SidebarNestedRow
+              key={index}
+              entryKey={`entry-${index}`}
+              icon={entry.icon}
+              label={entry.label}
+              openKey={openEntryKey}
+              setOpenKey={setOpenEntryKey}
+              navigate={navigate}
+              paths={entry.paths}
+            />
+          ))}
+          {extraGroups?.map((group, gIndex) => (
+            <SidebarNestedRow
+              key={`extra-${gIndex}`}
+              entryKey={`extra-${gIndex}`}
+              icon={group.icon}
+              label={group.label}
+              openKey={openEntryKey}
+              setOpenKey={setOpenEntryKey}
+              navigate={navigate}
+              items={group.items}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const RhSidebarMenu = ({
   navigate,
@@ -508,30 +766,18 @@ const RhSidebarMenu = ({
     navigate={navigate}
     collapsed={collapsed}
     entries={RH_MENU_ITEMS}
-    extra={
-      <>
-        <DropdownMenuSeparator />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <DropdownMenuItem className="cursor-pointer">
-              <Banknote className="w-4 h-4 mr-2" />
-              Paie
-              <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
-            </DropdownMenuItem>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" className="w-48">
-            {PAYROLL_MENU_ITEMS.map((item, index) => (
-              <DropdownMenuItem key={index} onClick={() => navigate(item.path)}>
-                <item.icon className="w-4 h-4 mr-2" />
-                {item.label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </>
-    }
+    extraGroups={[{ label: "Paie", icon: Banknote, items: PAYROLL_MENU_ITEMS }]}
   />
 );
+
+const STOCK_MOVEMENT_ITEMS = [
+  { label: "Entrées", path: "/inventory/stock-in/list", icon: ListTodo },
+  { label: "Nouvelle Entrée", path: "/inventory/stock-in/new", icon: UserPlus },
+  { label: "Assignations", path: "/inventory/stock-assigned/list", icon: ListTodo },
+  { label: "Nouvelle Assignation", path: "/inventory/stock-assigned/new", icon: UserPlus },
+  { label: "Sorties", path: "/inventory/stock-out/list", icon: ListTodo },
+  { label: "Nouvelle Sortie", path: "/inventory/stock-out/new", icon: UserPlus },
+];
 
 const InventorySidebarMenu = ({
   navigate,
@@ -546,48 +792,7 @@ const InventorySidebarMenu = ({
     navigate={navigate}
     collapsed={collapsed}
     entries={INVENTORY_MENU_ITEMS}
-    extra={
-      <>
-        <DropdownMenuSeparator />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <DropdownMenuItem className="cursor-pointer">
-              <Activity className="w-4 h-4 mr-2" />
-              Mouvements de Stock
-              <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
-            </DropdownMenuItem>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" className="w-48">
-            <DropdownMenuItem onClick={() => navigate("/inventory/stock-in/list")}>
-              <ListTodo className="w-4 h-4 mr-2" />
-              Entrées
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate("/inventory/stock-in/new")}>
-              <UserPlus className="w-4 h-4 mr-2" />
-              Nouvelle Entrée
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate("/inventory/stock-assigned/list")}>
-              <ListTodo className="w-4 h-4 mr-2" />
-              Assignations
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate("/inventory/stock-assigned/new")}>
-              <UserPlus className="w-4 h-4 mr-2" />
-              Nouvelle Assignation
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate("/inventory/stock-out/list")}>
-              <ListTodo className="w-4 h-4 mr-2" />
-              Sorties
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate("/inventory/stock-out/new")}>
-              <UserPlus className="w-4 h-4 mr-2" />
-              Nouvelle Sortie
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </>
-    }
+    extraGroups={[{ label: "Mouvements de Stock", icon: Activity, items: STOCK_MOVEMENT_ITEMS }]}
   />
 );
 
@@ -641,42 +846,14 @@ const SettingsDropdownMenu = ({
   navigate: ReturnType<typeof useNavigate>;
   collapsed: boolean;
 }) => (
-  <DropdownMenu>
-    <CollapsibleTooltip collapsed={collapsed} label="Paramètres">
-      <DropdownMenuTrigger asChild>
-        <SidebarRowButton icon={Settings} label="Paramètres" collapsed={collapsed} showChevron />
-      </DropdownMenuTrigger>
-    </CollapsibleTooltip>
-    <DropdownMenuContent side="right" align="start" className="w-64">
-      <DropdownMenuItem onClick={() => navigate("/siege-social")}>
-        <Building2 className="w-4 h-4 mr-2" />
-        Siège Social
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      {SETTINGS_MENU_ITEMS.map((item, index) => (
-        <DropdownMenu key={index}>
-          <DropdownMenuTrigger asChild>
-            <DropdownMenuItem className="cursor-pointer">
-              <item.icon className="w-4 h-4 mr-2" />
-              {item.label}
-              <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
-            </DropdownMenuItem>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" className="w-48">
-            <DropdownMenuItem onClick={() => navigate(item.paths.new)}>
-              <item.icon className="w-4 h-4 mr-2" />
-              Nouveau
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate(item.paths.list)}>
-              <ListTodo className="w-4 h-4 mr-2" />
-              Liste
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ))}
-      <DropdownMenuSeparator />
-    </DropdownMenuContent>
-  </DropdownMenu>
+  <SidebarNestedMenuGroup
+    label="Paramètres"
+    icon={Settings}
+    navigate={navigate}
+    collapsed={collapsed}
+    leading={[{ label: "Siège Social", path: "/siege-social", icon: Building2 }]}
+    entries={SETTINGS_MENU_ITEMS}
+  />
 );
 
 const UserMenu = ({
@@ -698,6 +875,11 @@ const UserMenu = ({
   </>
 );
 
+const LANGUAGES: { value: Language; label: string; flag: string }[] = [
+  { value: "fr", label: "Français", flag: "🇫🇷" },
+  { value: "en", label: "English", flag: "🇺🇸" },
+];
+
 const LanguageSelector = ({
   currentLanguage,
   onChange,
@@ -706,33 +888,64 @@ const LanguageSelector = ({
   currentLanguage: Language;
   onChange: (lang: Language) => void;
   collapsed: boolean;
-}) => (
-  <DropdownMenu>
-    <CollapsibleTooltip collapsed={collapsed} label={currentLanguage === "fr" ? "Français" : "English"}>
-      <DropdownMenuTrigger asChild>
-        <SidebarRowButton
-          icon={Globe}
-          label={currentLanguage === "fr" ? "Français" : "English"}
-          collapsed={collapsed}
-        />
-      </DropdownMenuTrigger>
-    </CollapsibleTooltip>
-    <DropdownMenuContent side="right" align="start" className="w-32">
-      <DropdownMenuItem
-        onClick={() => onChange("fr")}
-        className={currentLanguage === "fr" ? "bg-accent" : ""}
-      >
-        🇫🇷 Français
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onClick={() => onChange("en")}
-        className={currentLanguage === "en" ? "bg-accent" : ""}
-      >
-        🇺🇸 English
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+}) => {
+  const [open, setOpen] = useState(false);
+  const currentLabel = currentLanguage === "fr" ? "Français" : "English";
+
+  if (collapsed) {
+    return (
+      <DropdownMenu>
+        <CollapsibleTooltip collapsed label={currentLabel}>
+          <DropdownMenuTrigger asChild>
+            <SidebarRowButton icon={Globe} label={currentLabel} collapsed />
+          </DropdownMenuTrigger>
+        </CollapsibleTooltip>
+        <DropdownMenuContent side="right" align="start" className="w-32">
+          {LANGUAGES.map((lang) => (
+            <DropdownMenuItem
+              key={lang.value}
+              onClick={() => onChange(lang.value)}
+              className={currentLanguage === lang.value ? "bg-accent" : ""}
+            >
+              {lang.flag} {lang.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
+  return (
+    <div>
+      <SidebarRowButton
+        icon={Globe}
+        label={currentLabel}
+        collapsed={false}
+        showChevron
+        open={open}
+        onClick={() => setOpen((v) => !v)}
+      />
+      {open && (
+        <div className="mt-0.5 space-y-0.5">
+          {LANGUAGES.map((lang) => (
+            <button
+              key={lang.value}
+              type="button"
+              onClick={() => onChange(lang.value)}
+              className={cn(
+                "w-full flex items-center gap-2 h-9 pl-4 pr-3 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
+                currentLanguage === lang.value && "text-[#ff6600]",
+              )}
+            >
+              <span>{lang.flag}</span>
+              <span className="truncate">{lang.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const NotificationButton = ({ count, collapsed }: { count: number; collapsed: boolean }) => (
   <CollapsibleTooltip collapsed={collapsed} label="Notifications">
@@ -804,7 +1017,7 @@ const UserDropdown = ({
       <DropdownMenuSeparator />
       <DropdownMenuItem onClick={onProfileClick}>
         <User className="mr-2 h-4 w-4 text-[#ff6600]" />
-        <span className="text-[#001f3f] font-medium hover:text-[#ff6600]">
+        <span className="text-[#111827] font-medium hover:text-[#ff6600]">
           Profil
         </span>
       </DropdownMenuItem>

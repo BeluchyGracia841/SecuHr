@@ -176,7 +176,7 @@ export default function ReferenceListPage() {
 
           <div className="flex justify-between mb-6">
 
-            <h1 className="text-2xl font-bold text-[#001f3f]">
+            <h1 className="text-2xl font-bold text-[#111827]">
               Référents Externes
             </h1>
 
@@ -346,7 +346,7 @@ export default function ReferenceListPage() {
           ) : (
             <Table>
 
-            <TableHeader className="bg-[#001f3f]">
+            <TableHeader className="bg-[#111827]">
 
               <TableRow>
 

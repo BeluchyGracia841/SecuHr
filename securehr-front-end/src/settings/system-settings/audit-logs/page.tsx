@@ -98,7 +98,7 @@ export default function AuditLogsPage() {
 
   const getCategoryBadge = (category: string) => {
     const colors: Record<string, string> = {
-      settings: "bg-blue-100 text-blue-800",
+      settings: "bg-amber-100 text-amber-800",
       user: "bg-purple-100 text-purple-800",
       data: "bg-green-100 text-green-800",
       security: "bg-red-100 text-red-800",
@@ -279,11 +279,11 @@ export default function AuditLogsPage() {
       </Card>
 
       {/* Info */}
-      <Card className="border-blue-200 bg-blue-50">
+      <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-blue-900">À Propos des Journaux d'Audit</CardTitle>
+          <CardTitle className="text-amber-900">À Propos des Journaux d'Audit</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-blue-800">
+        <CardContent className="space-y-2 text-sm text-amber-800">
           <p>• Les journaux d'audit enregistrent toutes les actions importantes du système</p>
           <p>• Conservez les journaux pour des raisons de conformité et de sécurité</p>
           <p>• Consultez régulièrement les journaux pour détecter les activités suspectes</p>

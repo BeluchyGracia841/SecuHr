@@ -154,11 +154,11 @@ export default function ModifyBenefitPage() {
                 Ferme
               </Button>
               {!isEditing ? (
-                <Button onClick={handleModify} className="bg-[#001f3f] hover:bg-[#001f3f]/90">
+                <Button onClick={handleModify} className="bg-[#111827] hover:bg-[#111827]/90">
                   Modifie
                 </Button>
               ) : (
-                <Button onClick={handleSave} disabled={saving} className="bg-[#001f3f] hover:bg-[#001f3f]/90">
+                <Button onClick={handleSave} disabled={saving} className="bg-[#111827] hover:bg-[#111827]/90">
                   {saving ? "Sauvegarde..." : "Sauvegarde"}
                 </Button>
               )}

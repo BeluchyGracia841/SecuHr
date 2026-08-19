@@ -114,7 +114,7 @@ export default function NewEmployeePage() {
     <div className="min-h-screen bg-[#f5f5f5] p-8">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#001f3f] mb-2">
+          <h1 className="text-3xl font-bold text-[#111827] mb-2">
             Nouvel Employé
           </h1>
           <p className="text-gray-600">
@@ -126,7 +126,7 @@ export default function NewEmployeePage() {
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Code Employé *
                 </label>
                 <Input
@@ -144,7 +144,7 @@ export default function NewEmployeePage() {
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Prénom *
                 </label>
                 <Input
@@ -165,7 +165,7 @@ export default function NewEmployeePage() {
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Nom *
                 </label>
                 <Input
@@ -183,7 +183,7 @@ export default function NewEmployeePage() {
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Téléphone 1 *
                 </label>
                 <Input
@@ -204,7 +204,7 @@ export default function NewEmployeePage() {
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Téléphone 2
                 </label>
                 <Input
@@ -217,7 +217,7 @@ export default function NewEmployeePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Email
                 </label>
                 <Input
@@ -234,7 +234,7 @@ export default function NewEmployeePage() {
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Groupe Sanguin *
                 </label>
                 <Select
@@ -266,7 +266,7 @@ export default function NewEmployeePage() {
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Statut Matrimonial *
                 </label>
                 <Select
@@ -299,7 +299,7 @@ export default function NewEmployeePage() {
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Numéro d'identité *
                 </label>
                 <Input
@@ -315,7 +315,7 @@ export default function NewEmployeePage() {
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Type d'identité *
                 </label>
                 <Select
@@ -348,7 +348,7 @@ export default function NewEmployeePage() {
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Sexe *
                 </label>
                 <Select
@@ -372,7 +372,7 @@ export default function NewEmployeePage() {
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                <label className="block text-sm font-medium text-[#111827] mb-2">
                   Date d'embauche *
                 </label>
                 <Input
@@ -392,7 +392,7 @@ export default function NewEmployeePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">
+              <label className="block text-sm font-medium text-[#111827] mb-2">
                 Date de naissance *
               </label>
               <Input
@@ -420,7 +420,7 @@ export default function NewEmployeePage() {
               <Button
                 onClick={handleIgnore}
                 variant="outline"
-                className="text-[#001f3f] border-gray-300 bg-transparent"
+                className="text-[#111827] border-gray-300 bg-transparent"
               >
                 Ignore
               </Button>

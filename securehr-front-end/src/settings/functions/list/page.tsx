@@ -65,7 +65,7 @@ export default function FunctionListPage() {
                             <Button onClick={handleNewFunction} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
                                 Nouveau
                             </Button>
-                            <Button onClick={handleExit} variant="outline" className="border-[#001f3f] text-[#001f3f] bg-transparent">
+                            <Button onClick={handleExit} variant="outline" className="border-[#111827] text-[#111827] bg-transparent">
                                 Sortie
                             </Button>
                         </div>
@@ -76,7 +76,7 @@ export default function FunctionListPage() {
                     <div className="rounded-md border">
                         <Table>
                             <TableHeader>
-                                <TableRow className="bg-[#001f3f] hover:bg-[#001f3f]">
+                                <TableRow className="bg-[#111827] hover:bg-[#111827]">
                                     <TableHead className="text-white">Code</TableHead>
                                     <TableHead className="text-white">Nom de la Fonction</TableHead>
                                     <TableHead className="text-white">Description</TableHead>

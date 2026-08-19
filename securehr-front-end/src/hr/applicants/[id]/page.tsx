@@ -290,7 +290,7 @@ export default function ModifyApplicantPage() {
             Retour
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-[#001f3f]">
+            <h1 className="text-2xl font-bold text-[#111827]">
               {applicant.firstName} {applicant.lastName}
             </h1>
             <p className="text-sm text-gray-500">

@@ -25,9 +25,9 @@ export default function ReferenceDetailPage() {
     return (
       <div className="min-h-screen p-8">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h1 className="text-2xl font-bold text-[#001f3f] mb-4">Référent non trouvé</h1>
+          <h1 className="text-2xl font-bold text-[#111827] mb-4">Référent non trouvé</h1>
           <p className="text-sm text-gray-600 mb-6">Aucun référent externe n’a été trouvé avec cet identifiant.</p>
-          <Button onClick={() => navigate(-1)} variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+          <Button onClick={() => navigate(-1)} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
             Retour
           </Button>
         </div>
@@ -39,7 +39,7 @@ export default function ReferenceDetailPage() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h1 className="text-2xl font-bold text-[#001f3f] mb-4">Détails du Référent</h1>
+          <h1 className="text-2xl font-bold text-[#111827] mb-4">Détails du Référent</h1>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <p className="text-sm font-semibold text-gray-600">Référent</p>
@@ -77,7 +77,7 @@ export default function ReferenceDetailPage() {
             <Button
               onClick={() => navigate(-1)}
               variant="outline"
-              className="text-[#001f3f] border-[#001f3f] bg-transparent"
+              className="text-[#111827] border-[#111827] bg-transparent"
             >
               Sortie
             </Button>

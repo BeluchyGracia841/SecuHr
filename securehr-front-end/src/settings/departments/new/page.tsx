@@ -58,7 +58,7 @@ export default function NewDepartmentPage() {
             <main className="container mx-auto px-6 py-8">
                 <Card className="max-w-2xl mx-auto">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-[#001f3f]">Créer un Nouveau Département</CardTitle>
+                        <CardTitle className="text-2xl font-bold text-[#111827]">Créer un Nouveau Département</CardTitle>
                     </CardHeader>
                     <CardContent>
                         {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}

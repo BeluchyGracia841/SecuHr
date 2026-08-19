@@ -124,7 +124,7 @@ export default function NewBenefitPage() {
               <Button onClick={handleCancel} variant="outline">
                 Ignore
               </Button>
-              <Button onClick={handleSave} disabled={!isFormValid || saving} className="bg-[#001f3f] hover:bg-[#001f3f]/90">
+              <Button onClick={handleSave} disabled={!isFormValid || saving} className="bg-[#111827] hover:bg-[#111827]/90">
                 {saving ? "Sauvegarde..." : "Sauvegarde"}
               </Button>
             </div>

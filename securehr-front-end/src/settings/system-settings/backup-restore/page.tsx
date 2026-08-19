@@ -150,7 +150,7 @@ export default function BackupRestorePage() {
       case "pending":
         return <Badge className="bg-yellow-100 text-yellow-800">En attente</Badge>
       case "running":
-        return <Badge className="bg-blue-100 text-blue-800">En cours</Badge>
+        return <Badge className="bg-amber-100 text-amber-800">En cours</Badge>
       case "failed":
         return <Badge className="bg-red-100 text-red-800">Échec</Badge>
       default:
@@ -250,11 +250,11 @@ export default function BackupRestorePage() {
       )}
 
       {/* Backup Info Card */}
-      <Card className="border-blue-200 bg-blue-50">
+      <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-blue-900">Bonnes Pratiques</CardTitle>
+          <CardTitle className="text-amber-900">Bonnes Pratiques</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-blue-800">
+        <CardContent className="space-y-2 text-sm text-amber-800">
           <p>• Effectuez des sauvegardes régulières du système</p>
           <p>• Conservez les sauvegardes de la sauvegarde en lieu sûr</p>
           <p>• Testez régulièrement la restauration des sauvegardes</p>
@@ -335,7 +335,7 @@ export default function BackupRestorePage() {
                                   onClick={() => setRestoreTarget(backup)}
                                   disabled={saving}
                                   title="Restaurer"
-                                  className="text-blue-600 hover:text-blue-700"
+                                  className="text-amber-600 hover:text-amber-700"
                                 >
                                   <RotateCcw className="w-4 h-4" />
                                 </Button>

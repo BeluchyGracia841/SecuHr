@@ -111,7 +111,7 @@ export default function UserListPage() {
       <div className="container mx-auto px-6 py-8">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#001f3f]">
+            <CardTitle className="flex items-center gap-2 text-[#111827]">
               <Users className="w-5 h-5 text-[#ff6600]" />
               Utilisateurs ({filteredUsers.length})
             </CardTitle>
@@ -131,7 +131,7 @@ export default function UserListPage() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button onClick={handleNewUser} className="bg-[#001f3f] hover:bg-[#001f3f]/90">
+                <Button onClick={handleNewUser} className="bg-[#111827] hover:bg-[#111827]/90">
                   <Plus className="w-4 h-4 mr-2" />
                   Nouveau
                 </Button>

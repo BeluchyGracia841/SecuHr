@@ -57,7 +57,7 @@ export default function PayrollPrintPage() {
       <div className="max-w-4xl mx-auto">
         {/* Toolbar */}
         <div className="flex gap-2 mb-6 print:hidden">
-          <Button onClick={() => navigate(-1)} variant="outline" className="text-[#001f3f]">
+          <Button onClick={() => navigate(-1)} variant="outline" className="text-[#111827]">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Retour
           </Button>
@@ -65,7 +65,7 @@ export default function PayrollPrintPage() {
             <Printer className="w-4 h-4 mr-2" />
             Imprimer
           </Button>
-          <Button onClick={handleDownloadPDF} variant="outline" className="text-[#001f3f]">
+          <Button onClick={handleDownloadPDF} variant="outline" className="text-[#111827]">
             <Download className="w-4 h-4 mr-2" />
             PDF
           </Button>
@@ -74,15 +74,15 @@ export default function PayrollPrintPage() {
         {/* Print Content */}
         <div className="bg-white p-12 print:p-0">
           {/* Header */}
-          <div className="text-center mb-8 pb-6 border-b-2 border-[#001f3f]">
-            <h1 className="text-3xl font-bold text-[#001f3f]">FEUILLE DE PAIE</h1>
+          <div className="text-center mb-8 pb-6 border-b-2 border-[#111827]">
+            <h1 className="text-3xl font-bold text-[#111827]">FEUILLE DE PAIE</h1>
             <p className="text-gray-600 mt-2">{payroll.pyr_name}</p>
           </div>
 
           {/* Information Section */}
           <div className="grid grid-cols-2 gap-8 mb-8">
             <div>
-              <h3 className="font-semibold text-[#001f3f] mb-3">Information de Paie</h3>
+              <h3 className="font-semibold text-[#111827] mb-3">Information de Paie</h3>
               <div className="space-y-2 text-sm">
                 <p>
                   <span className="font-medium">Code:</span> {payroll.pyr_code}
@@ -99,7 +99,7 @@ export default function PayrollPrintPage() {
             </div>
 
             <div>
-              <h3 className="font-semibold text-[#001f3f] mb-3">Période</h3>
+              <h3 className="font-semibold text-[#111827] mb-3">Période</h3>
               <div className="space-y-2 text-sm">
                 <p>
                   <span className="font-medium">Du:</span>{" "}
@@ -115,11 +115,11 @@ export default function PayrollPrintPage() {
 
           {/* Summary Table */}
           <div className="mb-8">
-            <h3 className="font-semibold text-[#001f3f] mb-4">Résumé Paie</h3>
+            <h3 className="font-semibold text-[#111827] mb-4">Résumé Paie</h3>
             <table className="w-full border-collapse">
               <tbody>
-                <tr className="bg-gray-100 border-t-2 border-b-2 border-[#001f3f]">
-                  <td className="p-3 font-semibold text-[#001f3f]">Salaire Brut Total</td>
+                <tr className="bg-gray-100 border-t-2 border-b-2 border-[#111827]">
+                  <td className="p-3 font-semibold text-[#111827]">Salaire Brut Total</td>
                   <td className="p-3 text-right font-bold">
                     {payroll.pyr_tgsalary.toLocaleString("fr-FR")} €
                   </td>

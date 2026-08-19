@@ -22,7 +22,7 @@ export default function InventoryReportPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="p-6 flex flex-col gap-4">
-          <div className="flex items-center gap-3 text-blue-600">
+          <div className="flex items-center gap-3 text-amber-600">
             <BarChart3 className="h-6 w-6" />
             <h2 className="font-semibold text-lg">Résumé</h2>
           </div>
@@ -36,7 +36,7 @@ export default function InventoryReportPage() {
           <p className="text-sm text-gray-600">Ouvrez les listes existantes pour filtrer et exporter des données.</p>
         </Card>
         <Card className="p-6 flex flex-col gap-4">
-          <div className="flex items-center gap-3 text-indigo-600">
+          <div className="flex items-center gap-3 text-amber-600">
             <FileText className="h-6 w-6" />
             <h2 className="font-semibold text-lg">Export</h2>
           </div>

@@ -62,7 +62,7 @@ export default function NewLoanPage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#001f3f]">
+            <CardTitle className="text-2xl font-bold text-[#111827]">
               Créer un Nouveau Prêt ou Avance sur Salaire
             </CardTitle>
           </CardHeader>
@@ -70,7 +70,7 @@ export default function NewLoanPage() {
             {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             <form className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="slName" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slName" className="text-[#111827] font-semibold">
                   Nom du Prêt/Avance *
                 </Label>
                 <Input
@@ -85,7 +85,7 @@ export default function NewLoanPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="slDescrip" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slDescrip" className="text-[#111827] font-semibold">
                   Description *
                 </Label>
                 <Textarea
@@ -102,7 +102,7 @@ export default function NewLoanPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="slCategory" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slCategory" className="text-[#111827] font-semibold">
                   Catégorie *
                 </Label>
                 <Select value={formData.slCategory} onValueChange={(value) => handleChange("slCategory", value)}>
@@ -118,7 +118,7 @@ export default function NewLoanPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="slEligibility" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slEligibility" className="text-[#111827] font-semibold">
                   Éligibilité
                 </Label>
                 <Textarea
@@ -137,7 +137,7 @@ export default function NewLoanPage() {
                   type="button"
                   variant="outline"
                   onClick={handleCancel}
-                  className="text-[#001f3f] border-[#001f3f] bg-transparent"
+                  className="text-[#111827] border-[#111827] bg-transparent"
                 >
                   Ignorer
                 </Button>

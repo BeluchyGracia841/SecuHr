@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Plus, Trash2, Edit } from "lucide-react"
 
 // Tab styling
-const navTabStyle = "relative rounded-none bg-transparent px-3 py-2 text-sm text-gray-600 hover:text-[#001f3f] border-b-2 border-transparent data-[state=active]:border-[#001f3f] data-[state=active]:text-[#001f3f] data-[state=active]:font-medium"
+const navTabStyle = "relative rounded-none bg-transparent px-3 py-2 text-sm text-gray-600 hover:text-[#111827] border-b-2 border-transparent data-[state=active]:border-[#111827] data-[state=active]:text-[#111827] data-[state=active]:font-medium"
 
 // Personal Information
 interface EmployeeFormData {
@@ -1006,7 +1006,7 @@ export default function ModifyEmployeePage() {
     <div className="min-h-screen bg-[#f5f5f5] p-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#001f3f] mb-2">Modification Employé - {formData.emp_firstname} {formData.emp_lastname}</h1>
+          <h1 className="text-3xl font-bold text-[#111827] mb-2">Modification Employé - {formData.emp_firstname} {formData.emp_lastname}</h1>
           <p className="text-gray-600">Code: {formData.emp_code} | Statut: <span className={formData.emp_status === "Actif" ? "text-green-600" : "text-red-600"}>{formData.emp_status}</span></p>
         </div>
         <Card className="p-6 border-gray-300">
@@ -1034,7 +1034,7 @@ export default function ModifyEmployeePage() {
                     <div className="space-y-6">
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Code Employé</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Code Employé</label>
                           <Input
                             value={formData.emp_code}
                             onChange={(e) => handleInputChange("emp_code", e.target.value)}
@@ -1046,7 +1046,7 @@ export default function ModifyEmployeePage() {
                           )}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Prénom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
                           <Input
                             value={formData.emp_firstname}
                             onChange={(e) => handleInputChange("emp_firstname", e.target.value)}
@@ -1061,7 +1061,7 @@ export default function ModifyEmployeePage() {
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Nom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
                           <Input
                             value={formData.emp_lastname}
                             onChange={(e) => handleInputChange("emp_lastname", e.target.value)}
@@ -1073,7 +1073,7 @@ export default function ModifyEmployeePage() {
                           )}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone 1</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 1</label>
                           <Input
                             value={formData.emp_phone1}
                             onChange={(e) => handleInputChange("emp_phone1", e.target.value)}
@@ -1088,7 +1088,7 @@ export default function ModifyEmployeePage() {
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone 2</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 2</label>
                           <Input
                             value={formData.emp_phone2 || ""}
                             onChange={(e) => handleInputChange("emp_phone2", e.target.value)}
@@ -1097,7 +1097,7 @@ export default function ModifyEmployeePage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Email</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Email</label>
                           <Input
                             value={formData.emp_email || ""}
                             onChange={(e) => handleInputChange("emp_email", e.target.value)}
@@ -1110,7 +1110,7 @@ export default function ModifyEmployeePage() {
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Groupe Sanguin</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Groupe Sanguin</label>
                           <Select
                             value={formData.emp_bloodg}
                             onValueChange={(value) => isEditing && handleInputChange("emp_bloodg", value)}
@@ -1138,7 +1138,7 @@ export default function ModifyEmployeePage() {
                           )}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Statut Matrimonial</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Statut Matrimonial</label>
                           <Select
                             value={formData.emp_mstatus}
                             onValueChange={(value) => isEditing && handleInputChange("emp_mstatus", value)}
@@ -1167,7 +1167,7 @@ export default function ModifyEmployeePage() {
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Numéro d'identité</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Numéro d'identité</label>
                           <Input
                             value={formData.emp_id}
                             onChange={(e) => handleInputChange("emp_id", e.target.value)}
@@ -1179,7 +1179,7 @@ export default function ModifyEmployeePage() {
                           )}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Type d'identité</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Type d'identité</label>
                           <Select
                             value={formData.emp_id_type}
                             onValueChange={(value) => isEditing && handleInputChange("emp_id_type", value)}
@@ -1206,7 +1206,7 @@ export default function ModifyEmployeePage() {
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Sexe</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Sexe</label>
                           <Select
                             value={formData.emp_sex}
                             onValueChange={(value) => isEditing && handleInputChange("emp_sex", value)}
@@ -1228,7 +1228,7 @@ export default function ModifyEmployeePage() {
                           )}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Date d'embauche</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Date d'embauche</label>
                           <Input
                             value={formData.emp_hiring_date}
                             onChange={(e) => handleInputChange("emp_hiring_date", e.target.value)}
@@ -1243,7 +1243,7 @@ export default function ModifyEmployeePage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-[#001f3f] mb-2">Date de naissance</label>
+                        <label className="block text-sm font-medium text-[#111827] mb-2">Date de naissance</label>
                         <Input
                           value={formData.emp_birth_date}
                           onChange={(e) => handleInputChange("emp_birth_date", e.target.value)}
@@ -1281,7 +1281,7 @@ export default function ModifyEmployeePage() {
                           onClick={handleClose}
                           disabled={isEditing}
                           variant="outline"
-                          className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                          className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
                         >
                           Ferme
                         </Button>
@@ -1292,24 +1292,24 @@ export default function ModifyEmployeePage() {
                   {/* Emergency Contact Tab */}
                   <TabsContent value="contact">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#001f3f]">Contact d'Urgence</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">Contact d'Urgence</h3>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Prénom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
                           <Input value={emergencyContact.contact_fname} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setEmergencyContact({ ...emergencyContact, contact_fname: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Nom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
                           <Input value={emergencyContact.contact_lname} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setEmergencyContact({ ...emergencyContact, contact_lname: e.target.value })} />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
                           <Input value={emergencyContact.contact_number} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setEmergencyContact({ ...emergencyContact, contact_number: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Lien de Parenté</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Lien de Parenté</label>
                           <Select value={emergencyContact.contact_link} onValueChange={(value) => isEditing && setEmergencyContact({ ...emergencyContact, contact_link: value })} disabled={!isEditing}>
                             <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                             <SelectContent>
@@ -1323,7 +1323,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1331,39 +1331,39 @@ export default function ModifyEmployeePage() {
                   {/* Address Tab */}
                   <TabsContent value="address">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#001f3f]">Adresse de Résidence</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">Adresse de Résidence</h3>
                       <div>
-                        <label className="block text-sm font-medium text-[#001f3f] mb-2">Adresse Ligne 1 *</label>
+                        <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 1 *</label>
                         <Input value={address.add_street1} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_street1: e.target.value })} />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#001f3f] mb-2">Adresse Ligne 2</label>
+                        <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 2</label>
                         <Input value={address.add_street2 || ""} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_street2: e.target.value })} />
                       </div>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Ville *</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Ville *</label>
                           <Input value={address.add_city} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_city: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">État/Province *</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">État/Province *</label>
                           <Input value={address.add_state} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_state: e.target.value })} />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Pays *</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Pays *</label>
                           <Input value={address.add_country} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_country: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Code Postal *</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Code Postal *</label>
                           <Input value={address.add_zip} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_zip: e.target.value })} />
                         </div>
                       </div>
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1371,19 +1371,19 @@ export default function ModifyEmployeePage() {
                   {/* Health Tab */}
                   <TabsContent value="health">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#001f3f]">État de Santé</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">État de Santé</h3>
                       <div className="flex items-center gap-3">
                         <Checkbox checked={healthStatus.allergy} onCheckedChange={(checked) => isEditing && setHealthStatus({ ...healthStatus, allergy: checked as boolean })} disabled={!isEditing} />
-                        <label className="text-sm font-medium text-[#001f3f]">A des allergies</label>
+                        <label className="text-sm font-medium text-[#111827]">A des allergies</label>
                       </div>
                       {healthStatus.allergy && (
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Liste des Allergies</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Liste des Allergies</label>
                           <Textarea value={healthStatus.allergy_list} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setHealthStatus({ ...healthStatus, allergy_list: e.target.value })} />
                         </div>
                       )}
                       <div>
-                        <label className="block text-sm font-medium text-[#001f3f] mb-2">Sous médication pour (optionnel)</label>
+                        <label className="block text-sm font-medium text-[#111827] mb-2">Sous médication pour (optionnel)</label>
                         <div className="grid grid-cols-2 gap-3 mt-2">
                           {["Cholestérol", "Hypertension", "Diabète", "Coeur"].map((med) => (
                             <div key={med} className="flex items-center gap-2">
@@ -1400,30 +1400,30 @@ export default function ModifyEmployeePage() {
                                 }}
                                 disabled={!isEditing}
                               />
-                              <label className="text-sm text-[#001f3f]">{med}</label>
+                              <label className="text-sm text-[#111827]">{med}</label>
                             </div>
                           ))}
                         </div>
                       </div>
-                      <h3 className="text-lg font-semibold text-[#001f3f] pt-4">Médecin Traitant</h3>
+                      <h3 className="text-lg font-semibold text-[#111827] pt-4">Médecin Traitant</h3>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Nom du Médecin</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Nom du Médecin</label>
                           <Input value={doctorInfo.doc_name} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setDoctorInfo({ ...doctorInfo, doc_name: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
                           <Input value={doctorInfo.doc_phone} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setDoctorInfo({ ...doctorInfo, doc_phone: e.target.value })} />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-[#001f3f] mb-2">Adresse</label>
+                        <label className="block text-sm font-medium text-[#111827] mb-2">Adresse</label>
                         <Input value={doctorInfo.doc_address} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setDoctorInfo({ ...doctorInfo, doc_address: e.target.value })} />
                       </div>
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1432,15 +1432,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="family">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Dépendants ({dependents.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Dépendants ({dependents.length})</h3>
                       </div>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingDependentCode ? "Modifier Dépendant" : "Ajouter Dépendant"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingDependentCode ? "Modifier Dépendant" : "Ajouter Dépendant"}</h4>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Prénom *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Prénom *</label>
                             <Input
                               disabled={!isEditing}
                               value={dependentFormData.dep_fname || ""}
@@ -1450,7 +1450,7 @@ export default function ModifyEmployeePage() {
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Nom *</label>
                             <Input
                               disabled={!isEditing}
                               value={dependentFormData.dep_lname || ""}
@@ -1462,7 +1462,7 @@ export default function ModifyEmployeePage() {
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Sexe *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Sexe *</label>
                             <Select
                               value={dependentFormData.dep_sex || "Homme"}
                               onValueChange={(value) => isEditing && setDependentFormData({ ...dependentFormData, dep_sex: value })}
@@ -1478,7 +1478,7 @@ export default function ModifyEmployeePage() {
                             </Select>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Naissance *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Date Naissance *</label>
                             <Input
                               disabled={!isEditing}
                               type="date"
@@ -1490,7 +1490,7 @@ export default function ModifyEmployeePage() {
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Lien de Parenté *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Lien de Parenté *</label>
                             <Select
                               value={dependentFormData.dep_link || ""}
                               onValueChange={(value) => isEditing && setDependentFormData({ ...dependentFormData, dep_link: value })}
@@ -1509,7 +1509,7 @@ export default function ModifyEmployeePage() {
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Téléphone</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Téléphone</label>
                             <Input
                               disabled={!isEditing}
                               value={dependentFormData.dep_phone || ""}
@@ -1519,7 +1519,7 @@ export default function ModifyEmployeePage() {
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Email</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Email</label>
                             <Input
                               disabled={!isEditing}
                               type="email"
@@ -1542,7 +1542,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingDependentCode}
                             onClick={handleClearDependentForm}
                             variant="outline"
-                            className={`${!isEditing || !editingDependentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingDependentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -1583,7 +1583,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1603,15 +1603,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="qualifications">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Qualifications ({qualifications.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Qualifications ({qualifications.length})</h3>
                       </div>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingQualificationCode ? "Modifier Qualification" : "Ajouter Qualification"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingQualificationCode ? "Modifier Qualification" : "Ajouter Qualification"}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Étude *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Étude *</label>
                             <Input
                               disabled={!isEditing}
                               value={qualificationFormData.emp_study || ""}
@@ -1622,7 +1622,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Début *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="month"
@@ -1632,7 +1632,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Fin *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Fin *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="month"
@@ -1644,7 +1644,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Durée *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Durée *</label>
                               <Select
                                 value={qualificationFormData.study_duration || ""}
                                 onValueChange={(value) => isEditing && setQualificationFormData({ ...qualificationFormData, study_duration: value })}
@@ -1663,7 +1663,7 @@ export default function ModifyEmployeePage() {
                               </Select>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Diplôme *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Diplôme *</label>
                               <Select
                                 value={qualificationFormData.study_grade || ""}
                                 onValueChange={(value) => isEditing && setQualificationFormData({ ...qualificationFormData, study_grade: value })}
@@ -1695,7 +1695,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingQualificationCode}
                             onClick={handleClearQualificationForm}
                             variant="outline"
-                            className={`${!isEditing || !editingQualificationCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingQualificationCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -1736,7 +1736,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1745,16 +1745,16 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="experiences">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Expériences ({experiences.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Expériences ({experiences.length})</h3>
                       </div>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingExperienceCode ? "Modifier Expérience" : "Ajouter Expérience"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingExperienceCode ? "Modifier Expérience" : "Ajouter Expérience"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Début *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="month"
@@ -1764,7 +1764,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Fin *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Fin *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="month"
@@ -1775,7 +1775,7 @@ export default function ModifyEmployeePage() {
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Poste / Titre *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Poste / Titre *</label>
                             <Input
                               disabled={!isEditing}
                               value={experienceFormData.exp_title || ""}
@@ -1785,7 +1785,7 @@ export default function ModifyEmployeePage() {
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Employeur *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Employeur *</label>
                             <Input
                               disabled={!isEditing}
                               value={experienceFormData.employer_name || ""}
@@ -1796,7 +1796,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Région / Ville *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Région / Ville *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={experienceFormData.employer_area || ""}
@@ -1806,7 +1806,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Pays *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Pays *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={experienceFormData.employer_country || ""}
@@ -1829,7 +1829,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingExperienceCode}
                             onClick={handleClearExperienceForm}
                             variant="outline"
-                            className={`${!isEditing || !editingExperienceCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingExperienceCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -1872,7 +1872,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1880,14 +1880,14 @@ export default function ModifyEmployeePage() {
                   {/* Onboarding Tab */}
                   <TabsContent value="onboarding">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#001f3f]">Intégration</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">Intégration</h3>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">Enregistrer/Modifier Intégration</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">Enregistrer/Modifier Intégration</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Date d'Intégration *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Date d'Intégration *</label>
                             <Input
                               type="date"
                               disabled={!isEditing || formData.emp_status === "Actif"}
@@ -1898,7 +1898,7 @@ export default function ModifyEmployeePage() {
                             <p className="text-xs text-gray-500 mt-1">Disponible uniquement si le statut est "Inactif"</p>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
                             <Textarea
                               disabled={!isEditing || formData.emp_status === "Actif"}
                               value={onboardingFormData.emp_onb_comment || ""}
@@ -1937,7 +1937,7 @@ export default function ModifyEmployeePage() {
                       {/* Current Onboarding Record */}
                       {onboarding && (
                         <Card className="p-4 border-green-200">
-                          <h4 className="font-semibold text-[#001f3f] mb-3">Entrée en Fonction Enregistrée</h4>
+                          <h4 className="font-semibold text-[#111827] mb-3">Entrée en Fonction Enregistrée</h4>
                           <div className="grid grid-cols-2 gap-4 text-sm">
                             <div><span className="text-gray-600">Date:</span> <strong>{onboarding.emp_onb_date}</strong></div>
                             <div><span className="text-gray-600">Statut:</span> <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Actif</span></div>
@@ -1953,7 +1953,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1963,15 +1963,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="promotions">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Promotions ({promotions.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Promotions ({promotions.length})</h3>
                       </div>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingPromotionCode ? "Modifier Promotion" : "Ajouter Promotion"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingPromotionCode ? "Modifier Promotion" : "Ajouter Promotion"}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Fonction *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Fonction *</label>
                             <Input
                               disabled={!isEditing || formData.emp_status !== "Actif"}
                               value={promotionFormData.funct_name || ""}
@@ -1982,7 +1982,7 @@ export default function ModifyEmployeePage() {
                             <p className="text-xs text-gray-500 mt-1">Disponible uniquement si le statut est "Actif"</p>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Début *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
                             <Input
                               type="date"
                               disabled={!isEditing || formData.emp_status !== "Actif"}
@@ -1992,7 +1992,7 @@ export default function ModifyEmployeePage() {
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
                             <Textarea
                               disabled={!isEditing || formData.emp_status !== "Actif"}
                               value={promotionFormData.emp_prom_comment || ""}
@@ -2013,7 +2013,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingPromotionCode}
                             onClick={handleClearPromotionForm}
                             variant="outline"
-                            className={`${!isEditing || !editingPromotionCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingPromotionCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -2066,7 +2066,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2090,16 +2090,16 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="assignments">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Affectations ({assignments.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Affectations ({assignments.length})</h3>
                       </div>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingAssignmentCode ? "Modifier Affectation" : "Ajouter Affectation"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingAssignmentCode ? "Modifier Affectation" : "Ajouter Affectation"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Code Poste *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Code Poste *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={assignmentFormData.station_code || ""}
@@ -2109,7 +2109,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Poste *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Poste *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={assignmentFormData.station_name || ""}
@@ -2121,7 +2121,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Affectation *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Affectation *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -2131,7 +2131,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Statut *</label>
                               <Select
                                 value={assignmentFormData.ass_status || "Actif"}
                                 onValueChange={(value) => isEditing && setAssignmentFormData({ ...assignmentFormData, ass_status: value })}
@@ -2148,7 +2148,7 @@ export default function ModifyEmployeePage() {
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
                             <Textarea
                               disabled={!isEditing}
                               value={assignmentFormData.ass_comment || ""}
@@ -2170,7 +2170,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingAssignmentCode}
                             onClick={handleClearAssignmentForm}
                             variant="outline"
-                            className={`${!isEditing || !editingAssignmentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingAssignmentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -2211,7 +2211,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2220,17 +2220,17 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="schedule">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Horaire de Travail ({schedules.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Horaire de Travail ({schedules.length})</h3>
                         <Button aria-label="Ajouter horaire" disabled={!isEditing} onClick={() => setEditingScheduleCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
                       </div>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingScheduleCode && editingScheduleCode !== -1 ? "Modifier Planning" : "Ajouter Planning"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingScheduleCode && editingScheduleCode !== -1 ? "Modifier Planning" : "Ajouter Planning"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Type Horaire *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Type Horaire *</label>
                               <Select
                                 value={scheduleFormData.sched_name || "Jour Standard"}
                                 onValueChange={(value) => isEditing && setScheduleFormData({ ...scheduleFormData, sched_name: value })}
@@ -2249,7 +2249,7 @@ export default function ModifyEmployeePage() {
                               </Select>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -2260,7 +2260,7 @@ export default function ModifyEmployeePage() {
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Remarque</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Remarque</label>
                             <Select
                               value={scheduleFormData.sched_remark || "NONE"}
                               onValueChange={(value) => isEditing && setScheduleFormData({ ...scheduleFormData, sched_remark: value === "NONE" ? "" : value })}
@@ -2291,7 +2291,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingScheduleCode || editingScheduleCode === -1}
                             onClick={handleClearScheduleForm}
                             variant="outline"
-                            className={`${!isEditing || !editingScheduleCode || editingScheduleCode === -1 ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingScheduleCode || editingScheduleCode === -1 ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -2315,7 +2315,7 @@ export default function ModifyEmployeePage() {
                               <TableCell>{sched.sched_date ? new Date(sched.sched_date).toLocaleDateString() : "-"}</TableCell>
                               <TableCell>
                                 {sched.sched_remark && (
-                                  <span className={`px-2 py-1 rounded text-xs ${sched.sched_remark === "Off" ? "bg-gray-100 text-gray-700" : sched.sched_remark === "TJO" ? "bg-blue-100 text-blue-700" : sched.sched_remark === "AMO" ? "bg-yellow-100 text-yellow-700" : sched.sched_remark === "DSO" ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-700"}`}>
+                                  <span className={`px-2 py-1 rounded text-xs ${sched.sched_remark === "Off" ? "bg-gray-100 text-gray-700" : sched.sched_remark === "TJO" ? "bg-amber-100 text-amber-700" : sched.sched_remark === "AMO" ? "bg-yellow-100 text-yellow-700" : sched.sched_remark === "DSO" ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-700"}`}>
                                     {sched.sched_remark === "AMO" ? "Absence Motivée" : sched.sched_remark === "DSO" ? "Double Service" : sched.sched_remark === "Off" ? "Off d'Office" : sched.sched_remark === "TJO" ? "Travail Jour Off" : sched.sched_remark}
                                   </span>
                                 )}
@@ -2333,7 +2333,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2342,15 +2342,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="salary">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Historique Salarial ({salaries.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Historique Salarial ({salaries.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingSalaryCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
                       </div>
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingSalaryCode ? "Modifier Salaire" : "Ajouter Salaire"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingSalaryCode ? "Modifier Salaire" : "Ajouter Salaire"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Octroi *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Octroi *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -2360,7 +2360,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Type *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Type *</label>
                               <Select
                                 value={salaryFormData.emp_sal_type || "Mois"}
                                 onValueChange={(value) => isEditing && setSalaryFormData({ ...salaryFormData, emp_sal_type: value })}
@@ -2378,7 +2378,7 @@ export default function ModifyEmployeePage() {
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Montant *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Montant *</label>
                             <Input
                               disabled={!isEditing}
                               type="number"
@@ -2400,7 +2400,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingSalaryCode}
                             onClick={handleClearSalaryForm}
                             variant="outline"
-                            className={`${!isEditing || !editingSalaryCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingSalaryCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -2434,7 +2434,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2443,15 +2443,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="loans">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Prêts et Avances ({loans.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Prêts et Avances ({loans.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingLoanCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
                       </div>
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingLoanCode ? "Modifier Prêt" : "Ajouter Prêt"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingLoanCode ? "Modifier Prêt" : "Ajouter Prêt"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Type *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Type *</label>
                               <Select
                                 value={loanFormData.ln_type || ""}
                                 onValueChange={(value) => isEditing && setLoanFormData({ ...loanFormData, ln_type: value })}
@@ -2468,7 +2468,7 @@ export default function ModifyEmployeePage() {
                               </Select>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -2480,7 +2480,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Montant *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Montant *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -2490,7 +2490,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Intérêt</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Intérêt</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -2502,7 +2502,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Dette</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Dette</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -2512,7 +2512,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Termes</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Termes</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -2524,7 +2524,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Prélèvement</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Prélèvement</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -2534,7 +2534,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
                               <Select
                                 value={loanFormData.emp_ln_status || "Actif"}
                                 onValueChange={(value) => isEditing && setLoanFormData({ ...loanFormData, emp_ln_status: value })}
@@ -2563,7 +2563,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingLoanCode}
                             onClick={handleClearLoanForm}
                             variant="outline"
-                            className={`${!isEditing || !editingLoanCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingLoanCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -2607,7 +2607,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2616,15 +2616,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="benefits">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Bénéfices et Avantages ({benefits.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Bénéfices et Avantages ({benefits.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingBenefitCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
                       </div>
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingBenefitCode ? "Modifier Bénéfice" : "Ajouter Bénéfice"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingBenefitCode ? "Modifier Bénéfice" : "Ajouter Bénéfice"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Bénéfice *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Bénéfice *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={benefitFormData.bnf_name || ""}
@@ -2634,7 +2634,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Octroi *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Octroi *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -2646,7 +2646,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Valeur *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Valeur *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -2661,11 +2661,11 @@ export default function ModifyEmployeePage() {
                                 onCheckedChange={(checked) => isEditing && setBenefitFormData({ ...benefitFormData, emp_bnf_pay: checked as boolean })}
                                 disabled={!isEditing}
                               />
-                              <label className="text-sm font-medium text-[#001f3f]">Sur Paie</label>
+                              <label className="text-sm font-medium text-[#111827]">Sur Paie</label>
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
                             <Textarea
                               disabled={!isEditing}
                               value={benefitFormData.emp_bnf_comment || ""}
@@ -2686,7 +2686,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingBenefitCode}
                             onClick={handleClearBenefitForm}
                             variant="outline"
-                            className={`${!isEditing || !editingBenefitCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingBenefitCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -2724,7 +2724,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2733,15 +2733,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="deductions">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Déductions et Taxes ({deductibles.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Déductions et Taxes ({deductibles.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingDeductibleCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
                       </div>
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingDeductibleCode ? "Modifier Déduction" : "Ajouter Déduction"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingDeductibleCode ? "Modifier Déduction" : "Ajouter Déduction"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Type Déduction *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Type Déduction *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={deductibleFormData.deduct_name || ""}
@@ -2751,7 +2751,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Effective *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Effective *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -2763,7 +2763,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Montant *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Montant *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -2773,7 +2773,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
                               <Select
                                 value={deductibleFormData.emp_dct_status || "Actif"}
                                 onValueChange={(value) => isEditing && setDeductibleFormData({ ...deductibleFormData, emp_dct_status: value })}
@@ -2802,7 +2802,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingDeductibleCode}
                             onClick={handleClearDeductibleForm}
                             variant="outline"
-                            className={`${!isEditing || !editingDeductibleCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingDeductibleCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -2836,7 +2836,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2857,15 +2857,15 @@ export default function ModifyEmployeePage() {
                   {/* Offboarding Tab */}
                   <TabsContent value="offboarding">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#001f3f]">Départ / Cessation</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">Départ / Cessation</h3>
 
                       {/* Form Section for Add/Edit */}
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">Enregistrer/Modifier Fin de Service</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">Enregistrer/Modifier Fin de Service</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date de Cessation *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date de Cessation *</label>
                               <Input
                                 type="date"
                                 disabled={!isEditing || formData.emp_status !== "Actif"}
@@ -2876,7 +2876,7 @@ export default function ModifyEmployeePage() {
                               <p className="text-xs text-gray-500 mt-1">Disponible uniquement si le statut est "Actif"</p>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Raison *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Raison *</label>
                               <Select
                                 value={offboarding?.emp_off_reason || ""}
                                 onValueChange={(value) => isEditing && formData.emp_status === "Actif" && setOffboarding(offboarding ? { ...offboarding, emp_off_reason: value } : { emp_off_date: "", emp_off_reason: value, emp_off_comment: "" })}
@@ -2894,7 +2894,7 @@ export default function ModifyEmployeePage() {
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
                             <Textarea
                               disabled={!isEditing || formData.emp_status !== "Actif"}
                               value={offboarding?.emp_off_comment || ""}
@@ -2937,7 +2937,7 @@ export default function ModifyEmployeePage() {
                       {/* Current Offboarding Record */}
                       {offboarding && (
                         <Card className="p-4 border-red-200">
-                          <h4 className="font-semibold text-[#001f3f] mb-3">Fin de Service Enregistrée</h4>
+                          <h4 className="font-semibold text-[#111827] mb-3">Fin de Service Enregistrée</h4>
                           <div className="grid grid-cols-2 gap-4 text-sm">
                             <div><span className="text-gray-600">Date:</span> <strong>{offboarding.emp_off_date}</strong></div>
                             <div><span className="text-gray-600">Raison:</span> <strong>{offboarding.emp_off_reason}</strong></div>
@@ -2950,7 +2950,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2959,15 +2959,15 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="sanctions">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Sanctions ({sanctions.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Sanctions ({sanctions.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingSanctionCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
                       </div>
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingSanctionCode ? "Modifier Sanction" : "Ajouter Sanction"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingSanctionCode ? "Modifier Sanction" : "Ajouter Sanction"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Code Sanction *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Code Sanction *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={sanctionFormData.sanc_code || ""}
@@ -2977,7 +2977,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Type Sanction *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Type Sanction *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={sanctionFormData.sanc_name || ""}
@@ -2989,7 +2989,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -3000,7 +3000,7 @@ export default function ModifyEmployeePage() {
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
                             <Textarea
                               disabled={!isEditing}
                               value={sanctionFormData.sanc_comment || ""}
@@ -3021,7 +3021,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingSanctionCode}
                             onClick={handleClearSanctionForm}
                             variant="outline"
-                            className={`${!isEditing || !editingSanctionCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingSanctionCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -3063,7 +3063,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -3072,11 +3072,11 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="leave">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#001f3f]">Gestion des Congés</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">Gestion des Congés</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingLeaveCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Nouvelle Demande</Button>
                       </div>
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-3">Balance des Congés</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-3">Balance des Congés</h4>
                         <div className="grid grid-cols-5 gap-4 text-sm">
                           <div><span className="text-gray-600">Alloués:</span> <strong>{leaveBalance.emp_lv_alloc}</strong> jours</div>
                           <div><span className="text-gray-600">Consommés:</span> <strong>{leaveBalance.emp_lv_cons}</strong> jours</div>
@@ -3085,12 +3085,12 @@ export default function ModifyEmployeePage() {
                           <div><span className="text-gray-600">Statut:</span> <span className={`px-2 py-1 rounded text-xs ${leaveBalance.emp_leave_status === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{leaveBalance.emp_leave_status}</span></div>
                         </div>
                       </Card>
-                      <Card className="p-4 bg-blue-50 border-blue-200">
-                        <h4 className="font-semibold text-[#001f3f] mb-4">{editingLeaveCode ? "Modifier Demande de Congé" : "Nouvelle Demande de Congé"}</h4>
+                      <Card className="p-4 bg-amber-50 border-amber-200">
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingLeaveCode ? "Modifier Demande de Congé" : "Nouvelle Demande de Congé"}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Code Congé *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Code Congé *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={leaveFormData.leave_code || ""}
@@ -3100,7 +3100,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Type Congé *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Type Congé *</label>
                               <Input
                                 disabled={!isEditing}
                                 value={leaveFormData.leave_name || ""}
@@ -3112,7 +3112,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Début *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -3122,7 +3122,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Fin *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Fin *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="date"
@@ -3134,7 +3134,7 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Durée (jours) *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Durée (jours) *</label>
                               <Input
                                 disabled={!isEditing}
                                 type="number"
@@ -3144,7 +3144,7 @@ export default function ModifyEmployeePage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
                               <Select
                                 value={leaveFormData.status || "En Attente"}
                                 onValueChange={(value) => isEditing && setLeaveFormData({ ...leaveFormData, status: value })}
@@ -3175,7 +3175,7 @@ export default function ModifyEmployeePage() {
                             disabled={!isEditing || !editingLeaveCode}
                             onClick={handleClearLeaveForm}
                             variant="outline"
-                            className={`${!isEditing || !editingLeaveCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"}`}
+                            className={`${!isEditing || !editingLeaveCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}
                           >
                             Efface
                           </Button>
@@ -3199,7 +3199,7 @@ export default function ModifyEmployeePage() {
                               <TableCell>{leave.emp_lv_sdate}</TableCell>
                               <TableCell>{leave.emp_lv_edate}</TableCell>
                               <TableCell>{leave.emp_lv_duration} jours</TableCell>
-                              <TableCell><span className={`px-2 py-1 rounded text-xs ${leave.status === "Approuvé" ? "bg-green-100 text-green-700" : leave.status === "Rejeté" ? "bg-red-100 text-red-700" : leave.status === "Pris" ? "bg-blue-100 text-blue-700" : "bg-yellow-100 text-yellow-700"}`}>{leave.status}</span></TableCell>
+                              <TableCell><span className={`px-2 py-1 rounded text-xs ${leave.status === "Approuvé" ? "bg-green-100 text-green-700" : leave.status === "Rejeté" ? "bg-red-100 text-red-700" : leave.status === "Pris" ? "bg-amber-100 text-amber-700" : "bg-yellow-100 text-yellow-700"}`}>{leave.status}</span></TableCell>
                               <TableCell><div className="flex gap-2">
                                   <Button variant="ghost" size="sm" disabled={!isEditing} onClick={() => handleDisplayLeave(leave)}><Edit className="w-4 h-4" /></Button>
                                   <Button variant="ghost" size="sm" disabled={!isEditing} className="text-red-600" onClick={() => handleDeleteLeave(leave.emp_lv_code)}><Trash2 className="w-4 h-4" /></Button>
@@ -3211,7 +3211,7 @@ export default function ModifyEmployeePage() {
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
                         <Button onClick={handleSave} disabled={!isEditing} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>Sauvegarde</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
                       </div>
                     </div>
                   </TabsContent>

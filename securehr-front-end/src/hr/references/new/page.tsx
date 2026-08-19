@@ -98,7 +98,7 @@ export default function NewReferencePage() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h1 className="text-2xl font-bold text-[#001f3f] mb-6">Nouveau Référent Externe</h1>
+          <h1 className="text-2xl font-bold text-[#111827] mb-6">Nouveau Référent Externe</h1>
 
           {Object.values(errors).some(Boolean) && (
             <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
@@ -118,37 +118,37 @@ export default function NewReferencePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Référent *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Référent *</label>
               <Input
                 value={form.referent}
                 onChange={(e) => handleChange("referent", e.target.value)}
                 placeholder="Nom du référent"
-                className={`${errors.referent ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.referent ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Fonction *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Fonction *</label>
               <Input
                 value={form.role}
                 onChange={(e) => handleChange("role", e.target.value)}
                 placeholder="Fonction"
-                className={`${errors.role ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.role ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Employeur *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Employeur *</label>
               <Input
                 value={form.employer}
                 onChange={(e) => handleChange("employer", e.target.value)}
                 placeholder="Employeur"
-                className={`${errors.employer ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.employer ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone *</label>
               <div className="flex gap-2">
                 <Select
                   value={form.phoneCode}
@@ -169,33 +169,33 @@ export default function NewReferencePage() {
                   value={form.phone}
                   onChange={(e) => handleChange("phone", e.target.value)}
                   placeholder="Numéro"
-                  className={`flex-1 ${errors.phone ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                  className={`flex-1 ${errors.phone ? "border-red-500 border-2" : "border-[#111827]"}`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Email *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Email *</label>
               <Input
                 value={form.email}
                 onChange={(e) => handleChange("email", e.target.value)}
                 placeholder="Email"
-                className={`${errors.email ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.email ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Adresse *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Adresse *</label>
               <Input
                 value={form.address}
                 onChange={(e) => handleChange("address", e.target.value)}
                 placeholder="Adresse"
-                className={`${errors.address ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.address ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Pays</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Pays</label>
               <Select
                 value={form.country}
                 onValueChange={(val) => handleChange("country", val)}
@@ -229,7 +229,7 @@ export default function NewReferencePage() {
             <Button
               onClick={() => navigate(-1)}
               variant="outline"
-              className="text-[#001f3f] border-[#001f3f] bg-transparent"
+              className="text-[#111827] border-[#111827] bg-transparent"
             >
               Sortie
             </Button>

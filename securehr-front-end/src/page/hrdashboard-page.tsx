@@ -337,7 +337,7 @@ export default function HRDashboard() {
             <CardContent className="space-y-3">
               <Link to="/hr/employees/list">
                 <Button
-                  className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <Users className="w-4 h-4 mr-2 text-[#ff6600]" />
@@ -346,7 +346,7 @@ export default function HRDashboard() {
               </Link>
               <Link to="/settings/schedules/list">
                 <Button
-                  className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <Calendar className="w-4 h-4 mr-2 text-[#ff6600]" />
@@ -355,7 +355,7 @@ export default function HRDashboard() {
               </Link>
               <Link to="/settings/sanctions/list">
                 <Button
-                  className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <AlertTriangle className="w-4 h-4 mr-2 text-[#ff6600]" />
@@ -364,7 +364,7 @@ export default function HRDashboard() {
               </Link>
               <Link to="/settings/loans/list">
                 <Button
-                  className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <DollarSign className="w-4 h-4 mr-2 text-[#ff6600]" />
@@ -373,7 +373,7 @@ export default function HRDashboard() {
               </Link>
               <Link to="/hr/employees/list">
                 <Button
-                  className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <ClipboardList className="w-4 h-4 mr-2 text-[#ff6600]" />
@@ -382,7 +382,7 @@ export default function HRDashboard() {
               </Link>
               <Link to="/settings/workstations/list">
                 <Button
-                  className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <Briefcase className="w-4 h-4 mr-2 text-[#ff6600]" />
@@ -391,7 +391,7 @@ export default function HRDashboard() {
               </Link>
               <Link to="/settings/departments/list">
                 <Button
-                  className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <FileArchive className="w-4 h-4 mr-2 text-[#ff6600]" />
@@ -399,14 +399,14 @@ export default function HRDashboard() {
                 </Button>
               </Link>
               <Button
-                className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                 variant="outline"
               >
                 <Shield className="w-4 h-4 mr-2 text-[#ff6600]" />
                 Inventaire matériel
               </Button>
               <Button
-                className="w-full justify-start bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                 variant="outline"
               >
                 <KeyRound className="w-4 h-4 mr-2 text-[#ff6600]" />

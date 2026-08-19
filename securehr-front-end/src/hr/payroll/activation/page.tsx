@@ -135,10 +135,10 @@ export default function ActivationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#001f3f] to-[#003366] p-8 flex items-center justify-center">
+    <div className="min-h-screen bg-gradient-to-br from-[#111827] to-[#003366] p-8 flex items-center justify-center">
       <Card className="w-full max-w-lg border-gray-300">
         <div className="p-8">
-          <h1 className="text-2xl font-bold text-[#001f3f] mb-2">
+          <h1 className="text-2xl font-bold text-[#111827] mb-2">
             Activation d'Horaire ou de Paie
           </h1>
           <p className="text-gray-600 mb-6">
@@ -149,7 +149,7 @@ export default function ActivationPage() {
           <div className="space-y-6">
             {/* Type Selection */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-[#001f3f]">
+              <label className="text-sm font-semibold text-[#111827]">
                 Type à activer/désactiver
               </label>
               <Select
@@ -170,7 +170,7 @@ export default function ActivationPage() {
             {/* Item Selection */}
             {state.activationType !== "Aucun" && (
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-[#001f3f]">
+                <label className="text-sm font-semibold text-[#111827]">
                   Sélectionner{" "}
                   {state.activationType === "Présence"
                     ? "un horaire"
@@ -231,11 +231,11 @@ export default function ActivationPage() {
 
             {/* Current Status Info */}
             {state.activationType === "Paie" && selectedPayroll && (
-              <div className="p-4 bg-blue-50 rounded border border-blue-200">
-                <h4 className="font-semibold text-blue-900 mb-2">
+              <div className="p-4 bg-amber-50 rounded border border-amber-200">
+                <h4 className="font-semibold text-amber-900 mb-2">
                   Statut Actuel
                 </h4>
-                <div className="space-y-2 text-sm text-blue-800">
+                <div className="space-y-2 text-sm text-amber-800">
                   <p>
                     <span className="font-medium">Paie:</span>{" "}
                     {selectedPayroll.pyr_name}
@@ -249,7 +249,7 @@ export default function ActivationPage() {
                     <span
                       className={`px-2 py-1 rounded text-xs font-semibold ${
                         selectedPayroll.pyr_status === "En cours"
-                          ? "bg-blue-200 text-blue-900"
+                          ? "bg-amber-200 text-amber-900"
                           : "bg-green-200 text-green-900"
                       }`}
                     >
@@ -265,7 +265,7 @@ export default function ActivationPage() {
               <Button
                 onClick={() => navigate(-1)}
                 variant="outline"
-                className="text-[#001f3f]"
+                className="text-[#111827]"
               >
                 Ignore
               </Button>
@@ -302,7 +302,7 @@ export default function ActivationPage() {
 
           {/* Information Section */}
           <div className="mt-8 pt-6 border-t border-gray-200">
-            <h4 className="font-semibold text-[#001f3f] mb-3">Information</h4>
+            <h4 className="font-semibold text-[#111827] mb-3">Information</h4>
             <ul className="text-sm text-gray-600 space-y-2 list-disc list-inside">
               <li>
                 <strong>Présence:</strong> Réactive les horaires pour

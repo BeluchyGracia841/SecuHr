@@ -78,12 +78,12 @@ export default function AddAddressPage() {
       <main className="container mx-auto px-6 py-8">
         <div className="bg-white rounded-lg shadow max-w-2xl">
           <div className="p-6">
-            <h2 className="text-xl font-semibold text-[#001f3f] mb-6">Ajout d'Adresse</h2>
+            <h2 className="text-xl font-semibold text-[#111827] mb-6">Ajout d'Adresse</h2>
             {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">
+                <label className="block text-sm font-medium text-[#111827] mb-1">
                   Numéro (optionnel, 20 caractères max)
                 </label>
                 <Input
@@ -95,7 +95,7 @@ export default function AddAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">
+                <label className="block text-sm font-medium text-[#111827] mb-1">
                   Rue - Ligne 1 * (80 caractères max)
                 </label>
                 <Input
@@ -108,7 +108,7 @@ export default function AddAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">
+                <label className="block text-sm font-medium text-[#111827] mb-1">
                   Rue - Ligne 2 (optionnel, 80 caractères max)
                 </label>
                 <Input
@@ -121,7 +121,7 @@ export default function AddAddressPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Ville * (40 caractères max)</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Ville * (40 caractères max)</label>
                   <Input
                     placeholder="Port-au-Prince"
                     maxLength={40}
@@ -131,7 +131,7 @@ export default function AddAddressPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Région * (16 caractères max)</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Région * (16 caractères max)</label>
                   <Input
                     placeholder="Ouest"
                     maxLength={16}
@@ -143,7 +143,7 @@ export default function AddAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-1">Pays * (50 caractères max)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">Pays * (50 caractères max)</label>
                 <Select value={formData.country} onValueChange={(value) => handleInputChange("country", value)}>
                   <SelectTrigger className={errors.country ? "border-red-500" : ""}>
                     <SelectValue />
@@ -161,7 +161,7 @@ export default function AddAddressPage() {
 
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to="/settings/workstations/new">
-              <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+              <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                 Sortie
               </Button>
             </Link>

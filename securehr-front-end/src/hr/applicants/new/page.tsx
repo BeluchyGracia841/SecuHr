@@ -139,7 +139,7 @@ export default function NewApplicantPage() {
         <div className="min-h-screen bg-background">
             <div className="max-w-4xl mx-auto p-6">
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <h1 className="text-2xl font-bold text-[#001f3f] mb-6">Nouvel Aspirant</h1>
+                    <h1 className="text-2xl font-bold text-[#111827] mb-6">Nouvel Aspirant</h1>
 
                     {Object.values(errors).some((e) => e) && (
                         <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
@@ -153,7 +153,7 @@ export default function NewApplicantPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                         <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                            <label className="block text-sm font-medium text-[#111827] mb-2">
                                 Prénom <span className="text-red-500">*</span>
                             </label>
                             <Input
@@ -161,12 +161,12 @@ export default function NewApplicantPage() {
                                 value={formData.firstName}
                                 onChange={handleInputChange}
                                 placeholder="Entrez le prénom"
-                                className={`border-[#001f3f] ${errors.firstName ? "border-red-500 border-2" : ""}`}
+                                className={`border-[#111827] ${errors.firstName ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                            <label className="block text-sm font-medium text-[#111827] mb-2">
                                 Nom <span className="text-red-500">*</span>
                             </label>
                             <Input
@@ -174,12 +174,12 @@ export default function NewApplicantPage() {
                                 value={formData.lastName}
                                 onChange={handleInputChange}
                                 placeholder="Entrez le nom"
-                                className={`border-[#001f3f] ${errors.lastName ? "border-red-500 border-2" : ""}`}
+                                className={`border-[#111827] ${errors.lastName ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                            <label className="block text-sm font-medium text-[#111827] mb-2">
                                 Taille (cm) <span className="text-red-500">*</span>
                             </label>
                             <Input
@@ -188,12 +188,12 @@ export default function NewApplicantPage() {
                                 value={formData.height}
                                 onChange={handleInputChange}
                                 placeholder="Entrez la taille"
-                                className={`border-[#001f3f] ${errors.height ? "border-red-500 border-2" : ""}`}
+                                className={`border-[#111827] ${errors.height ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-2">
+                            <label className="block text-sm font-medium text-[#111827] mb-2">
                                 Poids (kg) <span className="text-red-500">*</span>
                             </label>
                             <Input
@@ -202,12 +202,12 @@ export default function NewApplicantPage() {
                                 value={formData.weight}
                                 onChange={handleInputChange}
                                 placeholder="Entrez le poids"
-                                className={`border-[#001f3f] ${errors.weight ? "border-red-500 border-2" : ""}`}
+                                className={`border-[#111827] ${errors.weight ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-2">Formation</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-2">Formation</label>
                             <Select
                                 value={formData.training}
                                 onValueChange={(value) => setFormData((prev) => ({ ...prev, training: value as any }))}
@@ -223,13 +223,13 @@ export default function NewApplicantPage() {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-[#001f3f] mb-2">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-2">Commentaire</label>
                             <Input
                                 name="comment"
                                 value={formData.comment}
                                 onChange={handleInputChange}
                                 placeholder="Ajouter un commentaire (optionnel)"
-                                className="border-[#001f3f]"
+                                className="border-[#111827]"
                             />
                         </div>
                     </div>
@@ -239,7 +239,7 @@ export default function NewApplicantPage() {
                             {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Sauvegarde
                         </Button>
-                        <Button onClick={handleExit} variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+                        <Button onClick={handleExit} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                             Ignore
                         </Button>
                     </div>
@@ -251,17 +251,17 @@ export default function NewApplicantPage() {
                     )}
 
                     {saved && (
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                            <p className="text-blue-800 font-medium">Aspirant {applicantCode} enregistré avec succès!</p>
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+                            <p className="text-amber-800 font-medium">Aspirant {applicantCode} enregistré avec succès!</p>
                         </div>
                     )}
 
                     <div className="border-t-2 border-gray-200 pt-6">
-                        <h2 className="text-lg font-semibold text-[#001f3f] mb-4">Références</h2>
+                        <h2 className="text-lg font-semibold text-[#111827] mb-4">Références</h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
                             <div className="md:col-span-2">
-                                <label className="block text-sm font-medium text-[#001f3f] mb-2">Référence</label>
+                                <label className="block text-sm font-medium text-[#111827] mb-2">Référence</label>
                                 <Select value={selectedReference} onValueChange={setSelectedReference} disabled={!saved}>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Sélectionnez une référence" />
@@ -329,7 +329,7 @@ export default function NewApplicantPage() {
                     <Button
                         onClick={handleExit}
                         variant="outline"
-                        className="mt-6 text-[#001f3f] border-[#001f3f] bg-transparent"
+                        className="mt-6 text-[#111827] border-[#111827] bg-transparent"
                     >
                         Sortie
                     </Button>

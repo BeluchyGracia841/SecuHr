@@ -98,7 +98,7 @@ export default function ModifyFunctionPage() {
 
       <main className="container mx-auto px-6 py-8">
         <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-sm border p-8">
-          <h2 className="text-2xl font-semibold text-[#001f3f] mb-6">Modifier la Fonction</h2>
+          <h2 className="text-2xl font-semibold text-[#111827] mb-6">Modifier la Fonction</h2>
 
           {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
@@ -108,14 +108,14 @@ export default function ModifyFunctionPage() {
           <>
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="funcCode" className="text-[#001f3f] font-medium">
+              <Label htmlFor="funcCode" className="text-[#111827] font-medium">
                 Code
               </Label>
               <Input id="funcCode" name="funcCode" value={formData.funcCode} disabled className="bg-gray-100" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="funcName" className="text-[#001f3f] font-medium">
+              <Label htmlFor="funcName" className="text-[#111827] font-medium">
                 Nom de la Fonction <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -131,7 +131,7 @@ export default function ModifyFunctionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="funcDescrip" className="text-[#001f3f] font-medium">
+              <Label htmlFor="funcDescrip" className="text-[#111827] font-medium">
                 Description <span className="text-red-500">*</span>
               </Label>
               <Textarea
@@ -154,7 +154,7 @@ export default function ModifyFunctionPage() {
           </div>
 
           <div className="flex items-center justify-end space-x-4 mt-8">
-            <Button onClick={handleClose} variant="outline" className="border-[#001f3f] text-[#001f3f] bg-transparent">
+            <Button onClick={handleClose} variant="outline" className="border-[#111827] text-[#111827] bg-transparent">
               Ferme
             </Button>
             {!isEditing ? (

@@ -96,6 +96,8 @@ import MaintenancePage from "./settings/system-settings/maintenance/page";
 import SystemHealthPage from "./settings/system-settings/health/page";
 import SystemLogPage from "./logs/system/page";
 import AccessLogPage from "./logs/access/page";
+import MessagesPage from "./communication/messages/page";
+import AnnouncementsPage from "./communication/announcements/page";
 
 function App() {
   const [userRole] = useState<"super_admin" | "admin" | "user">("admin");
@@ -418,6 +420,10 @@ function App() {
             {/* Log */}
             <Route path="/logs/system" element={<SystemLogPage />} />
             <Route path="/logs/access" element={<AccessLogPage />} />
+
+            {/* Communication */}
+            <Route path="/communication/messages" element={<MessagesPage />} />
+            <Route path="/communication/announcements" element={<AnnouncementsPage />} />
 
             {/* Main */}
             <Route path="/" element={<HRDashboard />} />

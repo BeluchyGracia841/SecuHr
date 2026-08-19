@@ -95,7 +95,7 @@ export default function ModifyUserPage() {
       <div className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#001f3f]">
+            <CardTitle className="flex items-center gap-2 text-[#111827]">
               <User className="w-5 h-5 text-[#ff6600]" />
               Modification d'un utilisateur
             </CardTitle>
@@ -128,7 +128,7 @@ export default function ModifyUserPage() {
               </div>
 
               <div className="space-y-4 border-t pt-6">
-                <h3 className="text-lg font-medium text-[#001f3f]">Informations modifiables</h3>
+                <h3 className="text-lg font-medium text-[#111827]">Informations modifiables</h3>
 
                 <div className="space-y-2">
                   <Label htmlFor="fonction">Fonction</Label>
@@ -182,7 +182,7 @@ export default function ModifyUserPage() {
                   <>
                     <Button
                       onClick={handleEdit}
-                      className="flex-1 bg-[#001f3f] hover:bg-[#001f3f]/90 flex items-center gap-2"
+                      className="flex-1 bg-[#111827] hover:bg-[#111827]/90 flex items-center gap-2"
                     >
                       <Edit3 className="w-4 h-4" />
                       Modifie
@@ -202,7 +202,7 @@ export default function ModifyUserPage() {
                     <Button
                       onClick={handleSave}
                       disabled={isSaving}
-                      className="flex-1 bg-[#001f3f] hover:bg-[#001f3f]/90 flex items-center gap-2"
+                      className="flex-1 bg-[#111827] hover:bg-[#111827]/90 flex items-center gap-2"
                     >
                       <Save className="w-4 h-4" />
                       {isSaving ? "Sauvegarde..." : "Sauvegarde"}
@@ -221,8 +221,8 @@ export default function ModifyUserPage() {
                 )}
               </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-700">
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <p className="text-sm text-amber-700">
                   <strong>Note :</strong> Seuls les champs Fonction, Droits et Statut peuvent être modifiés. Les autres
                   informations sont en lecture seule.
                 </p>

@@ -40,7 +40,7 @@ export default function DepartmentListPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-2xl font-bold text-[#001f3f]">
+              <CardTitle className="text-2xl font-bold text-[#111827]">
                 Départements ({filteredDepartments.length})
               </CardTitle>
               <div className="flex items-center gap-4">
@@ -64,7 +64,7 @@ export default function DepartmentListPage() {
                 <Button
                   variant="outline"
                   onClick={() => navigate("/")}
-                  className="border-[#001f3f] text-[#001f3f]"
+                  className="border-[#111827] text-[#111827]"
                 >
                   <X className="w-4 h-4 mr-2" />
                   Sortie

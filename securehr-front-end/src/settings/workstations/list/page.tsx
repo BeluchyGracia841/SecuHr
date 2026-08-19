@@ -137,7 +137,7 @@ export default function WorkStationListPage() {
         <div className="bg-white rounded-lg shadow">
           <div className="p-6 border-b border-gray-200">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-semibold text-[#001f3f]">
+              <h2 className="text-lg font-semibold text-[#111827]">
                 Liste des Postes de Travail ({filteredStations.length})
               </h2>
               <Link to="/settings/workstations/new">
@@ -149,11 +149,11 @@ export default function WorkStationListPage() {
             </div>
 
             <div className="space-y-4 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-              <h3 className="text-sm font-semibold text-[#001f3f]">Recherche Avancée</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">Recherche Avancée</h3>
 
               {/* Criteria 1 */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#001f3f]">Critère 1</label>
+                <label className="text-xs font-medium text-[#111827]">Critère 1</label>
                 <div className="grid grid-cols-4 gap-2">
                   <select
                     value={criteria1.field}
@@ -202,7 +202,7 @@ export default function WorkStationListPage() {
 
               {/* Criteria 2 */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#001f3f]">Critère 2</label>
+                <label className="text-xs font-medium text-[#111827]">Critère 2</label>
                 <div className="grid grid-cols-4 gap-2">
                   <select
                     value={criteria2.field}
@@ -238,13 +238,13 @@ export default function WorkStationListPage() {
               </div>
 
               <div className="flex gap-2 pt-2">
-                <Button onClick={handleSearch} className="bg-[#001f3f] hover:bg-[#001a2f] text-white text-sm">
+                <Button onClick={handleSearch} className="bg-[#111827] hover:bg-[#001a2f] text-white text-sm">
                   Recherche
                 </Button>
                 <Button
                   onClick={downloadExcel}
                   variant="outline"
-                  className="text-[#001f3f] border-[#001f3f] text-sm bg-transparent"
+                  className="text-[#111827] border-[#111827] text-sm bg-transparent"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   Téléchargement
@@ -257,21 +257,21 @@ export default function WorkStationListPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-gray-100">
-                  <TableHead className="text-[#001f3f] font-semibold">Code</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Nom du Poste</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Contact</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Titre</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Téléphone</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Adresse</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Statut</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Actions</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Code</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Nom du Poste</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Contact</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Titre</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Téléphone</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Adresse</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Statut</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-8">
-                      <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#001f3f]" />
+                      <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#111827]" />
                       <p className="mt-2 text-sm text-gray-500">Chargement des postes de travail...</p>
                     </TableCell>
                   </TableRow>
@@ -324,7 +324,7 @@ export default function WorkStationListPage() {
 
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to="/dashboard">
-              <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+              <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                 Sortie
               </Button>
             </Link>

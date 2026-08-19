@@ -49,19 +49,19 @@ export default function ModifySchedulePage() {
             <main className="container mx-auto px-6 py-8">
                 <Card className="max-w-3xl mx-auto">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-[#001f3f]">Modifier l'Horaire</CardTitle>
+                        <CardTitle className="text-2xl font-bold text-[#111827]">Modifier l'Horaire</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <Label htmlFor="name" className="text-[#001f3f] font-semibold">
+                                <Label htmlFor="name" className="text-[#111827] font-semibold">
                                     Nom de l'horaire
                                 </Label>
                                 <Input id="name" value={formData.name} disabled className="bg-gray-100" />
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="abbreviation" className="text-[#001f3f] font-semibold">
+                                <Label htmlFor="abbreviation" className="text-[#111827] font-semibold">
                                     Code
                                 </Label>
                                 <Input id="abbreviation" value={formData.abbreviation} disabled className="bg-gray-100" />
@@ -69,7 +69,7 @@ export default function ModifySchedulePage() {
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="description" className="text-[#001f3f] font-semibold">
+                            <Label htmlFor="description" className="text-[#111827] font-semibold">
                                 Description
                             </Label>
                             <Textarea
@@ -87,31 +87,31 @@ export default function ModifySchedulePage() {
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#001f3f] mb-4">Horaire de Travail</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Horaire de Travail</h3>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <Label htmlFor="startDay" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="startDay" className="text-[#111827] font-semibold">
                                         Jour Initial
                                     </Label>
                                     <Input id="startDay" value={`Jour ${formData.startDay}`} disabled className="bg-gray-100" />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="startTime" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="startTime" className="text-[#111827] font-semibold">
                                         Heure de Début
                                     </Label>
                                     <Input id="startTime" value={formData.startTime} disabled className="bg-gray-100" />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="endDay" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="endDay" className="text-[#111827] font-semibold">
                                         Jour Final
                                     </Label>
                                     <Input id="endDay" value={`Jour ${formData.endDay}`} disabled className="bg-gray-100" />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="endTime" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="endTime" className="text-[#111827] font-semibold">
                                         Heure de Fin
                                     </Label>
                                     <Input id="endTime" value={formData.endTime} disabled className="bg-gray-100" />
@@ -120,10 +120,10 @@ export default function ModifySchedulePage() {
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#001f3f] mb-4">Heures Supplémentaires</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Heures Supplémentaires</h3>
                             <div className="grid grid-cols-3 gap-6">
                                 <div className="space-y-2">
-                                    <Label htmlFor="overtimeStatus" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="overtimeStatus" className="text-[#111827] font-semibold">
                                         Statut
                                     </Label>
                                     <Select
@@ -142,7 +142,7 @@ export default function ModifySchedulePage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="overtimeMethod" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="overtimeMethod" className="text-[#111827] font-semibold">
                                         Méthode
                                     </Label>
                                     <Select
@@ -161,7 +161,7 @@ export default function ModifySchedulePage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="overtimeStartHour" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="overtimeStartHour" className="text-[#111827] font-semibold">
                                         Début après (heures)
                                     </Label>
                                     <Input
@@ -178,7 +178,7 @@ export default function ModifySchedulePage() {
                         </div>
 
                         <div className="flex justify-end gap-4 pt-6 border-t">
-                            <Button onClick={handleClose} variant="outline" className="text-[#001f3f] bg-transparent">
+                            <Button onClick={handleClose} variant="outline" className="text-[#111827] bg-transparent">
                                 <X className="w-4 h-4 mr-2" />
                                 Ferme
                             </Button>

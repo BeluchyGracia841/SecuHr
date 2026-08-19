@@ -141,7 +141,7 @@ export default function ModifyWorkStationPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#001f3f]" />
+        <Loader2 className="w-6 h-6 animate-spin text-[#111827]" />
       </div>
     )
   }
@@ -151,7 +151,7 @@ export default function ModifyWorkStationPage() {
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
         <p className="text-red-500">{apiError ?? "Poste de travail non trouvé"}</p>
         <Link to="/settings/workstations/list">
-          <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+          <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
             Retour à la liste
           </Button>
         </Link>
@@ -165,7 +165,7 @@ export default function ModifyWorkStationPage() {
         <div className="bg-white rounded-lg shadow max-w-4xl w-full">
           <div className="p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-semibold text-[#001f3f]">Détails du Poste de Travail</h2>
+              <h2 className="text-xl font-semibold text-[#111827]">Détails du Poste de Travail</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
                 disabled={saving}
@@ -180,11 +180,11 @@ export default function ModifyWorkStationPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Code du Poste</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Code du Poste</label>
                   <Input placeholder="Code" value={station.scode} disabled className="bg-gray-100 cursor-not-allowed" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Poste</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Poste</label>
                   <Input
                     placeholder="Nom du poste"
                     value={formData.sname}
@@ -197,11 +197,11 @@ export default function ModifyWorkStationPage() {
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#001f3f]">Contact Principal</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">Contact Principal</h3>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Contact</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Contact</label>
                   <Input
                     placeholder="Nom complet"
                     value={formData.scontactName}
@@ -211,7 +211,7 @@ export default function ModifyWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Titre/Fonction</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Titre/Fonction</label>
                   <Select
                     value={formData.scontactTitle}
                     onValueChange={(value) => isEditing && handleInputChange("scontactTitle", value)}
@@ -233,7 +233,7 @@ export default function ModifyWorkStationPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Téléphone</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Téléphone</label>
                   <Input
                     placeholder="Téléphone"
                     value={formData.scontactPhone}
@@ -243,7 +243,7 @@ export default function ModifyWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Email</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Email</label>
                   <Input
                     placeholder="Email"
                     value={formData.scontactEmail}
@@ -256,7 +256,7 @@ export default function ModifyWorkStationPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Date d'Ouverture</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Date d'Ouverture</label>
                   <Input
                     type="date"
                     value={formData.sopenDate}
@@ -265,7 +265,7 @@ export default function ModifyWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
                   <Select
                     value={formData.status}
                     onValueChange={(value) => isEditing && handleInputChange("status", value as "Actif" | "Inactif")}
@@ -285,9 +285,9 @@ export default function ModifyWorkStationPage() {
               <hr className="my-4" />
 
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-sm font-semibold text-[#001f3f]">Adresse du Poste</h3>
+                <h3 className="text-sm font-semibold text-[#111827]">Adresse du Poste</h3>
                 <Link to={`/settings/workstations/modify/${stationId ?? ""}/adddress`}>
-                  <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+                  <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                     Modifie Adresse
                   </Button>
                 </Link>
@@ -298,7 +298,7 @@ export default function ModifyWorkStationPage() {
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#001f3f]">Agents et Employés Assignés</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">Agents et Employés Assignés</h3>
               <p className="text-sm text-gray-600">
                 {employeeCount !== null
                   ? `${employeeCount} employé(s) affecté(s) à ce poste.`
@@ -312,7 +312,7 @@ export default function ModifyWorkStationPage() {
 
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to="/settings/workstations/list">
-              <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+              <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                 Sortie
               </Button>
             </Link>

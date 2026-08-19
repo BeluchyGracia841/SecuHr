@@ -71,7 +71,7 @@ export default function NewUserPage() {
       <div className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#001f3f]">
+            <CardTitle className="flex items-center gap-2 text-[#111827]">
               <User className="w-5 h-5 text-[#ff6600]" />
               Informations de l'utilisateur
             </CardTitle>
@@ -161,7 +161,7 @@ export default function NewUserPage() {
                 <Button
                   type="submit"
                   disabled={!isFormValid() || isSubmitting}
-                  className="flex-1 bg-[#001f3f] hover:bg-[#001f3f]/90"
+                  className="flex-1 bg-[#111827] hover:bg-[#111827]/90"
                 >
                   {isSubmitting ? "Création..." : "Créer"}
                 </Button>

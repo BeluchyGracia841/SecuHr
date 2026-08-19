@@ -48,7 +48,7 @@ export default function LoansListPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-2xl font-bold text-[#001f3f]">
+              <CardTitle className="text-2xl font-bold text-[#111827]">
                 Liste des Prêts et Avances sur Salaire
               </CardTitle>
               <div className="flex items-center space-x-2">
@@ -61,7 +61,7 @@ export default function LoansListPage() {
                 <Button
                   variant="outline"
                   onClick={handleClose}
-                  className="text-[#001f3f] border-[#001f3f] bg-transparent"
+                  className="text-[#111827] border-[#111827] bg-transparent"
                 >
                   <X className="w-4 h-4 mr-2" />
                   Sortie
@@ -87,7 +87,7 @@ export default function LoansListPage() {
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-[#001f3f] hover:bg-[#001f3f]">
+                  <TableRow className="bg-[#111827] hover:bg-[#111827]">
                     <TableHead className="text-white">Code</TableHead>
                     <TableHead className="text-white">Nom</TableHead>
                     <TableHead className="text-white">Description</TableHead>

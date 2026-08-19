@@ -180,7 +180,7 @@ export default function ApplicantListPage() {
       <div className="max-w-full">
 
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#001f3f]">Liste des Aspirants</h1>
+          <h1 className="text-3xl font-bold text-[#111827]">Liste des Aspirants</h1>
           <p className="text-gray-600">Gestion des aspirants</p>
           {loadError && <p className="text-red-600 mt-2">{loadError}</p>}
           {isLoading && <p className="text-gray-500 mt-2">Chargement...</p>}

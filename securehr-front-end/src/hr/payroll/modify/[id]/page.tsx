@@ -171,13 +171,13 @@ export default function PayrollEditPage() {
           <Button
             onClick={() => navigate(-1)}
             variant="outline"
-            className="text-[#001f3f]"
+            className="text-[#111827]"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Retour
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-[#001f3f]">
+            <h1 className="text-3xl font-bold text-[#111827]">
               Modifier Fiche de Paie
             </h1>
             <p className="text-gray-600">
@@ -201,14 +201,14 @@ export default function PayrollEditPage() {
             <div className="grid grid-cols-2 gap-6 pb-6 border-b border-gray-200">
               <div>
                 <Label className="text-gray-600 text-sm">Salaire Brut</Label>
-                <p className="text-2xl font-bold text-[#001f3f] mt-2">
+                <p className="text-2xl font-bold text-[#111827] mt-2">
                   {state.employeePayroll.empyr_gsalary.toLocaleString("fr-FR")}{" "}
                   €
                 </p>
               </div>
               <div>
                 <Label className="text-gray-600 text-sm">Prélèvements</Label>
-                <p className="text-2xl font-bold text-[#001f3f] mt-2">
+                <p className="text-2xl font-bold text-[#111827] mt-2">
                   {state.employeePayroll.empyr_allwithdraws.toLocaleString(
                     "fr-FR",
                   )}{" "}
@@ -217,7 +217,7 @@ export default function PayrollEditPage() {
               </div>
               <div>
                 <Label className="text-gray-600 text-sm">Autres Revenus</Label>
-                <p className="text-2xl font-bold text-[#001f3f] mt-2">
+                <p className="text-2xl font-bold text-[#111827] mt-2">
                   {state.employeePayroll.empyr_othearnings.toLocaleString(
                     "fr-FR",
                   )}{" "}
@@ -234,7 +234,7 @@ export default function PayrollEditPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="backlog" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="backlog" className="text-[#111827] font-semibold">
                 Arriérés
               </Label>
               <div className="relative">
@@ -266,7 +266,7 @@ export default function PayrollEditPage() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-[#001f3f]">
+              <h3 className="text-lg font-semibold text-[#111827]">
                 Remboursement des Prêts
               </h3>
               <div className="space-y-4">
@@ -320,12 +320,12 @@ export default function PayrollEditPage() {
                 ))}
               </div>
 
-              <div className="p-4 bg-blue-50 rounded border border-blue-200">
+              <div className="p-4 bg-amber-50 rounded border border-amber-200">
                 <div className="flex justify-between items-center">
-                  <Label className="text-blue-900 font-semibold">
+                  <Label className="text-amber-900 font-semibold">
                     Total Prêts
                   </Label>
-                  <p className="text-xl font-bold text-blue-900">
+                  <p className="text-xl font-bold text-amber-900">
                     {totalLoans.toLocaleString("fr-FR")} €
                   </p>
                 </div>
@@ -346,7 +346,7 @@ export default function PayrollEditPage() {
               <Button
                 onClick={() => navigate(-1)}
                 variant="outline"
-                className="text-[#001f3f]"
+                className="text-[#111827]"
               >
                 Ignore
               </Button>
@@ -363,7 +363,7 @@ export default function PayrollEditPage() {
               <Button
                 onClick={() => navigate(-1)}
                 variant="outline"
-                className="text-[#001f3f]"
+                className="text-[#111827]"
               >
                 Ferme
               </Button>
@@ -371,9 +371,9 @@ export default function PayrollEditPage() {
           </div>
         </Card>
 
-        <Card className="mt-6 p-4 bg-blue-50 border-blue-200">
-          <h4 className="font-semibold text-blue-900 mb-2">Notes</h4>
-          <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+        <Card className="mt-6 p-4 bg-amber-50 border-amber-200">
+          <h4 className="font-semibold text-amber-900 mb-2">Notes</h4>
+          <ul className="text-sm text-amber-800 space-y-1 list-disc list-inside">
             <li>Les arriérés représentent le montant dû à l'employé</li>
             <li>Les prêts actifs peuvent être modifiés</li>
             <li>Les prêts inactifs ne peuvent pas être modifiés</li>

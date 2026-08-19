@@ -21,7 +21,7 @@ export default function InviteUserPage() {
       <div className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[#001f3f]">
+            <CardTitle className="flex items-center gap-2 text-[#111827]">
               <Mail className="w-5 h-5 text-[#ff6600]" />
               Invitation envoyée
             </CardTitle>
@@ -38,7 +38,7 @@ export default function InviteUserPage() {
             <div className="flex gap-4 pt-2">
               <Button
                 onClick={() => navigate("/settings/users/list")}
-                className="flex-1 bg-[#001f3f] hover:bg-[#001f3f]/90"
+                className="flex-1 bg-[#111827] hover:bg-[#111827]/90"
               >
                 Retour à la liste des utilisateurs
               </Button>

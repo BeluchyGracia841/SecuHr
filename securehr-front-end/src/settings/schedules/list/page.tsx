@@ -95,7 +95,7 @@ export default function ScheduleListPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-2xl font-bold text-[#001f3f]">Horaires ({filteredSchedules.length})</CardTitle>
+              <CardTitle className="text-2xl font-bold text-[#111827]">Horaires ({filteredSchedules.length})</CardTitle>
               <div className="flex items-center gap-4">
                 <div className="relative w-64">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -114,7 +114,7 @@ export default function ScheduleListPage() {
                   <Plus className="w-4 h-4 mr-2" />
                   Nouveau
                 </Button>
-                <Button onClick={handleClose} variant="outline" className="text-[#001f3f] bg-transparent">
+                <Button onClick={handleClose} variant="outline" className="text-[#111827] bg-transparent">
                   <X className="w-4 h-4 mr-2" />
                   Sortie
                 </Button>
@@ -125,13 +125,13 @@ export default function ScheduleListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[#001f3f] font-semibold">Code</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Nom</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Abréviation</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Horaire</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Heures Supp.</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold">Statut</TableHead>
-                  <TableHead className="text-[#001f3f] font-semibold text-right">Action</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Code</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Nom</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Abréviation</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Horaire</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Heures Supp.</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">Statut</TableHead>
+                  <TableHead className="text-[#111827] font-semibold text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

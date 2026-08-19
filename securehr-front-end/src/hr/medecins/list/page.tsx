@@ -59,7 +59,7 @@ export default function DoctorListPage() {
       <div className="max-w-7xl mx-auto p-6">
         <div className="bg-white rounded-lg shadow border p-6">
           <div className="flex justify-between mb-6">
-            <h1 className="text-2xl font-bold text-[#001f3f]">Médecins de Famille</h1>
+            <h1 className="text-2xl font-bold text-[#111827]">Médecins de Famille</h1>
 
             <div className="flex gap-2">
               <Button onClick={downloadCSV} variant="outline">
@@ -94,7 +94,7 @@ export default function DoctorListPage() {
             <div className="text-center py-8 text-gray-500">Aucun médecin trouvé</div>
           ) : (
             <Table>
-              <TableHeader className="bg-[#001f3f]">
+              <TableHeader className="bg-[#111827]">
                 <TableRow>
                   <TableHead className="text-white">Médecin</TableHead>
                   <TableHead className="text-white">Employé</TableHead>

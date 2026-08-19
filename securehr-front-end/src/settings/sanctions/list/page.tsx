@@ -38,7 +38,7 @@ export default function SanctionsListPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-2xl font-bold text-[#001f3f]">
+              <CardTitle className="text-2xl font-bold text-[#111827]">
                 Sanctions ({filteredSanctions.length})
               </CardTitle>
               <div className="flex items-center gap-4">
@@ -60,7 +60,7 @@ export default function SanctionsListPage() {
                 <Button
                   variant="outline"
                   onClick={() => navigate("/")}
-                  className="border-[#001f3f] text-[#001f3f] hover:bg-[#001f3f] hover:text-white"
+                  className="border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white"
                 >
                   Sortie
                 </Button>
@@ -72,10 +72,10 @@ export default function SanctionsListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="font-semibold text-[#001f3f]">Code</TableHead>
-                  <TableHead className="font-semibold text-[#001f3f]">Nom</TableHead>
-                  <TableHead className="font-semibold text-[#001f3f]">Description</TableHead>
-                  <TableHead className="font-semibold text-[#001f3f] text-right">Action</TableHead>
+                  <TableHead className="font-semibold text-[#111827]">Code</TableHead>
+                  <TableHead className="font-semibold text-[#111827]">Nom</TableHead>
+                  <TableHead className="font-semibold text-[#111827]">Description</TableHead>
+                  <TableHead className="font-semibold text-[#111827] text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

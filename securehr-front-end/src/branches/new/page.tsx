@@ -119,14 +119,14 @@ export default function NewBranchPage() {
             <Button
               variant="outline"
               onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-[#001f3f] font-semibold hover:text-[#ff6600]"
+              className="flex items-center gap-2 text-[#111827] font-semibold hover:text-[#ff6600]"
             >
               <ArrowLeft className="h-4 w-4 text-[#ff6600]" />
               Retour
             </Button>
             <div className="flex items-center gap-2">
-              <Building2 className="h-6 w-6 text-[#001f3f]" />
-              <h1 className="text-2xl font-bold text-[#001f3f]">
+              <Building2 className="h-6 w-6 text-[#111827]" />
+              <h1 className="text-2xl font-bold text-[#111827]">
                 Nouvelle Branche
               </h1>
             </div>
@@ -134,7 +134,7 @@ export default function NewBranchPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#001f3f]">
+              <CardTitle className="flex items-center gap-2 text-[#111827]">
                 <Building2 className="h-5 w-5 text-[#ff6600]" />
                 Informations de la Branche
               </CardTitle>
@@ -307,7 +307,7 @@ export default function NewBranchPage() {
                     onClick={() =>
                       document.getElementById("logo-upload")?.click()
                     }
-                    className="flex items-center gap-2 text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                    className="flex items-center gap-2 text-[#111827] font-semibold hover:text-[#ff6600]"
                   >
                     <Upload className="h-4 w-4 text-[#ff6600]" />
                     Sélectionne
@@ -334,7 +334,7 @@ export default function NewBranchPage() {
                 <Button
                   variant="outline"
                   onClick={handleIgnore}
-                  className="flex items-center gap-2 bg-transparent text-[#001f3f] font-semibold hover:text-[#ff6600]"
+                  className="flex items-center gap-2 bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                 >
                   <X className="h-4 w-4 text-[#ff6600]" />
                   Ignore

@@ -80,7 +80,7 @@ export default function ModifyLoanPage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#001f3f]">
+            <CardTitle className="text-2xl font-bold text-[#111827]">
               Modifier le Prêt ou Avance sur Salaire
             </CardTitle>
           </CardHeader>
@@ -92,7 +92,7 @@ export default function ModifyLoanPage() {
             <form className="space-y-6">
               {/* Code */}
               <div className="space-y-2">
-                <Label htmlFor="slCode" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slCode" className="text-[#111827] font-semibold">
                   Code
                 </Label>
                 <Input id="slCode" value={slCode} disabled className="bg-gray-100" />
@@ -100,7 +100,7 @@ export default function ModifyLoanPage() {
 
               {/* Name */}
               <div className="space-y-2">
-                <Label htmlFor="slName" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slName" className="text-[#111827] font-semibold">
                   Nom du Prêt/Avance *
                 </Label>
                 <Input
@@ -116,7 +116,7 @@ export default function ModifyLoanPage() {
 
               {/* Description */}
               <div className="space-y-2">
-                <Label htmlFor="slDescrip" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slDescrip" className="text-[#111827] font-semibold">
                   Description *
                 </Label>
                 <Textarea
@@ -135,7 +135,7 @@ export default function ModifyLoanPage() {
 
               {/* Category */}
               <div className="space-y-2">
-                <Label htmlFor="slCategory" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slCategory" className="text-[#111827] font-semibold">
                   Catégorie *
                 </Label>
                 <Select
@@ -158,7 +158,7 @@ export default function ModifyLoanPage() {
 
               {/* Eligibility */}
               <div className="space-y-2">
-                <Label htmlFor="slEligibility" className="text-[#001f3f] font-semibold">
+                <Label htmlFor="slEligibility" className="text-[#111827] font-semibold">
                   Éligibilité
                 </Label>
                 <Textarea
@@ -187,7 +187,7 @@ export default function ModifyLoanPage() {
                       type="button"
                       variant="outline"
                       onClick={handleClose}
-                      className="text-[#001f3f] border-[#001f3f] bg-transparent"
+                      className="text-[#111827] border-[#111827] bg-transparent"
                     >
                       Fermer
                     </Button>
@@ -198,7 +198,7 @@ export default function ModifyLoanPage() {
                       type="button"
                       variant="outline"
                       onClick={handleClose}
-                      className="text-[#001f3f] border-[#001f3f] bg-transparent"
+                      className="text-[#111827] border-[#111827] bg-transparent"
                     >
                       Fermer
                     </Button>

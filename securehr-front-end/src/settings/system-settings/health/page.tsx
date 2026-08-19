@@ -178,7 +178,7 @@ export default function SystemHealthPage() {
                 <span className="text-sm text-gray-600">de la capacité</span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div className="h-2 bg-blue-600" style={{ width: `${health.diskUsage}%` }} />
+                <div className="h-2 bg-amber-600" style={{ width: `${health.diskUsage}%` }} />
               </div>
               <div className={`text-sm p-2 rounded ${
                 health.diskUsage >= 90
@@ -212,7 +212,7 @@ export default function SystemHealthPage() {
                 <span className="text-sm text-gray-600">de la RAM</span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div className="h-2 bg-blue-600" style={{ width: `${health.memoryUsage}%` }} />
+                <div className="h-2 bg-amber-600" style={{ width: `${health.memoryUsage}%` }} />
               </div>
               <div className={`text-sm p-2 rounded ${
                 health.memoryUsage >= 90
@@ -253,8 +253,8 @@ export default function SystemHealthPage() {
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-2">Dernière Sauvegarde</p>
-                <div className="bg-blue-50 border border-blue-200 rounded p-3">
-                  <p className="font-semibold text-blue-900">{health.lastBackup}</p>
+                <div className="bg-amber-50 border border-amber-200 rounded p-3">
+                  <p className="font-semibold text-amber-900">{health.lastBackup}</p>
                 </div>
               </div>
             </div>
@@ -294,11 +294,11 @@ export default function SystemHealthPage() {
       </Card>
 
       {/* Recommendations */}
-      <Card className="border-blue-200 bg-blue-50">
+      <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-blue-900">Recommandations</CardTitle>
+          <CardTitle className="text-amber-900">Recommandations</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-blue-800">
+        <CardContent className="space-y-2 text-sm text-amber-800">
           <p>• Conservez l'utilisation disque en dessous de 80% pour une performance optimale</p>
           <p>• Planifiez une maintenance système toutes les 2 semaines</p>
           <p>• Vérifiez régulièrement que les sauvegardes automatiques fonctionnent correctement</p>

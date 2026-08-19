@@ -269,7 +269,7 @@ export default function PayrollListPage() {
     <div className="min-h-screen bg-[#f5f5f5] p-8">
       <div className="max-w-full">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#001f3f] mb-2">
+          <h1 className="text-3xl font-bold text-[#111827] mb-2">
             Liste des Paies
           </h1>
           <p className="text-gray-600">
@@ -491,7 +491,7 @@ export default function PayrollListPage() {
         <Card className="border-gray-300">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-[#001f3f]">
+              <h2 className="text-lg font-semibold text-[#111827]">
                 Paies trouvées: {state.filteredPayrolls.length}
               </h2>
               <div className="flex gap-2">
@@ -512,7 +512,7 @@ export default function PayrollListPage() {
                 <Button
                   onClick={() => navigate(-1)}
                   variant="outline"
-                  className="text-[#001f3f]"
+                  className="text-[#111827]"
                 >
                   Sortie
                 </Button>
@@ -523,31 +523,31 @@ export default function PayrollListPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-[#f0f0f0]">
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Code
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Nom
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Date
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Période
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Salaire Brut
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Prélèvement
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Salaire Net
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Statut
                     </TableHead>
-                    <TableHead className="text-[#001f3f] font-semibold">
+                    <TableHead className="text-[#111827] font-semibold">
                       Actions
                     </TableHead>
                   </TableRow>
@@ -587,7 +587,7 @@ export default function PayrollListPage() {
                         <span
                           className={`px-2 py-1 rounded text-white text-sm ${
                             payroll.pyr_status === "En cours"
-                              ? "bg-blue-600"
+                              ? "bg-amber-600"
                               : "bg-green-600"
                           }`}
                         >
@@ -646,7 +646,7 @@ export default function PayrollListPage() {
         {state.showPostConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <Card className="p-6 max-w-md">
-              <h3 className="text-lg font-semibold text-[#001f3f] mb-4">
+              <h3 className="text-lg font-semibold text-[#111827] mb-4">
                 Confirmation de posting
               </h3>
               <p className="text-gray-700 mb-6">

@@ -80,7 +80,7 @@ export function PersonalInfoTabs({
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Code Employé</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Code Employé</label>
                 <Input
                   value={formData.emp_code}
                   onChange={(e) => onInputChange("emp_code", e.target.value)}
@@ -92,7 +92,7 @@ export function PersonalInfoTabs({
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Prénom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
                 <Input
                   value={formData.emp_firstname}
                   onChange={(e) => onInputChange("emp_firstname", e.target.value)}
@@ -107,7 +107,7 @@ export function PersonalInfoTabs({
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Nom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
                 <Input
                   value={formData.emp_lastname}
                   onChange={(e) => onInputChange("emp_lastname", e.target.value)}
@@ -119,7 +119,7 @@ export function PersonalInfoTabs({
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone 1</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 1</label>
                 <Input
                   value={formData.emp_phone1}
                   onChange={(e) => onInputChange("emp_phone1", e.target.value)}
@@ -134,7 +134,7 @@ export function PersonalInfoTabs({
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone 2</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 2</label>
                 <Input
                   value={formData.emp_phone2 || ""}
                   onChange={(e) => onInputChange("emp_phone2", e.target.value)}
@@ -143,7 +143,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Email</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Email</label>
                 <Input
                   value={formData.emp_email || ""}
                   onChange={(e) => onInputChange("emp_email", e.target.value)}
@@ -156,7 +156,7 @@ export function PersonalInfoTabs({
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Groupe Sanguin</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Groupe Sanguin</label>
                 <Select
                   value={formData.emp_bloodg}
                   onValueChange={(value) => isEditing && onInputChange("emp_bloodg", value)}
@@ -184,7 +184,7 @@ export function PersonalInfoTabs({
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Statut Matrimonial</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Statut Matrimonial</label>
                 <Select
                   value={formData.emp_mstatus}
                   onValueChange={(value) => isEditing && onInputChange("emp_mstatus", value)}
@@ -213,7 +213,7 @@ export function PersonalInfoTabs({
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Numéro d'identité</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Numéro d'identité</label>
                 <Input
                   value={formData.emp_id}
                   onChange={(e) => onInputChange("emp_id", e.target.value)}
@@ -225,7 +225,7 @@ export function PersonalInfoTabs({
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Type d'identité</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Type d'identité</label>
                 <Select
                   value={formData.emp_id_type}
                   onValueChange={(value) => isEditing && onInputChange("emp_id_type", value)}
@@ -252,7 +252,7 @@ export function PersonalInfoTabs({
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Sexe</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Sexe</label>
                 <Select
                   value={formData.emp_sex}
                   onValueChange={(value) => isEditing && onInputChange("emp_sex", value)}
@@ -274,7 +274,7 @@ export function PersonalInfoTabs({
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Date d'embauche</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Date d'embauche</label>
                 <Input
                   value={formData.emp_hiring_date}
                   onChange={(e) => onInputChange("emp_hiring_date", e.target.value)}
@@ -289,7 +289,7 @@ export function PersonalInfoTabs({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Date de naissance</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Date de naissance</label>
               <Input
                 value={formData.emp_birth_date}
                 onChange={(e) => onInputChange("emp_birth_date", e.target.value)}
@@ -327,7 +327,7 @@ export function PersonalInfoTabs({
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -338,10 +338,10 @@ export function PersonalInfoTabs({
         {/* Emergency Contact Tab */}
         <TabsContent value="contact">
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-[#001f3f]">Contact d'Urgence</h3>
+            <h3 className="text-lg font-semibold text-[#111827]">Contact d'Urgence</h3>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Prénom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
                 <Input
                   value={emergencyContact.contact_fname}
                   disabled={!isEditing}
@@ -350,7 +350,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Nom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
                 <Input
                   value={emergencyContact.contact_lname}
                   disabled={!isEditing}
@@ -361,7 +361,7 @@ export function PersonalInfoTabs({
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
                 <Input
                   value={emergencyContact.contact_number}
                   disabled={!isEditing}
@@ -370,7 +370,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Lien de Parenté</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Lien de Parenté</label>
                 <Select
                   value={emergencyContact.contact_link}
                   onValueChange={(value) => isEditing && onEmergencyContactChange({ ...emergencyContact, contact_link: value })}
@@ -410,7 +410,7 @@ export function PersonalInfoTabs({
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -421,9 +421,9 @@ export function PersonalInfoTabs({
         {/* Address Tab */}
         <TabsContent value="address">
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-[#001f3f]">Adresse de Résidence</h3>
+            <h3 className="text-lg font-semibold text-[#111827]">Adresse de Résidence</h3>
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Adresse Ligne 1 *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 1 *</label>
               <Input
                 value={address.add_street1}
                 disabled={!isEditing}
@@ -432,7 +432,7 @@ export function PersonalInfoTabs({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Adresse Ligne 2</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 2</label>
               <Input
                 value={address.add_street2 || ""}
                 disabled={!isEditing}
@@ -442,7 +442,7 @@ export function PersonalInfoTabs({
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Ville *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Ville *</label>
                 <Input
                   value={address.add_city}
                   disabled={!isEditing}
@@ -451,7 +451,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">État/Province *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">État/Province *</label>
                 <Input
                   value={address.add_state}
                   disabled={!isEditing}
@@ -462,7 +462,7 @@ export function PersonalInfoTabs({
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Pays *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Pays *</label>
                 <Input
                   value={address.add_country}
                   disabled={!isEditing}
@@ -471,7 +471,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Code Postal *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Code Postal *</label>
                 <Input
                   value={address.add_zip}
                   disabled={!isEditing}
@@ -499,7 +499,7 @@ export function PersonalInfoTabs({
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -510,7 +510,7 @@ export function PersonalInfoTabs({
         {/* Health Tab */}
         <TabsContent value="health">
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-[#001f3f]">État de Santé</h3>
+            <h3 className="text-lg font-semibold text-[#111827]">État de Santé</h3>
             <div className="flex items-center gap-3">
               <Checkbox
                 checked={healthStatus.allergy}
@@ -519,11 +519,11 @@ export function PersonalInfoTabs({
                 }
                 disabled={!isEditing}
               />
-              <label className="text-sm font-medium text-[#001f3f]">A des allergies</label>
+              <label className="text-sm font-medium text-[#111827]">A des allergies</label>
             </div>
             {healthStatus.allergy && (
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Liste des Allergies</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Liste des Allergies</label>
                 <Textarea
                   value={healthStatus.allergy_list}
                   disabled={!isEditing}
@@ -533,7 +533,7 @@ export function PersonalInfoTabs({
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Sous médication pour (optionnel)</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Sous médication pour (optionnel)</label>
               <div className="grid grid-cols-2 gap-3 mt-2">
                 {["Cholestérol", "Hypertension", "Diabète", "Coeur"].map((med) => (
                   <div key={med} className="flex items-center gap-2">
@@ -553,15 +553,15 @@ export function PersonalInfoTabs({
                       }}
                       disabled={!isEditing}
                     />
-                    <label className="text-sm text-[#001f3f]">{med}</label>
+                    <label className="text-sm text-[#111827]">{med}</label>
                   </div>
                 ))}
               </div>
             </div>
-            <h3 className="text-lg font-semibold text-[#001f3f] pt-4">Médecin Traitant</h3>
+            <h3 className="text-lg font-semibold text-[#111827] pt-4">Médecin Traitant</h3>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Nom du Médecin</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Nom du Médecin</label>
                 <Input
                   value={doctorInfo.doc_name}
                   disabled={!isEditing}
@@ -570,7 +570,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
                 <Input
                   value={doctorInfo.doc_phone}
                   disabled={!isEditing}
@@ -580,7 +580,7 @@ export function PersonalInfoTabs({
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Adresse</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Adresse</label>
               <Input
                 value={doctorInfo.doc_address}
                 disabled={!isEditing}
@@ -607,7 +607,7 @@ export function PersonalInfoTabs({
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>
@@ -619,17 +619,17 @@ export function PersonalInfoTabs({
         <TabsContent value="family">
           <div className="space-y-6">
             <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-[#001f3f]">Dépendants ({dependents.length})</h3>
+              <h3 className="text-lg font-semibold text-[#111827]">Dépendants ({dependents.length})</h3>
             </div>
 
             {/* Form Section for Add/Edit */}
-            <Card className="p-4 bg-blue-50 border-blue-200">
-              <h4 className="font-semibold text-[#001f3f] mb-4">
+            <Card className="p-4 bg-amber-50 border-amber-200">
+              <h4 className="font-semibold text-[#111827] mb-4">
                 {editingDependentCode ? "Modifier Dépendant" : "Ajouter Dépendant"}
               </h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Prénom *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Prénom *</label>
                   <Input
                     disabled={!isEditing}
                     value={dependentFormData.dep_fname || ""}
@@ -639,7 +639,7 @@ export function PersonalInfoTabs({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom *</label>
                   <Input
                     disabled={!isEditing}
                     value={dependentFormData.dep_lname || ""}
@@ -651,7 +651,7 @@ export function PersonalInfoTabs({
               </div>
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Sexe *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Sexe *</label>
                   <Select
                     value={dependentFormData.dep_sex || "Homme"}
                     onValueChange={(value) =>
@@ -669,7 +669,7 @@ export function PersonalInfoTabs({
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Date Naissance *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Date Naissance *</label>
                   <Input
                     disabled={!isEditing}
                     type="date"
@@ -683,7 +683,7 @@ export function PersonalInfoTabs({
               </div>
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Lien de Parenté *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Lien de Parenté *</label>
                   <Select
                     value={dependentFormData.dep_link || ""}
                     onValueChange={(value) =>
@@ -708,7 +708,7 @@ export function PersonalInfoTabs({
               </div>
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Téléphone</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Téléphone</label>
                   <Input
                     disabled={!isEditing}
                     value={dependentFormData.dep_phone || ""}
@@ -718,7 +718,7 @@ export function PersonalInfoTabs({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Email</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Email</label>
                   <Input
                     disabled={!isEditing}
                     type="email"
@@ -742,7 +742,7 @@ export function PersonalInfoTabs({
                   onClick={onClearDependentForm}
                   variant="outline"
                   className={`${
-                    !isEditing || !editingDependentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#001f3f] border-gray-300"
+                    !isEditing || !editingDependentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"
                   }`}
                 >
                   Efface
@@ -815,7 +815,7 @@ export function PersonalInfoTabs({
                 onClick={onClose}
                 disabled={isEditing}
                 variant="outline"
-                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#001f3f] border-gray-300 bg-transparent"}`}
+                className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
                 Ferme
               </Button>

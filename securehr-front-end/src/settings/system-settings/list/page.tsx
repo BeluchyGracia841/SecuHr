@@ -25,8 +25,8 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     description: "Paramètres généraux du système, langue, fuseau horaire",
     icon: Settings,
     path: "/settings/system-settings/system-config",
-    color: "text-blue-600",
-    bgColor: "bg-blue-50",
+    color: "text-amber-600",
+    bgColor: "bg-amber-50",
   },
   {
     id: "api-keys",

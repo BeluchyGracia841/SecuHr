@@ -113,7 +113,7 @@ export default function MaintenancePage() {
       case "pending":
         return <Badge className="bg-yellow-100 text-yellow-800">En attente</Badge>
       case "running":
-        return <Badge className="bg-blue-100 text-blue-800">En cours</Badge>
+        return <Badge className="bg-amber-100 text-amber-800">En cours</Badge>
       case "failed":
         return <Badge className="bg-red-100 text-red-800">Échec</Badge>
       default:
@@ -302,11 +302,11 @@ export default function MaintenancePage() {
       </Card>
 
       {/* Maintenance Info */}
-      <Card className="border-blue-200 bg-blue-50">
+      <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-blue-900">Tâches de Maintenance Courantes</CardTitle>
+          <CardTitle className="text-amber-900">Tâches de Maintenance Courantes</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-blue-800">
+        <CardContent className="space-y-2 text-sm text-amber-800">
           <p>• <strong>Nettoyage du cache:</strong> Vide le cache système pour libérer de l'espace</p>
           <p>• <strong>Optimisation de base de données:</strong> Réorganise les index pour améliorer les performances</p>
           <p>• <strong>Suppression des journaux anciens:</strong> Supprime les journaux de plus de 90 jours</p>

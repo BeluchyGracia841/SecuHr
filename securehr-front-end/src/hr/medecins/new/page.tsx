@@ -59,7 +59,7 @@ export default function NewDoctorPage() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h1 className="text-2xl font-bold text-[#001f3f] mb-6">Nouveau Médecin de Famille</h1>
+          <h1 className="text-2xl font-bold text-[#111827] mb-6">Nouveau Médecin de Famille</h1>
 
           {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
@@ -75,32 +75,32 @@ export default function NewDoctorPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Code Employé *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Code Employé *</label>
               <Input
                 value={form.empCode}
                 onChange={(e) => handleChange("empCode", e.target.value)}
                 placeholder="Ex: EMP001"
-                className={`${errors.empCode ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.empCode ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Médecin *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Médecin *</label>
               <Input
                 value={form.docName}
                 onChange={(e) => handleChange("docName", e.target.value)}
                 placeholder="Nom du médecin"
-                className={`${errors.docName ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.docName ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#001f3f] mb-2">Téléphone *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone *</label>
               <Input
                 value={form.docPhone}
                 onChange={(e) => handleChange("docPhone", e.target.value)}
                 placeholder="Numéro"
-                className={`${errors.docPhone ? "border-red-500 border-2" : "border-[#001f3f]"}`}
+                className={`${errors.docPhone ? "border-red-500 border-2" : "border-[#111827]"}`}
               />
             </div>
           </div>
@@ -112,7 +112,7 @@ export default function NewDoctorPage() {
             <Button
               onClick={() => navigate(-1)}
               variant="outline"
-              className="text-[#001f3f] border-[#001f3f] bg-transparent"
+              className="text-[#111827] border-[#111827] bg-transparent"
             >
               Sortie
             </Button>

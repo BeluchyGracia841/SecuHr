@@ -139,12 +139,12 @@ export default function NewWorkStationPage() {
       <main className="container mx-auto px-6 py-8 flex items-center justify-center min-h-screen">
         <div className="bg-white rounded-lg shadow max-w-2xl w-full">
           <div className="p-6">
-            <h2 className="text-xl font-semibold text-[#001f3f] mb-6">Informations du Poste de Travail</h2>
+            <h2 className="text-xl font-semibold text-[#111827] mb-6">Informations du Poste de Travail</h2>
             {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">
+                  <label className="block text-sm font-medium text-[#111827] mb-1">
                     Code du Poste * (6 caractères max)
                   </label>
                   <Input
@@ -156,7 +156,7 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Poste *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Poste *</label>
                   <Input
                     placeholder="Ex: Siège Social - Principal"
                     maxLength={40}
@@ -169,11 +169,11 @@ export default function NewWorkStationPage() {
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#001f3f]">Contact Principal</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">Contact Principal</h3>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Nom du Contact *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Contact *</label>
                   <Input
                     placeholder="Nom complet"
                     maxLength={60}
@@ -183,7 +183,7 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Titre/Fonction *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Titre/Fonction *</label>
                   <Select
                     value={formData.scontactTitle}
                     onValueChange={(value) => handleInputChange("scontactTitle", value)}
@@ -204,7 +204,7 @@ export default function NewWorkStationPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">
+                  <label className="block text-sm font-medium text-[#111827] mb-1">
                     Téléphone * (16 caractères max)
                   </label>
                   <Input
@@ -216,7 +216,7 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Email (100 caractères max)</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Email (100 caractères max)</label>
                   <Input
                     type="email"
                     placeholder="contact@company.com"
@@ -229,7 +229,7 @@ export default function NewWorkStationPage() {
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#001f3f]">Adresse</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">Adresse</h3>
               <p className="text-sm text-gray-600">
                 {saddressCode
                   ? `Adresse #${saddressCode} attachée à ce poste.`
@@ -238,7 +238,7 @@ export default function NewWorkStationPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Date d'Ouverture *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Date d'Ouverture *</label>
                   <Input
                     type="date"
                     value={formData.sopenDate}
@@ -246,7 +246,7 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#001f3f] mb-1">Statut</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
                   <Select
                     value={formData.status}
                     onValueChange={(value) => handleInputChange("status", value as "Actif" | "Inactif")}
@@ -266,7 +266,7 @@ export default function NewWorkStationPage() {
 
           <div className="p-6 border-t border-gray-200 flex justify-between items-center">
             <Link to="/settings/workstations/list">
-              <Button variant="outline" className="text-[#001f3f] border-[#001f3f] bg-transparent">
+              <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                 Ignore
               </Button>
             </Link>

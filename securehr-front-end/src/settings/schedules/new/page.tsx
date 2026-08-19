@@ -71,12 +71,12 @@ export default function NewSchedulePage() {
             <main className="container mx-auto px-6 py-8">
                 <Card className="max-w-3xl mx-auto">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-[#001f3f]">Créer un Nouvel Horaire</CardTitle>
+                        <CardTitle className="text-2xl font-bold text-[#111827]">Créer un Nouvel Horaire</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <Label htmlFor="name" className="text-[#001f3f] font-semibold">
+                                <Label htmlFor="name" className="text-[#111827] font-semibold">
                                     Nom de l'horaire <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
@@ -89,7 +89,7 @@ export default function NewSchedulePage() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="abbreviation" className="text-[#001f3f] font-semibold">
+                                <Label htmlFor="abbreviation" className="text-[#111827] font-semibold">
                                     Code (max 4 caractères) <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
@@ -104,7 +104,7 @@ export default function NewSchedulePage() {
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="description" className="text-[#001f3f] font-semibold">
+                            <Label htmlFor="description" className="text-[#111827] font-semibold">
                                 Description
                             </Label>
                             <Textarea
@@ -119,10 +119,10 @@ export default function NewSchedulePage() {
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#001f3f] mb-4">Horaire de Travail</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Horaire de Travail</h3>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <Label htmlFor="startDay" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="startDay" className="text-[#111827] font-semibold">
                                         Jour Initial <span className="text-red-500">*</span>
                                     </Label>
                                     <Select value={formData.startDay} onValueChange={(value) => handleChange("startDay", value)}>
@@ -136,7 +136,7 @@ export default function NewSchedulePage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="startTime" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="startTime" className="text-[#111827] font-semibold">
                                         Heure de Début <span className="text-red-500">*</span>
                                     </Label>
                                     <Input
@@ -149,7 +149,7 @@ export default function NewSchedulePage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="endDay" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="endDay" className="text-[#111827] font-semibold">
                                         Jour Final <span className="text-red-500">*</span>
                                     </Label>
                                     <Select value={formData.endDay} onValueChange={(value) => handleChange("endDay", value)}>
@@ -164,7 +164,7 @@ export default function NewSchedulePage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="endTime" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="endTime" className="text-[#111827] font-semibold">
                                         Heure de Fin <span className="text-red-500">*</span>
                                     </Label>
                                     <Input
@@ -179,10 +179,10 @@ export default function NewSchedulePage() {
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#001f3f] mb-4">Heures Supplémentaires</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Heures Supplémentaires</h3>
                             <div className="grid grid-cols-3 gap-6">
                                 <div className="space-y-2">
-                                    <Label htmlFor="overtimeStatus" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="overtimeStatus" className="text-[#111827] font-semibold">
                                         Statut <span className="text-red-500">*</span>
                                     </Label>
                                     <Select
@@ -200,7 +200,7 @@ export default function NewSchedulePage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="overtimeMethod" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="overtimeMethod" className="text-[#111827] font-semibold">
                                         Méthode <span className="text-red-500">*</span>
                                     </Label>
                                     <Select
@@ -218,7 +218,7 @@ export default function NewSchedulePage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="overtimeStartHour" className="text-[#001f3f] font-semibold">
+                                    <Label htmlFor="overtimeStartHour" className="text-[#111827] font-semibold">
                                         Début après (heures) <span className="text-red-500">*</span>
                                     </Label>
                                     <Input
@@ -235,7 +235,7 @@ export default function NewSchedulePage() {
                         </div>
 
                         <div className="flex justify-end gap-4 pt-6 border-t">
-                            <Button onClick={handleCancel} variant="outline" className="text-[#001f3f] bg-transparent">
+                            <Button onClick={handleCancel} variant="outline" className="text-[#111827] bg-transparent">
                                 <X className="w-4 h-4 mr-2" />
                                 Ignore
                             </Button>

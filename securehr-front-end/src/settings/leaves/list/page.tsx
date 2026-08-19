@@ -53,7 +53,7 @@ export default function LeavesListPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-2xl font-bold text-[#001f3f]">
+              <CardTitle className="text-2xl font-bold text-[#111827]">
                 Types de Congé ({filteredLeaves.length})
               </CardTitle>
               <div className="flex items-center space-x-2">
@@ -86,7 +86,7 @@ export default function LeavesListPage() {
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-[#001f3f]">
+                  <TableRow className="bg-[#111827]">
                     <TableHead className="text-white">Code</TableHead>
                     <TableHead className="text-white">Nom du Congé</TableHead>
                     <TableHead className="text-white">Description</TableHead>

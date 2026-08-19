@@ -65,12 +65,12 @@ export default function NewSanctionPage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#001f3f]">Créer une Nouvelle Sanction</CardTitle>
+            <CardTitle className="text-2xl font-bold text-[#111827]">Créer une Nouvelle Sanction</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {apiError && <p className="text-sm text-red-500">{apiError}</p>}
             <div className="space-y-2">
-              <Label htmlFor="sancCode" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="sancCode" className="text-[#111827] font-semibold">
                 Code <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -86,7 +86,7 @@ export default function NewSanctionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="sancName" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="sancName" className="text-[#111827] font-semibold">
                 Nom <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -101,7 +101,7 @@ export default function NewSanctionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="sancDescrip" className="text-[#001f3f] font-semibold">
+              <Label htmlFor="sancDescrip" className="text-[#111827] font-semibold">
                 Description <span className="text-red-500">*</span>
               </Label>
               <Textarea
@@ -121,7 +121,7 @@ export default function NewSanctionPage() {
               <Button
                 variant="outline"
                 onClick={handleCancel}
-                className="border-[#001f3f] text-[#001f3f] hover:bg-[#001f3f] hover:text-white bg-transparent"
+                className="border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white bg-transparent"
               >
                 Ignore
               </Button>

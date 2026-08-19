@@ -312,7 +312,7 @@ export default function WeaponsList() {
                     <TableCell>{weapon.wp_caliber}</TableCell>
                     <TableCell>{weapon.wp_type}</TableCell>
                     <TableCell>
-                      <span className="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                      <span className="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
                         {weapon.wp_condition}
                       </span>
                     </TableCell>
@@ -322,7 +322,7 @@ export default function WeaponsList() {
                           weapon.wp_status === "En stock"
                             ? "bg-green-100 text-green-800"
                             : weapon.wp_status === "Assigné"
-                              ? "bg-blue-100 text-blue-800"
+                              ? "bg-amber-100 text-amber-800"
                               : "bg-red-100 text-red-800"
                         }`}
                       >

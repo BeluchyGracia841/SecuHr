@@ -63,7 +63,7 @@ export default function BranchesPage() {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2"></div>
           <div className="flex items-center space-x-2">
-            <Button asChild className="bg-blue-600 hover:bg-blue-700">
+            <Button asChild className="bg-amber-600 hover:bg-amber-700">
               <Link to="/branches/new">
                 <Plus className="w-4 h-4 mr-2" />
                 Nouveau

@@ -87,6 +87,9 @@ builder.Services.AddScoped<IReferenceService, ReferenceService>();
 // Administration système (Paramètres Système)
 builder.Services.AddScoped<ISystemSettingsService, SystemSettingsService>();
 
+// Communication (messages internes / annonces)
+builder.Services.AddScoped<ICommunicationService, CommunicationService>();
+
 // ============================================
 // 4. CONFIGURATION DE L'AUTHENTIFICATION JWT
 // ============================================
