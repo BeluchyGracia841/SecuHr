@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate, Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -12,6 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import { getLoans, type Loan } from "@/service/loan-service"
 
 export default function LoansListPage() {
+ const { t } = useTranslation(["settings", "common"])
  const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = useState("")
 
@@ -22,7 +24,7 @@ export default function LoansListPage() {
   useEffect(() => {
     getLoans()
       .then(setLoans)
-      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des prêts et avances"))
+      .catch((err) => setError(err.response?.data?.message ?? t("Erreur lors du chargement des prêts et avances")))
       .finally(() => setLoading(false))
   }, [])
 
@@ -49,13 +51,13 @@ export default function LoansListPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-2xl font-bold text-[#111827]">
-                Liste des Prêts et Avances sur Salaire
+                {t("Liste des Prêts et Avances sur Salaire")}
               </CardTitle>
               <div className="flex items-center space-x-2">
                 <Link to="/settings/loans/new">
                   <Button className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
                     <Plus className="w-4 h-4 mr-2" />
-                    Nouveau
+                    {t("Nouveau")}
                   </Button>
                 </Link>
                 <Button
@@ -64,7 +66,7 @@ export default function LoansListPage() {
                   className="text-[#111827] border-[#111827] bg-transparent"
                 >
                   <X className="w-4 h-4 mr-2" />
-                  Sortie
+                  {t("Sortie")}
                 </Button>
               </div>
             </div>
@@ -76,7 +78,7 @@ export default function LoansListPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   type="text"
-                  placeholder="Rechercher un prêt ou avance..."
+                  placeholder={t("Rechercher un prêt ou avance...")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -88,25 +90,25 @@ export default function LoansListPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-[#111827] hover:bg-[#111827]">
-                    <TableHead className="text-white">Code</TableHead>
-                    <TableHead className="text-white">Nom</TableHead>
-                    <TableHead className="text-white">Description</TableHead>
-                    <TableHead className="text-white">Catégorie</TableHead>
-                    <TableHead className="text-white">Éligibilité</TableHead>
-                    <TableHead className="text-white text-right">Action</TableHead>
+                    <TableHead className="text-white">{t("Code")}</TableHead>
+                    <TableHead className="text-white">{t("Nom")}</TableHead>
+                    <TableHead className="text-white">{t("Description")}</TableHead>
+                    <TableHead className="text-white">{t("Catégorie")}</TableHead>
+                    <TableHead className="text-white">{t("Éligibilité")}</TableHead>
+                    <TableHead className="text-white text-right">{t("Action")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {loading ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                        Chargement...
+                        {t("Chargement...")}
                       </TableCell>
                     </TableRow>
                   ) : filteredLoans.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                        Aucun prêt ou avance trouvé
+                        {t("Aucun prêt ou avance trouvé")}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -129,7 +131,7 @@ export default function LoansListPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(loan.slCode)}>Edit</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleEdit(loan.slCode)}>{t("Edit")}</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>
@@ -140,7 +142,7 @@ export default function LoansListPage() {
               </Table>
             </div>
 
-            <div className="mt-4 text-sm text-gray-600">Total: {filteredLoans.length} prêt(s) et avance(s)</div>
+            <div className="mt-4 text-sm text-gray-600">{t("Total: {{n}} prêt(s) et avance(s)", { n: filteredLoans.length })}</div>
           </CardContent>
         </Card>
       </main>

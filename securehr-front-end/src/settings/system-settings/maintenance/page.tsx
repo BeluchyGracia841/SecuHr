@@ -18,8 +18,10 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { ArrowLeft, Loader2, Play, CheckCircle2, AlertCircle, Plus, Eye } from "lucide-react"
 import { systemSettingsService, type MaintenanceTask } from "@/service/system-settings-service"
+import { useTranslation } from "react-i18next"
 
 export default function MaintenancePage() {
+  const { t } = useTranslation(["systemSettings", "common"])
   const navigate = useNavigate()
   const [tasks, setTasks] = useState<MaintenanceTask[]>([])
   const [loading, setLoading] = useState(true)
@@ -44,7 +46,7 @@ export default function MaintenancePage() {
       setTasks(taskList)
       setError(null)
     } catch (err) {
-      setError("Erreur lors du chargement des tâches de maintenance")
+      setError(t("Erreur lors du chargement des tâches de maintenance"))
       console.error("Maintenance tasks load error:", err)
     } finally {
       setLoading(false)
@@ -53,7 +55,7 @@ export default function MaintenancePage() {
 
   const handleScheduleTask = async () => {
     if (!scheduleForm.name.trim() || !scheduleForm.scheduledAt) {
-      setError("Veuillez indiquer un nom et une date pour la tâche")
+      setError(t("Veuillez indiquer un nom et une date pour la tâche"))
       return
     }
 
@@ -70,7 +72,7 @@ export default function MaintenancePage() {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
     } catch (err) {
-      setError("Erreur lors de la planification de la tâche")
+      setError(t("Erreur lors de la planification de la tâche"))
       console.error("Schedule task error:", err)
     } finally {
       setScheduling(false)
@@ -86,7 +88,7 @@ export default function MaintenancePage() {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
     } catch (err) {
-      setError("Erreur lors de l'exécution de la tâche")
+      setError(t("Erreur lors de l'exécution de la tâche"))
       console.error("Run task error:", err)
     } finally {
       setExecuting(false)
@@ -109,13 +111,13 @@ export default function MaintenancePage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed":
-        return <Badge className="bg-green-100 text-green-800">Complétée</Badge>
+        return <Badge className="bg-green-100 text-green-800">{t("Complétée")}</Badge>
       case "pending":
-        return <Badge className="bg-yellow-100 text-yellow-800">En attente</Badge>
+        return <Badge className="bg-yellow-100 text-yellow-800">{t("En attente")}</Badge>
       case "running":
-        return <Badge className="bg-amber-100 text-amber-800">En cours</Badge>
+        return <Badge className="bg-amber-100 text-amber-800">{t("En cours")}</Badge>
       case "failed":
-        return <Badge className="bg-red-100 text-red-800">Échec</Badge>
+        return <Badge className="bg-red-100 text-red-800">{t("Échec")}</Badge>
       default:
         return <Badge>{status}</Badge>
     }
@@ -134,37 +136,37 @@ export default function MaintenancePage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Maintenance Système</h1>
-            <p className="text-gray-600 mt-1">Gérer les tâches de maintenance et d'optimisation</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t("Maintenance Système")}</h1>
+            <p className="text-gray-600 mt-1">{t("Gérer les tâches de maintenance et d'optimisation")}</p>
           </div>
         </div>
         <Dialog open={showScheduleDialog} onOpenChange={setShowScheduleDialog}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              Planifier une Tâche
+              {t("Planifier une Tâche")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Planifier une Tâche de Maintenance</DialogTitle>
+              <DialogTitle>{t("Planifier une Tâche de Maintenance")}</DialogTitle>
               <DialogDescription>
-                Entrez le nom de la tâche et la date d'exécution souhaitée
+                {t("Entrez le nom de la tâche et la date d'exécution souhaitée")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <Label htmlFor="task-name">Nom de la Tâche</Label>
+                <Label htmlFor="task-name">{t("Nom de la Tâche")}</Label>
                 <Input
                   id="task-name"
                   value={scheduleForm.name}
                   onChange={(e) => setScheduleForm({ ...scheduleForm, name: e.target.value })}
-                  placeholder="Ex: Nettoyage du cache"
+                  placeholder={t("Ex: Nettoyage du cache")}
                   className="mt-2"
                 />
               </div>
               <div>
-                <Label htmlFor="task-scheduled-at">Date Planifiée</Label>
+                <Label htmlFor="task-scheduled-at">{t("Date Planifiée")}</Label>
                 <Input
                   id="task-scheduled-at"
                   type="datetime-local"
@@ -178,14 +180,14 @@ export default function MaintenancePage() {
                   variant="outline"
                   onClick={() => setShowScheduleDialog(false)}
                 >
-                  Annuler
+                  {t("Annuler")}
                 </Button>
                 <Button
                   onClick={handleScheduleTask}
                   disabled={scheduling}
                 >
                   {scheduling && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  Planifier
+                  {t("Planifier")}
                 </Button>
               </div>
             </div>
@@ -198,7 +200,7 @@ export default function MaintenancePage() {
         <Card className="border-green-200 bg-green-50">
           <CardContent className="pt-6 flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-600" />
-            <span className="text-green-800">Tâche exécutée avec succès</span>
+            <span className="text-green-800">{t("Tâche exécutée avec succès")}</span>
           </CardContent>
         </Card>
       )}
@@ -215,8 +217,8 @@ export default function MaintenancePage() {
       {/* Tasks List */}
       <Card>
         <CardHeader>
-          <CardTitle>Tâches de Maintenance</CardTitle>
-          <CardDescription>Liste des tâches disponibles et leur statut</CardDescription>
+          <CardTitle>{t("Tâches de Maintenance")}</CardTitle>
+          <CardDescription>{t("Liste des tâches disponibles et leur statut")}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -225,7 +227,7 @@ export default function MaintenancePage() {
             </div>
           ) : tasks.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p>Aucune tâche de maintenance disponible</p>
+              <p>{t("Aucune tâche de maintenance disponible")}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -246,7 +248,7 @@ export default function MaintenancePage() {
                             onClick={() => handleViewDetails(task)}
                           >
                             <Eye className="w-3 h-3 mr-1" />
-                            Détails
+                            {t("Détails")}
                           </Button>
                           {task.status === "pending" && (
                             <Button
@@ -256,7 +258,7 @@ export default function MaintenancePage() {
                             >
                               {executing && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                               <Play className="w-3 h-3 mr-1" />
-                              Exécuter
+                              {t("Exécuter")}
                             </Button>
                           )}
                         </div>
@@ -265,7 +267,7 @@ export default function MaintenancePage() {
                       {task.status === "running" && (
                         <div className="space-y-2">
                           <div className="flex justify-between text-sm">
-                            <span>Progression</span>
+                            <span>{t("Progression")}</span>
                             <span>{task.progress}%</span>
                           </div>
                           <Progress value={task.progress} className="h-2" />
@@ -275,19 +277,19 @@ export default function MaintenancePage() {
                       <div className="grid grid-cols-3 gap-2 text-sm text-gray-600">
                         {task.scheduledAt && (
                           <div>
-                            <p className="text-gray-500">Programmée pour</p>
+                            <p className="text-gray-500">{t("Programmée pour")}</p>
                             <p>{new Date(task.scheduledAt).toLocaleString()}</p>
                           </div>
                         )}
                         {task.startedAt && (
                           <div>
-                            <p className="text-gray-500">Démarrée</p>
+                            <p className="text-gray-500">{t("Démarrée")}</p>
                             <p>{new Date(task.startedAt).toLocaleString()}</p>
                           </div>
                         )}
                         {task.completedAt && (
                           <div>
-                            <p className="text-gray-500">Complétée</p>
+                            <p className="text-gray-500">{t("Complétée")}</p>
                             <p>{new Date(task.completedAt).toLocaleString()}</p>
                           </div>
                         )}
@@ -304,14 +306,14 @@ export default function MaintenancePage() {
       {/* Maintenance Info */}
       <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-amber-900">Tâches de Maintenance Courantes</CardTitle>
+          <CardTitle className="text-amber-900">{t("Tâches de Maintenance Courantes")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-amber-800">
-          <p>• <strong>Nettoyage du cache:</strong> Vide le cache système pour libérer de l'espace</p>
-          <p>• <strong>Optimisation de base de données:</strong> Réorganise les index pour améliorer les performances</p>
-          <p>• <strong>Suppression des journaux anciens:</strong> Supprime les journaux de plus de 90 jours</p>
-          <p>• <strong>Vérification d'intégrité:</strong> Vérifie l'intégrité des données</p>
-          <p>• <strong>Synchronisation:</strong> Synchronise les données en attente</p>
+          <p>• <strong>{t("Nettoyage du cache:")}</strong> {t("Vide le cache système pour libérer de l'espace")}</p>
+          <p>• <strong>{t("Optimisation de base de données:")}</strong> {t("Réorganise les index pour améliorer les performances")}</p>
+          <p>• <strong>{t("Suppression des journaux anciens:")}</strong> {t("Supprime les journaux de plus de 90 jours")}</p>
+          <p>• <strong>{t("Vérification d'intégrité:")}</strong> {t("Vérifie l'intégrité des données")}</p>
+          <p>• <strong>{t("Synchronisation:")}</strong> {t("Synchronise les données en attente")}</p>
         </CardContent>
       </Card>
 
@@ -319,8 +321,8 @@ export default function MaintenancePage() {
       <Dialog open={!!selectedTask} onOpenChange={(open) => !open && setSelectedTask(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Détails de la Tâche</DialogTitle>
-            <DialogDescription>Statut détaillé de la tâche de maintenance</DialogDescription>
+            <DialogTitle>{t("Détails de la Tâche")}</DialogTitle>
+            <DialogDescription>{t("Statut détaillé de la tâche de maintenance")}</DialogDescription>
           </DialogHeader>
           {detailsLoading ? (
             <div className="flex items-center justify-center py-8">
@@ -329,17 +331,17 @@ export default function MaintenancePage() {
           ) : selectedTask ? (
             <div className="space-y-3 py-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600">Nom</span>
+                <span className="text-gray-600">{t("Nom")}</span>
                 <span className="font-semibold">{selectedTask.name}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-gray-600">Statut</span>
+                <span className="text-gray-600">{t("Statut")}</span>
                 {getStatusColor(selectedTask.status)}
               </div>
               {selectedTask.status === "running" && (
                 <div className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Progression</span>
+                    <span className="text-gray-600">{t("Progression")}</span>
                     <span>{selectedTask.progress}%</span>
                   </div>
                   <Progress value={selectedTask.progress} className="h-2" />
@@ -347,19 +349,19 @@ export default function MaintenancePage() {
               )}
               {selectedTask.scheduledAt && (
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Programmée pour</span>
+                  <span className="text-gray-600">{t("Programmée pour")}</span>
                   <span>{new Date(selectedTask.scheduledAt).toLocaleString()}</span>
                 </div>
               )}
               {selectedTask.startedAt && (
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Démarrée</span>
+                  <span className="text-gray-600">{t("Démarrée")}</span>
                   <span>{new Date(selectedTask.startedAt).toLocaleString()}</span>
                 </div>
               )}
               {selectedTask.completedAt && (
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Complétée</span>
+                  <span className="text-gray-600">{t("Complétée")}</span>
                   <span>{new Date(selectedTask.completedAt).toLocaleString()}</span>
                 </div>
               )}
@@ -367,7 +369,7 @@ export default function MaintenancePage() {
           ) : null}
           <div className="flex justify-end pt-2">
             <Button variant="outline" onClick={() => setSelectedTask(null)}>
-              Fermer
+              {t("Fermer")}
             </Button>
           </div>
         </DialogContent>

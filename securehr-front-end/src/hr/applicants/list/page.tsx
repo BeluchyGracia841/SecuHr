@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Download, Plus, Eye } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { getApplicants, type Applicant } from "@/service/applicant-service"
 
 const SEARCH_FIELDS = [
@@ -26,6 +27,7 @@ const OPERATORS = {
 
 export default function ApplicantListPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation(["hrPeople", "common"])
 
   const [applicants, setApplicants] = useState<Applicant[]>([])
   const [filteredApplicants, setFilteredApplicants] = useState<Applicant[]>([])
@@ -56,7 +58,7 @@ export default function ApplicantListPage() {
         setFilteredApplicants(data)
       } catch (err) {
         console.error("Erreur de chargement des aspirants:", err)
-        setLoadError("Impossible de charger les aspirants depuis le serveur.")
+        setLoadError(t("Impossible de charger les aspirants depuis le serveur."))
       } finally {
         setIsLoading(false)
       }
@@ -154,7 +156,7 @@ export default function ApplicantListPage() {
   }
 
   const downloadCSV = () => {
-    const headers = ["Code", "Nom", "Prénom", "Taille", "Poids", "Formation", "Statut"]
+    const headers = [t("Code"), t("Nom"), t("Prénom"), t("Taille"), t("Poids"), t("Formation"), t("Statut")]
     const rows = filteredApplicants.map((a) => [
       a.code,
       a.lastName,
@@ -180,10 +182,10 @@ export default function ApplicantListPage() {
       <div className="max-w-full">
 
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#111827]">Liste des Aspirants</h1>
-          <p className="text-gray-600">Gestion des aspirants</p>
+          <h1 className="text-3xl font-bold text-[#111827]">{t("Liste des Aspirants")}</h1>
+          <p className="text-gray-600">{t("Gestion des aspirants")}</p>
           {loadError && <p className="text-red-600 mt-2">{loadError}</p>}
-          {isLoading && <p className="text-gray-500 mt-2">Chargement...</p>}
+          {isLoading && <p className="text-gray-500 mt-2">{t("Chargement...")}</p>}
         </div>
 
         {/* FILTER CARD */}
@@ -199,7 +201,7 @@ export default function ApplicantListPage() {
                 <SelectContent>
                   {SEARCH_FIELDS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {t(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -209,28 +211,28 @@ export default function ApplicantListPage() {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {getOperatorsForField(searchField1).map((op) => (
-                    <SelectItem key={op} value={op}>{op}</SelectItem>
+                    <SelectItem key={op} value={op}>{t(op)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
 
               <Input
-                placeholder="Recherche 1"
+                placeholder={t("Recherche 1")}
                 value={searchValue1}
                 onChange={(e) => setSearchValue1(e.target.value)}
               />
 
               <div className="flex gap-3">
                 <label>
-                  <input type="radio" checked={logic1 === "et"} onChange={() => setLogic1("et")} /> Et
+                  <input type="radio" checked={logic1 === "et"} onChange={() => setLogic1("et")} /> {t("Et")}
                 </label>
                 <label>
-                  <input type="radio" checked={logic1 === "ou"} onChange={() => setLogic1("ou")} /> Ou
+                  <input type="radio" checked={logic1 === "ou"} onChange={() => setLogic1("ou")} /> {t("Ou")}
                 </label>
               </div>
 
               <Input
-                placeholder="Recherche 2"
+                placeholder={t("Recherche 2")}
                 value={searchValue2}
                 onChange={(e) => setSearchValue2(e.target.value)}
               />
@@ -240,10 +242,10 @@ export default function ApplicantListPage() {
             {/* GROUP LOGIC */}
             <div className="flex justify-center">
               <label className="mr-6">
-                <input type="radio" checked={groupLogic === "et"} onChange={() => setGroupLogic("et")} /> Et
+                <input type="radio" checked={groupLogic === "et"} onChange={() => setGroupLogic("et")} /> {t("Et")}
               </label>
               <label>
-                <input type="radio" checked={groupLogic === "ou"} onChange={() => setGroupLogic("ou")} /> Ou
+                <input type="radio" checked={groupLogic === "ou"} onChange={() => setGroupLogic("ou")} /> {t("Ou")}
               </label>
             </div>
 
@@ -255,7 +257,7 @@ export default function ApplicantListPage() {
                 <SelectContent>
                   {SEARCH_FIELDS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {t(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -265,28 +267,28 @@ export default function ApplicantListPage() {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {getOperatorsForField(searchField2).map((op) => (
-                    <SelectItem key={op} value={op}>{op}</SelectItem>
+                    <SelectItem key={op} value={op}>{t(op)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
 
               <Input
-                placeholder="Recherche 3"
+                placeholder={t("Recherche 3")}
                 value={searchValue3}
                 onChange={(e) => setSearchValue3(e.target.value)}
               />
 
               <div className="flex gap-3">
                 <label>
-                  <input type="radio" checked={logic2 === "et"} onChange={() => setLogic2("et")} /> Et
+                  <input type="radio" checked={logic2 === "et"} onChange={() => setLogic2("et")} /> {t("Et")}
                 </label>
                 <label>
-                  <input type="radio" checked={logic2 === "ou"} onChange={() => setLogic2("ou")} /> Ou
+                  <input type="radio" checked={logic2 === "ou"} onChange={() => setLogic2("ou")} /> {t("Ou")}
                 </label>
               </div>
 
               <Input
-                placeholder="Recherche 4"
+                placeholder={t("Recherche 4")}
                 value={searchValue4}
                 onChange={(e) => setSearchValue4(e.target.value)}
               />
@@ -295,7 +297,7 @@ export default function ApplicantListPage() {
 
             <div className="flex justify-end">
               <Button onClick={performSearch} className="bg-[#ff6600] text-white">
-                Recherche
+                {t("Recherche")}
               </Button>
             </div>
 
@@ -310,14 +312,14 @@ export default function ApplicantListPage() {
             <div className="flex justify-between mb-4">
 
               <h2 className="font-semibold">
-                Aspirants trouvés: {filteredApplicants.length}
+                {t("Aspirants trouvés")}: {filteredApplicants.length}
               </h2>
 
               <div className="flex gap-2">
 
                 <Button onClick={downloadCSV} className="bg-green-600 text-white">
                   <Download className="w-4 h-4 mr-2" />
-                  Téléchargement
+                  {t("Téléchargement")}
                 </Button>
 
                 <Button
@@ -325,7 +327,7 @@ export default function ApplicantListPage() {
                   className="bg-[#ff6600] text-white"
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Nouveau
+                  {t("Nouveau")}
                 </Button>
 
               </div>
@@ -334,14 +336,14 @@ export default function ApplicantListPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-[#f0f0f0]">
-                  <TableHead>Code</TableHead>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Prénom</TableHead>
-                  <TableHead>Taille</TableHead>
-                  <TableHead>Poids</TableHead>
-                  <TableHead>Formation</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Action</TableHead>
+                  <TableHead>{t("Code")}</TableHead>
+                  <TableHead>{t("Nom")}</TableHead>
+                  <TableHead>{t("Prénom")}</TableHead>
+                  <TableHead>{t("Taille")}</TableHead>
+                  <TableHead>{t("Poids")}</TableHead>
+                  <TableHead>{t("Formation")}</TableHead>
+                  <TableHead>{t("Statut")}</TableHead>
+                  <TableHead>{t("Action")}</TableHead>
                 </TableRow>
               </TableHeader>
 

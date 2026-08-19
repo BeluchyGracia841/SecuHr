@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Loader2, RefreshCw, AlertCircle, CheckCircle2 } from "lucide-react"
 import { systemSettingsService } from "@/service/system-settings-service"
+import { useTranslation } from "react-i18next"
 
 interface SystemHealth {
   status: "healthy" | "warning" | "critical"
@@ -18,6 +19,7 @@ interface SystemHealth {
 }
 
 export default function SystemHealthPage() {
+  const { t } = useTranslation(["systemSettings", "common"])
   const navigate = useNavigate()
   const [health, setHealth] = useState<SystemHealth | null>(null)
   const [loading, setLoading] = useState(true)
@@ -38,7 +40,7 @@ export default function SystemHealthPage() {
       const healthData = await systemSettingsService.getSystemHealth()
       setHealth(healthData)
     } catch (err) {
-      setError("Erreur lors du chargement de l'état du système")
+      setError(t("Erreur lors du chargement de l'état du système"))
       console.error("Health check error:", err)
     } finally {
       if (isInitial) setLoading(false)
@@ -50,7 +52,7 @@ export default function SystemHealthPage() {
     switch (status) {
       case "healthy":
         return {
-          label: "Sain",
+          label: t("Sain"),
           color: "bg-green-100 text-green-800",
           icon: CheckCircle2,
           bgColor: "bg-green-50",
@@ -58,7 +60,7 @@ export default function SystemHealthPage() {
         }
       case "warning":
         return {
-          label: "Avertissement",
+          label: t("Avertissement"),
           color: "bg-yellow-100 text-yellow-800",
           icon: AlertCircle,
           bgColor: "bg-yellow-50",
@@ -66,7 +68,7 @@ export default function SystemHealthPage() {
         }
       case "critical":
         return {
-          label: "Critique",
+          label: t("Critique"),
           color: "bg-red-100 text-red-800",
           icon: AlertCircle,
           bgColor: "bg-red-50",
@@ -74,7 +76,7 @@ export default function SystemHealthPage() {
         }
       default:
         return {
-          label: "Inconnu",
+          label: t("Inconnu"),
           color: "bg-gray-100 text-gray-800",
           icon: AlertCircle,
           bgColor: "bg-gray-50",
@@ -84,9 +86,9 @@ export default function SystemHealthPage() {
   }
 
   const getUsageColor = (usage: number): { variant: "destructive" | "secondary" | "default"; label: string } => {
-    if (usage >= 90) return { variant: "destructive", label: "Critique" }
-    if (usage >= 75) return { variant: "secondary", label: "Attention" }
-    return { variant: "default", label: "Optimal" }
+    if (usage >= 90) return { variant: "destructive", label: t("Critique") }
+    if (usage >= 75) return { variant: "secondary", label: t("Attention") }
+    return { variant: "default", label: t("Optimal") }
   }
 
   const handleRefresh = () => {
@@ -117,8 +119,8 @@ export default function SystemHealthPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Santé du Système</h1>
-            <p className="text-gray-600 mt-1">État et performances du système</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t("Santé du Système")}</h1>
+            <p className="text-gray-600 mt-1">{t("État et performances du système")}</p>
           </div>
         </div>
         <Button
@@ -127,7 +129,7 @@ export default function SystemHealthPage() {
         >
           {refreshing && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
           <RefreshCw className="w-4 h-4 mr-2" />
-          Rafraîchir
+          {t("Rafraîchir")}
         </Button>
       </div>
 
@@ -149,8 +151,8 @@ export default function SystemHealthPage() {
               <div className="flex items-center gap-3">
                 <StatusIcon className="w-8 h-8" />
                 <div>
-                  <CardTitle>État Global du Système</CardTitle>
-                  <CardDescription>Dernière vérification: À l'instant</CardDescription>
+                  <CardTitle>{t("État Global du Système")}</CardTitle>
+                  <CardDescription>{t("Dernière vérification: À l'instant")}</CardDescription>
                 </div>
               </div>
               <Badge className={statusInfo.color}>{statusInfo.label}</Badge>
@@ -166,7 +168,7 @@ export default function SystemHealthPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">Utilisation Disque</CardTitle>
+                <CardTitle className="text-lg">{t("Utilisation Disque")}</CardTitle>
                 <Badge variant={getUsageColor(health.diskUsage).variant}>
                   {getUsageColor(health.diskUsage).label}
                 </Badge>
@@ -175,7 +177,7 @@ export default function SystemHealthPage() {
             <CardContent className="space-y-3">
               <div className="flex items-end justify-between">
                 <span className="text-3xl font-bold">{health.diskUsage}%</span>
-                <span className="text-sm text-gray-600">de la capacité</span>
+                <span className="text-sm text-gray-600">{t("de la capacité")}</span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                 <div className="h-2 bg-amber-600" style={{ width: `${health.diskUsage}%` }} />
@@ -188,10 +190,10 @@ export default function SystemHealthPage() {
                     : "bg-green-50 text-green-700"
               }`}>
                 {health.diskUsage >= 90
-                  ? "⚠️ Espace disque critique"
+                  ? t("⚠️ Espace disque critique")
                   : health.diskUsage >= 75
-                    ? "⚠️ Espace disque faible"
-                    : "✓ Espace disque disponible"}
+                    ? t("⚠️ Espace disque faible")
+                    : t("✓ Espace disque disponible")}
               </div>
             </CardContent>
           </Card>
@@ -200,7 +202,7 @@ export default function SystemHealthPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">Utilisation Mémoire</CardTitle>
+                <CardTitle className="text-lg">{t("Utilisation Mémoire")}</CardTitle>
                 <Badge variant={getUsageColor(health.memoryUsage).variant}>
                   {getUsageColor(health.memoryUsage).label}
                 </Badge>
@@ -209,7 +211,7 @@ export default function SystemHealthPage() {
             <CardContent className="space-y-3">
               <div className="flex items-end justify-between">
                 <span className="text-3xl font-bold">{health.memoryUsage}%</span>
-                <span className="text-sm text-gray-600">de la RAM</span>
+                <span className="text-sm text-gray-600">{t("de la RAM")}</span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                 <div className="h-2 bg-amber-600" style={{ width: `${health.memoryUsage}%` }} />
@@ -222,10 +224,10 @@ export default function SystemHealthPage() {
                     : "bg-green-50 text-green-700"
               }`}>
                 {health.memoryUsage >= 90
-                  ? "⚠️ Mémoire critique"
+                  ? t("⚠️ Mémoire critique")
                   : health.memoryUsage >= 75
-                    ? "⚠️ Mémoire faible"
-                    : "✓ Mémoire disponible"}
+                    ? t("⚠️ Mémoire faible")
+                    : t("✓ Mémoire disponible")}
               </div>
             </CardContent>
           </Card>
@@ -236,23 +238,23 @@ export default function SystemHealthPage() {
       {health && (
         <Card>
           <CardHeader>
-            <CardTitle>Informations Système</CardTitle>
-            <CardDescription>Données de base du système</CardDescription>
+            <CardTitle>{t("Informations Système")}</CardTitle>
+            <CardDescription>{t("Données de base du système")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-gray-600">Taille de la Base de Données</p>
+                  <p className="text-sm text-gray-600">{t("Taille de la Base de Données")}</p>
                   <p className="text-2xl font-semibold text-gray-900">{health.databaseSize}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">Connexions Actives</p>
+                  <p className="text-sm text-gray-600">{t("Connexions Actives")}</p>
                   <p className="text-2xl font-semibold text-gray-900">{health.activeConnections}</p>
                 </div>
               </div>
               <div>
-                <p className="text-sm text-gray-600 mb-2">Dernière Sauvegarde</p>
+                <p className="text-sm text-gray-600 mb-2">{t("Dernière Sauvegarde")}</p>
                 <div className="bg-amber-50 border border-amber-200 rounded p-3">
                   <p className="font-semibold text-amber-900">{health.lastBackup}</p>
                 </div>
@@ -265,29 +267,29 @@ export default function SystemHealthPage() {
       {/* Health Indicators */}
       <Card>
         <CardHeader>
-          <CardTitle>Indicateurs de Santé Détaillés</CardTitle>
+          <CardTitle>{t("Indicateurs de Santé Détaillés")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
-              <span>Performance des Requêtes</span>
-              <Badge className="bg-green-100 text-green-800">Optimal</Badge>
+              <span>{t("Performance des Requêtes")}</span>
+              <Badge className="bg-green-100 text-green-800">{t("Optimal")}</Badge>
             </div>
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
-              <span>Intégrité de la Base de Données</span>
-              <Badge className="bg-green-100 text-green-800">Vérifiée</Badge>
+              <span>{t("Intégrité de la Base de Données")}</span>
+              <Badge className="bg-green-100 text-green-800">{t("Vérifiée")}</Badge>
             </div>
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
-              <span>Certificats SSL/TLS</span>
-              <Badge className="bg-green-100 text-green-800">Valides</Badge>
+              <span>{t("Certificats SSL/TLS")}</span>
+              <Badge className="bg-green-100 text-green-800">{t("Valides")}</Badge>
             </div>
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
-              <span>Authentification</span>
-              <Badge className="bg-green-100 text-green-800">Fonctionnelle</Badge>
+              <span>{t("Authentification")}</span>
+              <Badge className="bg-green-100 text-green-800">{t("Fonctionnelle")}</Badge>
             </div>
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
-              <span>Sauvegarde Automatique</span>
-              <Badge className="bg-green-100 text-green-800">Actif</Badge>
+              <span>{t("Sauvegarde Automatique")}</span>
+              <Badge className="bg-green-100 text-green-800">{t("Actif")}</Badge>
             </div>
           </div>
         </CardContent>
@@ -296,13 +298,13 @@ export default function SystemHealthPage() {
       {/* Recommendations */}
       <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-amber-900">Recommandations</CardTitle>
+          <CardTitle className="text-amber-900">{t("Recommandations")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-amber-800">
-          <p>• Conservez l'utilisation disque en dessous de 80% pour une performance optimale</p>
-          <p>• Planifiez une maintenance système toutes les 2 semaines</p>
-          <p>• Vérifiez régulièrement que les sauvegardes automatiques fonctionnent correctement</p>
-          <p>• Consultez les journaux d'audit pour les activités suspectes</p>
+          <p>{t("• Conservez l'utilisation disque en dessous de 80% pour une performance optimale")}</p>
+          <p>{t("• Planifiez une maintenance système toutes les 2 semaines")}</p>
+          <p>{t("• Vérifiez régulièrement que les sauvegardes automatiques fonctionnent correctement")}</p>
+          <p>{t("• Consultez les journaux d'audit pour les activités suspectes")}</p>
         </CardContent>
       </Card>
     </div>

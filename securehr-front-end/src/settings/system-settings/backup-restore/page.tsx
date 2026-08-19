@@ -27,8 +27,10 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Loader2, Plus, Download, Trash2, RotateCcw, CheckCircle2, AlertCircle, AlertTriangle } from "lucide-react"
 import { systemSettingsService, type BackupRecord } from "@/service/system-settings-service"
 import { authService } from "@/service/auth-service"
+import { useTranslation } from "react-i18next"
 
 export default function BackupRestorePage() {
+  const { t } = useTranslation(["systemSettings", "common"])
   const navigate = useNavigate()
   const [backups, setBackups] = useState<BackupRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -51,7 +53,7 @@ export default function BackupRestorePage() {
       setBackups(backupList)
       setError(null)
     } catch (err) {
-      setError("Erreur lors du chargement des sauvegardes")
+      setError(t("Erreur lors du chargement des sauvegardes"))
       console.error("Backups load error:", err)
     } finally {
       setLoading(false)
@@ -60,7 +62,7 @@ export default function BackupRestorePage() {
 
   const handleCreateBackup = async () => {
     if (!backupForm.name.trim()) {
-      setError("Veuillez entrer un nom pour la sauvegarde")
+      setError(t("Veuillez entrer un nom pour la sauvegarde"))
       return
     }
 
@@ -74,7 +76,7 @@ export default function BackupRestorePage() {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
     } catch (err) {
-      setError("Erreur lors de la création de la sauvegarde")
+      setError(t("Erreur lors de la création de la sauvegarde"))
       console.error("Create backup error:", err)
     } finally {
       setSaving(false)
@@ -95,7 +97,7 @@ export default function BackupRestorePage() {
         loadBackups()
       }, 3000)
     } catch (err) {
-      setError("Erreur lors de la restauration de la sauvegarde")
+      setError(t("Erreur lors de la restauration de la sauvegarde"))
       console.error("Restore backup error:", err)
     } finally {
       setSaving(false)
@@ -103,7 +105,7 @@ export default function BackupRestorePage() {
   }
 
   const handleDeleteBackup = async (backupId: number) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette sauvegarde? Cette action est irréversible.")) {
+    if (!window.confirm(t("Êtes-vous sûr de vouloir supprimer cette sauvegarde? Cette action est irréversible."))) {
       return
     }
 
@@ -115,7 +117,7 @@ export default function BackupRestorePage() {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
     } catch (err) {
-      setError("Erreur lors de la suppression de la sauvegarde")
+      setError(t("Erreur lors de la suppression de la sauvegarde"))
       console.error("Delete backup error:", err)
     } finally {
       setSaving(false)
@@ -136,7 +138,7 @@ export default function BackupRestorePage() {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 2000)
     } catch (err) {
-      setError("Erreur lors du téléchargement de la sauvegarde")
+      setError(t("Erreur lors du téléchargement de la sauvegarde"))
       console.error("Download backup error:", err)
     } finally {
       setSaving(false)
@@ -146,13 +148,13 @@ export default function BackupRestorePage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed":
-        return <Badge className="bg-green-100 text-green-800">Complétée</Badge>
+        return <Badge className="bg-green-100 text-green-800">{t("Complétée")}</Badge>
       case "pending":
-        return <Badge className="bg-yellow-100 text-yellow-800">En attente</Badge>
+        return <Badge className="bg-yellow-100 text-yellow-800">{t("En attente")}</Badge>
       case "running":
-        return <Badge className="bg-amber-100 text-amber-800">En cours</Badge>
+        return <Badge className="bg-amber-100 text-amber-800">{t("En cours")}</Badge>
       case "failed":
-        return <Badge className="bg-red-100 text-red-800">Échec</Badge>
+        return <Badge className="bg-red-100 text-red-800">{t("Échec")}</Badge>
       default:
         return <Badge>{status}</Badge>
     }
@@ -171,42 +173,42 @@ export default function BackupRestorePage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Sauvegarde et Restauration</h1>
-            <p className="text-gray-600 mt-1">Gérer les sauvegardes du système</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t("Sauvegarde et Restauration")}</h1>
+            <p className="text-gray-600 mt-1">{t("Gérer les sauvegardes du système")}</p>
           </div>
         </div>
         <Dialog open={showBackupDialog} onOpenChange={setShowBackupDialog}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              Nouvelle Sauvegarde
+              {t("Nouvelle Sauvegarde")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Créer une Sauvegarde</DialogTitle>
+              <DialogTitle>{t("Créer une Sauvegarde")}</DialogTitle>
               <DialogDescription>
-                Entrez les détails de la sauvegarde
+                {t("Entrez les détails de la sauvegarde")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <Label htmlFor="backup-name">Nom de la Sauvegarde</Label>
+                <Label htmlFor="backup-name">{t("Nom de la Sauvegarde")}</Label>
                 <Input
                   id="backup-name"
                   value={backupForm.name}
                   onChange={(e) => setBackupForm({ ...backupForm, name: e.target.value })}
-                  placeholder="Ex: Sauvegarde Juin 2024"
+                  placeholder={t("Ex: Sauvegarde Juin 2024")}
                   className="mt-2"
                 />
               </div>
               <div>
-                <Label htmlFor="backup-notes">Notes (optionnel)</Label>
+                <Label htmlFor="backup-notes">{t("Notes (optionnel)")}</Label>
                 <Textarea
                   id="backup-notes"
                   value={backupForm.notes}
                   onChange={(e) => setBackupForm({ ...backupForm, notes: e.target.value })}
-                  placeholder="Ex: Sauvegarde avant mise à jour majeure"
+                  placeholder={t("Ex: Sauvegarde avant mise à jour majeure")}
                   className="mt-2"
                 />
               </div>
@@ -215,14 +217,14 @@ export default function BackupRestorePage() {
                   variant="outline"
                   onClick={() => setShowBackupDialog(false)}
                 >
-                  Annuler
+                  {t("Annuler")}
                 </Button>
                 <Button
                   onClick={handleCreateBackup}
                   disabled={saving}
                 >
                   {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  Sauvegarder
+                  {t("Sauvegarder")}
                 </Button>
               </div>
             </div>
@@ -235,7 +237,7 @@ export default function BackupRestorePage() {
         <Card className="border-green-200 bg-green-50">
           <CardContent className="pt-6 flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-600" />
-            <span className="text-green-800">Opération réussie</span>
+            <span className="text-green-800">{t("Opération réussie")}</span>
           </CardContent>
         </Card>
       )}
@@ -252,21 +254,21 @@ export default function BackupRestorePage() {
       {/* Backup Info Card */}
       <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-amber-900">Bonnes Pratiques</CardTitle>
+          <CardTitle className="text-amber-900">{t("Bonnes Pratiques")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-amber-800">
-          <p>• Effectuez des sauvegardes régulières du système</p>
-          <p>• Conservez les sauvegardes de la sauvegarde en lieu sûr</p>
-          <p>• Testez régulièrement la restauration des sauvegardes</p>
-          <p>• Documentez le motif de chaque sauvegarde manuelle</p>
+          <p>{t("• Effectuez des sauvegardes régulières du système")}</p>
+          <p>{t("• Conservez les sauvegardes de la sauvegarde en lieu sûr")}</p>
+          <p>{t("• Testez régulièrement la restauration des sauvegardes")}</p>
+          <p>{t("• Documentez le motif de chaque sauvegarde manuelle")}</p>
         </CardContent>
       </Card>
 
       {/* Backups List */}
       <Card>
         <CardHeader>
-          <CardTitle>Sauvegardes Disponibles</CardTitle>
-          <CardDescription>Liste de toutes les sauvegardes du système</CardDescription>
+          <CardTitle>{t("Sauvegardes Disponibles")}</CardTitle>
+          <CardDescription>{t("Liste de toutes les sauvegardes du système")}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -275,13 +277,13 @@ export default function BackupRestorePage() {
             </div>
           ) : backups.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p>Aucune sauvegarde disponible</p>
+              <p>{t("Aucune sauvegarde disponible")}</p>
               <Button
                 variant="link"
                 onClick={() => setShowBackupDialog(true)}
                 className="mt-2"
               >
-                Créer votre première sauvegarde
+                {t("Créer votre première sauvegarde")}
               </Button>
             </div>
           ) : (
@@ -289,14 +291,14 @@ export default function BackupRestorePage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Taille</TableHead>
-                    <TableHead>Date de Création</TableHead>
-                    <TableHead>Créée par</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead>Notes</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead>{t("Nom")}</TableHead>
+                    <TableHead>{t("Type")}</TableHead>
+                    <TableHead>{t("Taille")}</TableHead>
+                    <TableHead>{t("Date de Création")}</TableHead>
+                    <TableHead>{t("Créée par")}</TableHead>
+                    <TableHead>{t("Statut")}</TableHead>
+                    <TableHead>{t("Notes")}</TableHead>
+                    <TableHead>{t("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -305,7 +307,7 @@ export default function BackupRestorePage() {
                       <TableCell className="font-semibold">{backup.name}</TableCell>
                       <TableCell>
                         <Badge variant="outline">
-                          {backup.type === "manual" ? "Manuelle" : "Automatique"}
+                          {backup.type === "manual" ? t("Manuelle") : t("Automatique")}
                         </Badge>
                       </TableCell>
                       <TableCell>{backup.size}</TableCell>
@@ -324,7 +326,7 @@ export default function BackupRestorePage() {
                                 size="sm"
                                 onClick={() => handleDownloadBackup(backup.id, backup.name)}
                                 disabled={saving}
-                                title="Télécharger"
+                                title={t("Télécharger")}
                               >
                                 <Download className="w-4 h-4" />
                               </Button>
@@ -334,7 +336,7 @@ export default function BackupRestorePage() {
                                   size="sm"
                                   onClick={() => setRestoreTarget(backup)}
                                   disabled={saving}
-                                  title="Restaurer"
+                                  title={t("Restaurer")}
                                   className="text-amber-600 hover:text-amber-700"
                                 >
                                   <RotateCcw className="w-4 h-4" />
@@ -348,7 +350,7 @@ export default function BackupRestorePage() {
                               size="sm"
                               onClick={() => handleDeleteBackup(backup.id)}
                               disabled={saving}
-                              title="Supprimer"
+                              title={t("Supprimer")}
                               className="text-red-600 hover:text-red-700"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -371,13 +373,14 @@ export default function BackupRestorePage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-red-700">
               <AlertTriangle className="w-5 h-5" />
-              Confirmer la restauration
+              {t("Confirmer la restauration")}
             </DialogTitle>
             <DialogDescription>
-              Cette action est irréversible. La restauration de la sauvegarde{" "}
-              <strong>{restoreTarget?.name}</strong> va écraser la base de données actuelle
-              avec les données de cette sauvegarde. Toutes les modifications effectuées depuis
-              sa création seront définitivement perdues.
+              {t("Cette action est irréversible. La restauration de la sauvegarde")}{" "}
+              <strong>{restoreTarget?.name}</strong>{" "}
+              {t(
+                "va écraser la base de données actuelle avec les données de cette sauvegarde. Toutes les modifications effectuées depuis sa création seront définitivement perdues.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-3 justify-end pt-4">
@@ -386,7 +389,7 @@ export default function BackupRestorePage() {
               onClick={() => setRestoreTarget(null)}
               disabled={saving}
             >
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button
               onClick={handleConfirmRestore}
@@ -394,7 +397,7 @@ export default function BackupRestorePage() {
               className="bg-red-600 hover:bg-red-700 text-white"
             >
               {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Oui, restaurer et écraser les données actuelles
+              {t("Oui, restaurer et écraser les données actuelles")}
             </Button>
           </div>
         </DialogContent>

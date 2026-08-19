@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Loader2, Plus, Trash2, Save } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   getApplicantById,
   updateApplicant,
@@ -47,6 +48,7 @@ interface LinkedReference {
 export default function ModifyApplicantPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const { t } = useTranslation(["hrPeople", "common"]);
 
   const [applicant, setApplicant] = useState<Applicant | null>(null);
   const [loading, setLoading] = useState(true);
@@ -149,7 +151,7 @@ export default function ModifyApplicantPage() {
           .flat()
           .join(" ");
       }
-      setInfoError(message || "Erreur lors de la sauvegarde.");
+      setInfoError(message || t("Erreur lors de la sauvegarde."));
     } finally {
       setSavingInfo(false);
     }
@@ -170,7 +172,7 @@ export default function ModifyApplicantPage() {
       console.error("Erreur lors de la soumission des fichiers:", err);
       alert(
         err?.response?.data?.message ||
-          "Erreur lors de la soumission des documents.",
+          t("Erreur lors de la soumission des documents."),
       );
     } finally {
       setSavingFiles(false);
@@ -195,7 +197,7 @@ export default function ModifyApplicantPage() {
       console.error("Erreur lors de l'évaluation:", err);
       alert(
         err?.response?.data?.message ||
-          "Erreur lors de l'enregistrement de l'évaluation.",
+          t("Erreur lors de l'enregistrement de l'évaluation."),
       );
     } finally {
       setSavingEval(false);
@@ -206,18 +208,18 @@ export default function ModifyApplicantPage() {
     if (!id) return;
     if (
       !confirm(
-        "Confirmer l'embauche de cet aspirant ? Il sera converti en employé.",
+        t("Confirmer l'embauche de cet aspirant ? Il sera converti en employé."),
       )
     )
       return;
     setHiring(true);
     try {
       await hireApplicant(id);
-      alert("Aspirant embauché avec succès !");
+      alert(t("Aspirant embauché avec succès !"));
       navigate("/hr/employees/list");
     } catch (err: any) {
       console.error("Erreur lors de l'embauche:", err);
-      alert(err?.response?.data?.message || "Erreur lors de l'embauche.");
+      alert(err?.response?.data?.message || t("Erreur lors de l'embauche."));
     } finally {
       setHiring(false);
     }
@@ -238,7 +240,7 @@ export default function ModifyApplicantPage() {
     } catch (err: any) {
       alert(
         err?.response?.data?.message ||
-          "Erreur lors de l'ajout de la référence.",
+          t("Erreur lors de l'ajout de la référence."),
       );
     }
   };
@@ -253,25 +255,25 @@ export default function ModifyApplicantPage() {
     } catch (err: any) {
       alert(
         err?.response?.data?.message ||
-          "Erreur lors du retrait de la référence.",
+          t("Erreur lors du retrait de la référence."),
       );
     }
   };
 
   if (loading) {
-    return <div className="min-h-screen p-8 text-gray-600">Chargement...</div>;
+    return <div className="min-h-screen p-8 text-gray-600">{t("Chargement...")}</div>;
   }
 
   if (notFound || !applicant) {
     return (
       <div className="min-h-screen p-8">
-        <p className="text-red-600 mb-4">Aspirant introuvable.</p>
+        <p className="text-red-600 mb-4">{t("Aspirant introuvable.")}</p>
         <Button
           onClick={() => navigate("/hr/applicants/list")}
           variant="outline"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Retour à la liste
+          {t("Retour à la liste")}
         </Button>
       </div>
     );
@@ -287,24 +289,24 @@ export default function ModifyApplicantPage() {
             size="sm"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour
+            {t("Retour")}
           </Button>
           <div>
             <h1 className="text-2xl font-bold text-[#111827]">
               {applicant.firstName} {applicant.lastName}
             </h1>
             <p className="text-sm text-gray-500">
-              Code: {applicant.code} • Statut actuel: {applicant.status}
+              {t("Code: {{code}} • Statut actuel: {{status}}", { code: applicant.code, status: applicant.status })}
             </p>
           </div>
         </div>
 
         <Tabs defaultValue="info" className="w-full">
           <TabsList className="mb-6">
-            <TabsTrigger value="info">Informations</TabsTrigger>
-            <TabsTrigger value="dossier">Dossier</TabsTrigger>
-            <TabsTrigger value="test">Test / Évaluation</TabsTrigger>
-            <TabsTrigger value="references">Références</TabsTrigger>
+            <TabsTrigger value="info">{t("Informations")}</TabsTrigger>
+            <TabsTrigger value="dossier">{t("Dossier")}</TabsTrigger>
+            <TabsTrigger value="test">{t("Test / Évaluation")}</TabsTrigger>
+            <TabsTrigger value="references">{t("Références")}</TabsTrigger>
           </TabsList>
 
           <TabsContent
@@ -313,7 +315,7 @@ export default function ModifyApplicantPage() {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label>Prénom</Label>
+                <Label>{t("Prénom")}</Label>
                 <Input
                   value={form.firstName}
                   onChange={(e) =>
@@ -322,7 +324,7 @@ export default function ModifyApplicantPage() {
                 />
               </div>
               <div>
-                <Label>Nom</Label>
+                <Label>{t("Nom")}</Label>
                 <Input
                   value={form.lastName}
                   onChange={(e) =>
@@ -331,21 +333,21 @@ export default function ModifyApplicantPage() {
                 />
               </div>
               <div>
-                <Label>Taille (cm)</Label>
+                <Label>{t("Taille (cm)")}</Label>
                 <Input
                   value={form.height}
                   onChange={(e) => setForm({ ...form, height: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Poids (kg)</Label>
+                <Label>{t("Poids (kg)")}</Label>
                 <Input
                   value={form.weight}
                   onChange={(e) => setForm({ ...form, weight: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Formation</Label>
+                <Label>{t("Formation")}</Label>
                 <Select
                   value={form.training}
                   onValueChange={(v) =>
@@ -356,14 +358,14 @@ export default function ModifyApplicantPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Qualifié">Qualifié</SelectItem>
-                    <SelectItem value="À former">À former</SelectItem>
+                    <SelectItem value="Qualifié">{t("Qualifié")}</SelectItem>
+                    <SelectItem value="À former">{t("À former")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div>
-              <Label>Commentaire</Label>
+              <Label>{t("Commentaire")}</Label>
               <Textarea
                 value={form.comment}
                 onChange={(e) => setForm({ ...form, comment: e.target.value })}
@@ -373,7 +375,7 @@ export default function ModifyApplicantPage() {
             {infoError && <p className="text-red-600 text-sm">{infoError}</p>}
             {infoSaved && (
               <p className="text-green-600 text-sm">
-                Informations enregistrées avec succès.
+                {t("Informations enregistrées avec succès.")}
               </p>
             )}
 
@@ -387,7 +389,7 @@ export default function ModifyApplicantPage() {
               ) : (
                 <Save className="w-4 h-4 mr-2" />
               )}
-              Sauvegarder
+              {t("Sauvegarder")}
             </Button>
           </TabsContent>
 
@@ -396,7 +398,7 @@ export default function ModifyApplicantPage() {
             className="bg-white rounded-lg border p-6 space-y-4"
           >
             <p className="text-sm text-gray-600 mb-2">
-              Cochez les documents reçus pour cet aspirant.
+              {t("Cochez les documents reçus pour cet aspirant.")}
             </p>
             {REQUIRED_FILES.map((file) => (
               <div
@@ -409,13 +411,13 @@ export default function ModifyApplicantPage() {
                     setCheckedFiles((prev) => ({ ...prev, [file]: !!checked }))
                   }
                 />
-                <span>{file}</span>
+                <span>{t(file)}</span>
               </div>
             ))}
 
             {filesSaved && (
               <p className="text-green-600 text-sm">
-                Documents mis à jour avec succès.
+                {t("Documents mis à jour avec succès.")}
               </p>
             )}
 
@@ -429,7 +431,7 @@ export default function ModifyApplicantPage() {
               ) : (
                 <Save className="w-4 h-4 mr-2" />
               )}
-              Sauvegarder le dossier
+              {t("Sauvegarder le dossier")}
             </Button>
           </TabsContent>
 
@@ -439,7 +441,7 @@ export default function ModifyApplicantPage() {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label>Note test écrit (/100)</Label>
+                <Label>{t("Note test écrit (/100)")}</Label>
                 <Input
                   type="number"
                   value={writtenScore}
@@ -447,7 +449,7 @@ export default function ModifyApplicantPage() {
                 />
               </div>
               <div>
-                <Label>Note test physique (/100)</Label>
+                <Label>{t("Note test physique (/100)")}</Label>
                 <Input
                   type="number"
                   value={physicalTest}
@@ -455,22 +457,22 @@ export default function ModifyApplicantPage() {
                 />
               </div>
               <div>
-                <Label>État de santé</Label>
+                <Label>{t("État de santé")}</Label>
                 <Select value={healthStatus} onValueChange={setHealthStatus}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Apte">Apte</SelectItem>
-                    <SelectItem value="Inapte">Inapte</SelectItem>
+                    <SelectItem value="Apte">{t("Apte")}</SelectItem>
+                    <SelectItem value="Inapte">{t("Inapte")}</SelectItem>
                     <SelectItem value="En observation">
-                      En observation
+                      {t("En observation")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label>Statut final</Label>
+                <Label>{t("Statut final")}</Label>
                 <Select
                   value={finalStatus}
                   onValueChange={(v) =>
@@ -481,9 +483,9 @@ export default function ModifyApplicantPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Éligible">Éligible</SelectItem>
-                    <SelectItem value="Non-éligible">Non-éligible</SelectItem>
-                    <SelectItem value="Abandon">Abandon</SelectItem>
+                    <SelectItem value="Éligible">{t("Éligible")}</SelectItem>
+                    <SelectItem value="Non-éligible">{t("Non-éligible")}</SelectItem>
+                    <SelectItem value="Abandon">{t("Abandon")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -491,7 +493,7 @@ export default function ModifyApplicantPage() {
 
             {evalSaved && (
               <p className="text-green-600 text-sm">
-                Évaluation enregistrée avec succès.
+                {t("Évaluation enregistrée avec succès.")}
               </p>
             )}
 
@@ -506,7 +508,7 @@ export default function ModifyApplicantPage() {
                 ) : (
                   <Save className="w-4 h-4 mr-2" />
                 )}
-                Sauvegarder l'évaluation
+                {t("Sauvegarder l'évaluation")}
               </Button>
 
               {applicant.status === "Éligible" && (
@@ -517,7 +519,7 @@ export default function ModifyApplicantPage() {
                   className="border-green-600 text-green-700"
                 >
                   {hiring && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  Embaucher
+                  {t("Embaucher")}
                 </Button>
               )}
             </div>
@@ -533,7 +535,7 @@ export default function ModifyApplicantPage() {
                 onValueChange={setSelectedReference}
               >
                 <SelectTrigger className="flex-1">
-                  <SelectValue placeholder="Sélectionnez une référence" />
+                  <SelectValue placeholder={t("Sélectionnez une référence")} />
                 </SelectTrigger>
                 <SelectContent>
                   {thirdReferences.map((ref) => (
@@ -549,13 +551,13 @@ export default function ModifyApplicantPage() {
                 variant="outline"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Ajouter
+                {t("Ajouter")}
               </Button>
             </div>
 
             {linkedReferences.length === 0 ? (
               <p className="text-sm text-gray-500">
-                Aucune référence liée pour l'instant.
+                {t("Aucune référence liée pour l'instant.")}
               </p>
             ) : (
               <div className="space-y-2">

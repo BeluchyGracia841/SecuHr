@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,6 +13,7 @@ import { Save, X } from "lucide-react"
 import { createLeave } from "@/service/leave-service"
 
 export default function NewLeavePage() {
+  const { t } = useTranslation(["settings", "common"]);
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
     code: "",
@@ -59,7 +61,7 @@ export default function NewLeavePage() {
       })
       navigate("/settings/leaves/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la création du type de congé")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la création du type de congé"))
     } finally {
       setSaving(false)
     }
@@ -83,61 +85,61 @@ export default function NewLeavePage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#111827]">Créer un Nouveau Type de Congé</CardTitle>
+            <CardTitle className="text-2xl font-bold text-[#111827]">{t("Créer un Nouveau Type de Congé")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {apiError && <p className="text-sm text-red-500">{apiError}</p>}
             <div className="space-y-2">
               <Label htmlFor="code">
-                Code <span className="text-red-500">*</span>
+                {t("Code")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="code"
                 value={formData.code}
                 onChange={(e) => handleChange("code", e.target.value.toUpperCase())}
-                placeholder="Ex: L001"
+                placeholder={t("Ex: L001")}
                 maxLength={4}
                 className={errors.code ? "border-red-500" : ""}
               />
-              <p className="text-sm text-muted-foreground">Exactement 4 caractères</p>
-              {errors.code && <p className="text-sm text-red-500">Le code doit comporter exactement 4 caractères</p>}
+              <p className="text-sm text-muted-foreground">{t("Exactement 4 caractères")}</p>
+              {errors.code && <p className="text-sm text-red-500">{t("Le code doit comporter exactement 4 caractères")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="name">
-                Nom du Congé <span className="text-red-500">*</span>
+                {t("Nom du Congé")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
-                placeholder="Ex: Congé annuel"
+                placeholder={t("Ex: Congé annuel")}
                 maxLength={40}
                 className={errors.name ? "border-red-500" : ""}
               />
-              {errors.name && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.name && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="description">
-                Description <span className="text-red-500">*</span>
+                {t("Description")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => handleChange("description", e.target.value)}
-                placeholder="Détails sur la nature du congé..."
+                placeholder={t("Détails sur la nature du congé...")}
                 rows={4}
                 maxLength={120}
                 className={errors.description ? "border-red-500" : ""}
               />
-              <p className="text-sm text-muted-foreground">{formData.description.length}/120 caractères</p>
-              {errors.description && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              <p className="text-sm text-muted-foreground">{t("{{n}}/120 caractères", { n: formData.description.length })}</p>
+              {errors.description && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="duration">
-                Durée Maximale (jours/an) <span className="text-red-500">*</span>
+                {t("Durée Maximale (jours/an)")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="duration"
@@ -145,32 +147,32 @@ export default function NewLeavePage() {
                 min="1"
                 value={formData.duration}
                 onChange={(e) => handleChange("duration", e.target.value)}
-                placeholder="Ex: 15"
+                placeholder={t("Ex: 15")}
                 className={errors.duration ? "border-red-500" : ""}
               />
-              {errors.duration && <p className="text-sm text-red-500">Veuillez entrer une durée valide</p>}
+              {errors.duration && <p className="text-sm text-red-500">{t("Veuillez entrer une durée valide")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="paymentTerm">
-                Couverture Salariale <span className="text-red-500">*</span>
+                {t("Couverture Salariale")} <span className="text-red-500">*</span>
               </Label>
               <Select value={formData.paymentTerm} onValueChange={(value) => handleChange("paymentTerm", value)}>
                 <SelectTrigger className={errors.paymentTerm ? "border-red-500" : ""}>
-                  <SelectValue placeholder="Sélectionnez..." />
+                  <SelectValue placeholder={t("Sélectionnez...")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Payé">Payé</SelectItem>
-                  <SelectItem value="Non-payé">Non-payé</SelectItem>
+                  <SelectItem value="Payé">{t("Payé")}</SelectItem>
+                  <SelectItem value="Non-payé">{t("Non-payé")}</SelectItem>
                 </SelectContent>
               </Select>
-              {errors.paymentTerm && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.paymentTerm && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="flex justify-end space-x-4 pt-6">
               <Button variant="outline" onClick={handleCancel}>
                 <X className="w-4 h-4 mr-2" />
-                Ignore
+                {t("Ignore")}
               </Button>
               <Button
                 onClick={handleSave}
@@ -178,7 +180,7 @@ export default function NewLeavePage() {
                 className="bg-[#ff6600] hover:bg-[#ff6600]/90 disabled:opacity-50"
               >
                 <Save className="w-4 h-4 mr-2" />
-                {saving ? "Sauvegarde..." : "Sauvegarde"}
+                {saving ? t("Sauvegarde...") : t("Sauvegarde")}
               </Button>
             </div>
           </CardContent>

@@ -1,6 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button"
 export default function ModifySchedulePage() {
     const navigate = useNavigate()
     const { id } = useParams()
+    const { t } = useTranslation(["settings", "common"])
     const [isEditing, setIsEditing] = useState(false)
 
     const [formData, setFormData] = useState({
@@ -49,20 +51,20 @@ export default function ModifySchedulePage() {
             <main className="container mx-auto px-6 py-8">
                 <Card className="max-w-3xl mx-auto">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-[#111827]">Modifier l'Horaire</CardTitle>
+                        <CardTitle className="text-2xl font-bold text-[#111827]">{t("Modifier l'Horaire")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <Label htmlFor="name" className="text-[#111827] font-semibold">
-                                    Nom de l'horaire
+                                    {t("Nom de l'horaire")}
                                 </Label>
                                 <Input id="name" value={formData.name} disabled className="bg-gray-100" />
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="abbreviation" className="text-[#111827] font-semibold">
-                                    Code
+                                    {t("Code")}
                                 </Label>
                                 <Input id="abbreviation" value={formData.abbreviation} disabled className="bg-gray-100" />
                             </div>
@@ -70,7 +72,7 @@ export default function ModifySchedulePage() {
 
                         <div className="space-y-2">
                             <Label htmlFor="description" className="text-[#111827] font-semibold">
-                                Description
+                                {t("Description")}
                             </Label>
                             <Textarea
                                 id="description"
@@ -82,37 +84,37 @@ export default function ModifySchedulePage() {
                                 className={!isEditing ? "bg-gray-100" : ""}
                             />
                             {isEditing && (
-                                <p className="text-xs text-muted-foreground">{formData.description.length}/120 caractères</p>
+                                <p className="text-xs text-muted-foreground">{t("{{n}}/120 caractères", { n: formData.description.length })}</p>
                             )}
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Horaire de Travail</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">{t("Horaire de Travail")}</h3>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <Label htmlFor="startDay" className="text-[#111827] font-semibold">
-                                        Jour Initial
+                                        {t("Jour Initial")}
                                     </Label>
-                                    <Input id="startDay" value={`Jour ${formData.startDay}`} disabled className="bg-gray-100" />
+                                    <Input id="startDay" value={t("Jour {{day}}", { day: formData.startDay })} disabled className="bg-gray-100" />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="startTime" className="text-[#111827] font-semibold">
-                                        Heure de Début
+                                        {t("Heure de Début")}
                                     </Label>
                                     <Input id="startTime" value={formData.startTime} disabled className="bg-gray-100" />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="endDay" className="text-[#111827] font-semibold">
-                                        Jour Final
+                                        {t("Jour Final")}
                                     </Label>
-                                    <Input id="endDay" value={`Jour ${formData.endDay}`} disabled className="bg-gray-100" />
+                                    <Input id="endDay" value={t("Jour {{day}}", { day: formData.endDay })} disabled className="bg-gray-100" />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="endTime" className="text-[#111827] font-semibold">
-                                        Heure de Fin
+                                        {t("Heure de Fin")}
                                     </Label>
                                     <Input id="endTime" value={formData.endTime} disabled className="bg-gray-100" />
                                 </div>
@@ -120,11 +122,11 @@ export default function ModifySchedulePage() {
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Heures Supplémentaires</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">{t("Heures Supplémentaires")}</h3>
                             <div className="grid grid-cols-3 gap-6">
                                 <div className="space-y-2">
                                     <Label htmlFor="overtimeStatus" className="text-[#111827] font-semibold">
-                                        Statut
+                                        {t("Statut")}
                                     </Label>
                                     <Select
                                         value={formData.overtimeStatus}
@@ -135,15 +137,15 @@ export default function ModifySchedulePage() {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="Applicable">Applicable</SelectItem>
-                                            <SelectItem value="Non-applicable">Non-applicable</SelectItem>
+                                            <SelectItem value="Applicable">{t("Applicable")}</SelectItem>
+                                            <SelectItem value="Non-applicable">{t("Non-applicable")}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="overtimeMethod" className="text-[#111827] font-semibold">
-                                        Méthode
+                                        {t("Méthode")}
                                     </Label>
                                     <Select
                                         value={formData.overtimeMethod}
@@ -154,15 +156,15 @@ export default function ModifySchedulePage() {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="Journalier">Journalier</SelectItem>
-                                            <SelectItem value="Hebdomadaire">Hebdomadaire</SelectItem>
+                                            <SelectItem value="Journalier">{t("Journalier")}</SelectItem>
+                                            <SelectItem value="Hebdomadaire">{t("Hebdomadaire")}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="overtimeStartHour" className="text-[#111827] font-semibold">
-                                        Début après (heures)
+                                        {t("Début après (heures)")}
                                     </Label>
                                     <Input
                                         id="overtimeStartHour"
@@ -180,17 +182,17 @@ export default function ModifySchedulePage() {
                         <div className="flex justify-end gap-4 pt-6 border-t">
                             <Button onClick={handleClose} variant="outline" className="text-[#111827] bg-transparent">
                                 <X className="w-4 h-4 mr-2" />
-                                Ferme
+                                {t("Ferme")}
                             </Button>
                             {!isEditing ? (
                                 <Button onClick={handleEdit} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
                                     <Edit className="w-4 h-4 mr-2" />
-                                    Modifie
+                                    {t("Modifie")}
                                 </Button>
                             ) : (
                                 <Button onClick={handleSave} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
                                     <Save className="w-4 h-4 mr-2" />
-                                    Sauvegarde
+                                    {t("Sauvegarde")}
                                 </Button>
                             )}
                         </div>

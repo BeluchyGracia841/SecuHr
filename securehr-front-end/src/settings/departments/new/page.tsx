@@ -2,6 +2,7 @@
 import type React from "react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { createDepartment } from "@/service/department-service"
 
 export default function NewDepartmentPage() {
+    const { t } = useTranslation(["settings", "common"])
     const [formData, setFormData] = useState({
         deptName: "",
         deptDescrip: "",
@@ -42,7 +44,7 @@ export default function NewDepartmentPage() {
             await createDepartment(formData)
             navigate("/settings/departments/list")
         } catch (err: any) {
-            setApiError(err.response?.data?.message ?? "Erreur lors de la création du département")
+            setApiError(err.response?.data?.message ?? t("Erreur lors de la création du département"))
         } finally {
             setSaving(false)
         }
@@ -58,14 +60,14 @@ export default function NewDepartmentPage() {
             <main className="container mx-auto px-6 py-8">
                 <Card className="max-w-2xl mx-auto">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-[#111827]">Créer un Nouveau Département</CardTitle>
+                        <CardTitle className="text-2xl font-bold text-[#111827]">{t("Créer un Nouveau Département")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
                         <form onSubmit={handleSubmit} className="space-y-6">
                             <div className="space-y-2">
                                 <Label htmlFor="deptName">
-                                    Nom du Département <span className="text-red-500">*</span>
+                                    {t("Nom du Département")} <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
                                     id="deptName"
@@ -75,14 +77,14 @@ export default function NewDepartmentPage() {
                                         setErrors({ ...errors, deptName: false })
                                     }}
                                     className={errors.deptName ? "border-red-500" : ""}
-                                    placeholder="Ex: Sécurité Résidentielle"
+                                    placeholder={t("Ex: Sécurité Résidentielle")}
                                 />
-                                {errors.deptName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                                {errors.deptName && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="deptDescrip">
-                                    Description <span className="text-red-500">*</span>
+                                    {t("Description")} <span className="text-red-500">*</span>
                                 </Label>
                                 <Textarea
                                     id="deptDescrip"
@@ -92,27 +94,27 @@ export default function NewDepartmentPage() {
                                         setErrors({ ...errors, deptDescrip: false })
                                     }}
                                     className={errors.deptDescrip ? "border-red-500" : ""}
-                                    placeholder="Décrivez la mission principale du département"
+                                    placeholder={t("Décrivez la mission principale du département")}
                                     rows={4}
                                     maxLength={120}
                                 />
-                                {errors.deptDescrip && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
-                                <p className="text-sm text-muted-foreground">{formData.deptDescrip.length}/120 caractères</p>
+                                {errors.deptDescrip && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
+                                <p className="text-sm text-muted-foreground">{t("{{n}}/120 caractères", { n: formData.deptDescrip.length })}</p>
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="deptLead">Chef de Département</Label>
+                                <Label htmlFor="deptLead">{t("Chef de Département")}</Label>
                                 <Input
                                     id="deptLead"
                                     value={formData.deptLead}
                                     onChange={(e) => setFormData({ ...formData, deptLead: e.target.value })}
-                                    placeholder="Nom de l'employé responsable (optionnel)"
+                                    placeholder={t("Nom de l'employé responsable (optionnel)")}
                                 />
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="deptStatus">
-                                    Statut <span className="text-red-500">*</span>
+                                    {t("Statut")} <span className="text-red-500">*</span>
                                 </Label>
                                 <Select
                                     value={formData.deptStatus}
@@ -122,8 +124,8 @@ export default function NewDepartmentPage() {
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="Actif">Actif</SelectItem>
-                                        <SelectItem value="Fermé">Fermé</SelectItem>
+                                        <SelectItem value="Actif">{t("Actif")}</SelectItem>
+                                        <SelectItem value="Fermé">{t("Fermé")}</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -131,11 +133,11 @@ export default function NewDepartmentPage() {
                             <div className="flex justify-end gap-4 pt-4">
                                 <Button type="button" variant="outline" onClick={handleCancel}>
                                     <X className="w-4 h-4 mr-2" />
-                                    Ignore
+                                    {t("Ignore")}
                                 </Button>
                                 <Button type="submit" disabled={saving} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
                                     <Save className="w-4 h-4 mr-2" />
-                                    {saving ? "Sauvegarde..." : "Sauvegarde"}
+                                    {saving ? t("Sauvegarde...") : t("Sauvegarde")}
                                 </Button>
                             </div>
                         </form>

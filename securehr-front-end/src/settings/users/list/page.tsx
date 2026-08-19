@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 
 import { Input } from "../../../components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card"
@@ -12,6 +13,7 @@ import { getUsers, resetUserPassword, type UserInfo } from "@/service/user-servi
 
 export default function UserListPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation(["settings", "common"])
   const [users, setUsers] = useState<UserInfo[]>([])
   const [filteredUsers, setFilteredUsers] = useState<UserInfo[]>([])
   const [searchTerm, setSearchTerm] = useState("")
@@ -24,7 +26,7 @@ export default function UserListPage() {
         setUsers(data)
         setFilteredUsers(data)
       })
-      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des utilisateurs"))
+      .catch((err) => setError(err.response?.data?.message ?? t("Erreur lors du chargement des utilisateurs")))
       .finally(() => setLoading(false))
   }, [])
 
@@ -57,7 +59,15 @@ export default function UserListPage() {
   }
 
   const handleExport = () => {
-    const headers = ["Code Utilisateur", "Nom", "Prénom", "Email", "Fonction", "Droits", "Statut"]
+    const headers = [
+      t("Code Utilisateur"),
+      t("Nom"),
+      t("Prénom"),
+      t("Email"),
+      t("Fonction"),
+      t("Droits"),
+      t("Statut"),
+    ]
     const csvContent = [
       headers.join(","),
       ...filteredUsers.map((user) =>
@@ -78,17 +88,17 @@ export default function UserListPage() {
   const handleResetPassword = async (user: UserInfo) => {
     try {
       await resetUserPassword(user.username)
-      alert("Le mot de passe a été réinitialisé et un email a été envoyé à l'utilisateur.")
+      alert(t("Le mot de passe a été réinitialisé et un email a été envoyé à l'utilisateur."))
     } catch (error: any) {
-      alert(error.response?.data?.message ?? "Erreur lors de la réinitialisation du mot de passe.")
+      alert(error.response?.data?.message ?? t("Erreur lors de la réinitialisation du mot de passe."))
     }
   }
 
   const getRightsLabel = (role: string) => {
     const labels: Record<string, string> = {
-      super_admin: "Super Administrateur",
-      admin: "Administrateur",
-      user: "Utilisateur",
+      super_admin: t("Super Administrateur"),
+      admin: t("Administrateur"),
+      user: t("Utilisateur"),
     }
     return labels[role] || role
   }
@@ -100,7 +110,7 @@ export default function UserListPage() {
           status === "actif" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
         }`}
       >
-        {status === "actif" ? "Actif" : "Inactif"}
+        {status === "actif" ? t("Actif") : t("Inactif")}
       </span>
     )
   }
@@ -113,7 +123,7 @@ export default function UserListPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-[#111827]">
               <Users className="w-5 h-5 text-[#ff6600]" />
-              Utilisateurs ({filteredUsers.length})
+              {t("Utilisateurs ({{count}})", { count: filteredUsers.length })}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -123,7 +133,7 @@ export default function UserListPage() {
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <Input
-                    placeholder="Rechercher..."
+                    placeholder={t("Rechercher...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
@@ -133,11 +143,11 @@ export default function UserListPage() {
               <div className="flex gap-2">
                 <Button onClick={handleNewUser} className="bg-[#111827] hover:bg-[#111827]/90">
                   <Plus className="w-4 h-4 mr-2" />
-                  Nouveau
+                  {t("Nouveau")}
                 </Button>
                 <Button onClick={handleExport} variant="outline" className="text-gray-400">
                   <Download className="w-4 h-4 mr-2" />
-                  Exporte
+                  {t("Exporte")}
                 </Button>
               </div>
             </div>
@@ -146,20 +156,20 @@ export default function UserListPage() {
 
             {/* Table */}
             {loading ? (
-              <p className="text-sm text-muted-foreground">Chargement...</p>
+              <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
             ) : (
               <div className="border rounded-lg overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-gray-50">
-                      <TableHead>Code Utilisateur</TableHead>
-                      <TableHead>Nom</TableHead>
-                      <TableHead>Prénom</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Fonction</TableHead>
-                      <TableHead>Droits</TableHead>
-                      <TableHead>Statut</TableHead>
-                      <TableHead className="w-20">Action</TableHead>
+                      <TableHead>{t("Code Utilisateur")}</TableHead>
+                      <TableHead>{t("Nom")}</TableHead>
+                      <TableHead>{t("Prénom")}</TableHead>
+                      <TableHead>{t("Email")}</TableHead>
+                      <TableHead>{t("Fonction")}</TableHead>
+                      <TableHead>{t("Droits")}</TableHead>
+                      <TableHead>{t("Statut")}</TableHead>
+                      <TableHead className="w-20">{t("Action")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -182,11 +192,11 @@ export default function UserListPage() {
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onClick={() => handleModifyUser(user.username)}>
                                 <Edit className="w-4 h-4 mr-2" />
-                                Modifie
+                                {t("Modifie")}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleResetPassword(user)}>
                                 <RotateCcw className="w-4 h-4 mr-2" />
-                                Réinitialise
+                                {t("Réinitialise")}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -199,7 +209,7 @@ export default function UserListPage() {
             )}
 
             {!loading && filteredUsers.length === 0 && (
-              <div className="text-center py-8 text-gray-500">Aucun utilisateur trouvé pour cette recherche.</div>
+              <div className="text-center py-8 text-gray-500">{t("Aucun utilisateur trouvé pour cette recherche.")}</div>
             )}
           </CardContent>
         </Card>

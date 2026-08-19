@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,6 +13,7 @@ import { Save, X, Edit } from "lucide-react"
 import { getLeaveById, updateLeave } from "@/service/leave-service"
 
 export default function ModifyLeavePage() {
+ const { t } = useTranslation(["settings", "common"]);
  const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const lvCode = id as string
@@ -42,7 +44,7 @@ export default function ModifyLeavePage() {
           cumulent: leave.lvCumulent,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement du type de congé"))
+      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du type de congé")))
       .finally(() => setLoading(false))
   }, [lvCode])
 
@@ -83,7 +85,7 @@ export default function ModifyLeavePage() {
       setIsEditing(false)
       navigate("/settings/leaves/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du type de congé")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du type de congé"))
     } finally {
       setSaving(false)
     }
@@ -99,45 +101,45 @@ export default function ModifyLeavePage() {
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-[#111827]">Modifier le Type de Congé</CardTitle>
+            <CardTitle className="text-2xl font-bold text-[#111827]">{t("Modifier le Type de Congé")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {apiError && <p className="text-sm text-red-500">{apiError}</p>}
             {loading ? (
-              <p className="text-sm text-muted-foreground">Chargement...</p>
+              <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
             ) : (
             <>
             <div className="space-y-2">
-              <Label htmlFor="code">Code</Label>
+              <Label htmlFor="code">{t("Code")}</Label>
               <Input id="code" value={formData.code} disabled className="bg-gray-100" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="name">Nom du Congé</Label>
+              <Label htmlFor="name">{t("Nom du Congé")}</Label>
               <Input id="name" value={formData.name} disabled className="bg-gray-100" />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="description">
-                Description <span className="text-red-500">*</span>
+                {t("Description")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => handleChange("description", e.target.value)}
                 disabled={!isEditing}
-                placeholder="Détails sur la nature du congé..."
+                placeholder={t("Détails sur la nature du congé...")}
                 rows={4}
                 maxLength={120}
                 className={`${errors.description ? "border-red-500" : ""} ${!isEditing ? "bg-gray-100" : ""}`}
               />
-              <p className="text-sm text-muted-foreground">{formData.description.length}/120 caractères</p>
-              {errors.description && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              <p className="text-sm text-muted-foreground">{t("{{n}}/120 caractères", { n: formData.description.length })}</p>
+              {errors.description && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="duration">
-                Durée Maximale (jours/an) <span className="text-red-500">*</span>
+                {t("Durée Maximale (jours/an)")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="duration"
@@ -148,12 +150,12 @@ export default function ModifyLeavePage() {
                 disabled={!isEditing}
                 className={`${errors.duration ? "border-red-500" : ""} ${!isEditing ? "bg-gray-100" : ""}`}
               />
-              {errors.duration && <p className="text-sm text-red-500">Veuillez entrer une durée valide</p>}
+              {errors.duration && <p className="text-sm text-red-500">{t("Veuillez entrer une durée valide")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="paymentTerm">
-                Couverture Salariale <span className="text-red-500">*</span>
+                {t("Couverture Salariale")} <span className="text-red-500">*</span>
               </Label>
               <Select
                 value={formData.paymentTerm}
@@ -163,14 +165,14 @@ export default function ModifyLeavePage() {
                 <SelectTrigger
                   className={`${errors.paymentTerm ? "border-red-500" : ""} ${!isEditing ? "bg-gray-100" : ""}`}
                 >
-                  <SelectValue placeholder="Sélectionnez..." />
+                  <SelectValue placeholder={t("Sélectionnez...")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Payé">Payé</SelectItem>
-                  <SelectItem value="Non-payé">Non-payé</SelectItem>
+                  <SelectItem value="Payé">{t("Payé")}</SelectItem>
+                  <SelectItem value="Non-payé">{t("Non-payé")}</SelectItem>
                 </SelectContent>
               </Select>
-              {errors.paymentTerm && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.paymentTerm && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="flex justify-end space-x-4 pt-6">
@@ -178,22 +180,22 @@ export default function ModifyLeavePage() {
                 <>
                   <Button onClick={handleEdit} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
                     <Edit className="w-4 h-4 mr-2" />
-                    Modifie
+                    {t("Modifie")}
                   </Button>
                   <Button variant="outline" onClick={handleClose}>
                     <X className="w-4 h-4 mr-2" />
-                    Ferme
+                    {t("Ferme")}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button variant="outline" onClick={handleClose}>
                     <X className="w-4 h-4 mr-2" />
-                    Ferme
+                    {t("Ferme")}
                   </Button>
                   <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
                     <Save className="w-4 h-4 mr-2" />
-                    {saving ? "Sauvegarde..." : "Sauvegarde"}
+                    {saving ? t("Sauvegarde...") : t("Sauvegarde")}
                   </Button>
                 </>
               )}

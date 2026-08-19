@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { AlertCircle, Plus, Trash2, Loader2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { createApplicant, getApplicants } from "@/service/applicant-service"
 import { getThirdReferences, type ThirdReference } from "@/service/reference-service"
 import axiosInstance from "@/api/axiosInstance"
@@ -35,6 +36,7 @@ async function generateApCode(): Promise<string> {
 
 export default function NewApplicantPage() {
     const navigate = useNavigate()
+    const { t } = useTranslation(["hrPeople", "common"])
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -99,7 +101,7 @@ export default function NewApplicantPage() {
             if (!message && responseData?.errors) {
                 message = Object.values(responseData.errors as Record<string, string[]>).flat().join(" ")
             }
-            setSaveError(message || "Erreur lors de la création de l'aspirant.")
+            setSaveError(message || t("Erreur lors de la création de l'aspirant."))
         } finally {
             setIsSaving(false)
         }
@@ -116,7 +118,7 @@ export default function NewApplicantPage() {
             setSelectedReference("")
         } catch (err: any) {
             console.error("Erreur lors de l'ajout de la référence:", err)
-            alert(err?.response?.data?.message || "Erreur lors de l'ajout de la référence.")
+            alert(err?.response?.data?.message || t("Erreur lors de l'ajout de la référence."))
         }
     }
 
@@ -127,7 +129,7 @@ export default function NewApplicantPage() {
             setReferences(references.filter((ref) => ref.id !== id))
         } catch (err: any) {
             console.error("Erreur lors de la suppression de la référence:", err)
-            alert(err?.response?.data?.message || "Erreur lors de la suppression de la référence.")
+            alert(err?.response?.data?.message || t("Erreur lors de la suppression de la référence."))
         }
     }
 
@@ -139,14 +141,14 @@ export default function NewApplicantPage() {
         <div className="min-h-screen bg-background">
             <div className="max-w-4xl mx-auto p-6">
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <h1 className="text-2xl font-bold text-[#111827] mb-6">Nouvel Aspirant</h1>
+                    <h1 className="text-2xl font-bold text-[#111827] mb-6">{t("Nouvel Aspirant")}</h1>
 
                     {Object.values(errors).some((e) => e) && (
                         <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
                             <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                             <div>
-                                <p className="font-medium text-red-800">Champ vide ou saisie invalide</p>
-                                <p className="text-sm text-red-700">Veuillez remplir tous les champs obligatoires</p>
+                                <p className="font-medium text-red-800">{t("Champ vide ou saisie invalide")}</p>
+                                <p className="text-sm text-red-700">{t("Veuillez remplir tous les champs obligatoires")}</p>
                             </div>
                         </div>
                     )}
@@ -154,60 +156,60 @@ export default function NewApplicantPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                         <div>
                             <label className="block text-sm font-medium text-[#111827] mb-2">
-                                Prénom <span className="text-red-500">*</span>
+                                {t("Prénom")} <span className="text-red-500">*</span>
                             </label>
                             <Input
                                 name="firstName"
                                 value={formData.firstName}
                                 onChange={handleInputChange}
-                                placeholder="Entrez le prénom"
+                                placeholder={t("Entrez le prénom")}
                                 className={`border-[#111827] ${errors.firstName ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
                             <label className="block text-sm font-medium text-[#111827] mb-2">
-                                Nom <span className="text-red-500">*</span>
+                                {t("Nom")} <span className="text-red-500">*</span>
                             </label>
                             <Input
                                 name="lastName"
                                 value={formData.lastName}
                                 onChange={handleInputChange}
-                                placeholder="Entrez le nom"
+                                placeholder={t("Entrez le nom")}
                                 className={`border-[#111827] ${errors.lastName ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
                             <label className="block text-sm font-medium text-[#111827] mb-2">
-                                Taille (cm) <span className="text-red-500">*</span>
+                                {t("Taille (cm)")} <span className="text-red-500">*</span>
                             </label>
                             <Input
                                 name="height"
                                 type="number"
                                 value={formData.height}
                                 onChange={handleInputChange}
-                                placeholder="Entrez la taille"
+                                placeholder={t("Entrez la taille")}
                                 className={`border-[#111827] ${errors.height ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
                             <label className="block text-sm font-medium text-[#111827] mb-2">
-                                Poids (kg) <span className="text-red-500">*</span>
+                                {t("Poids (kg)")} <span className="text-red-500">*</span>
                             </label>
                             <Input
                                 name="weight"
                                 type="number"
                                 value={formData.weight}
                                 onChange={handleInputChange}
-                                placeholder="Entrez le poids"
+                                placeholder={t("Entrez le poids")}
                                 className={`border-[#111827] ${errors.weight ? "border-red-500 border-2" : ""}`}
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-2">Formation</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-2">{t("Formation")}</label>
                             <Select
                                 value={formData.training}
                                 onValueChange={(value) => setFormData((prev) => ({ ...prev, training: value as any }))}
@@ -216,19 +218,19 @@ export default function NewApplicantPage() {
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="Qualifié">Qualifié</SelectItem>
-                                    <SelectItem value="À former">À former</SelectItem>
+                                    <SelectItem value="Qualifié">{t("Qualifié")}</SelectItem>
+                                    <SelectItem value="À former">{t("À former")}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-2">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-2">{t("Commentaire")}</label>
                             <Input
                                 name="comment"
                                 value={formData.comment}
                                 onChange={handleInputChange}
-                                placeholder="Ajouter un commentaire (optionnel)"
+                                placeholder={t("Ajouter un commentaire (optionnel)")}
                                 className="border-[#111827]"
                             />
                         </div>
@@ -237,10 +239,10 @@ export default function NewApplicantPage() {
                     <div className="flex gap-3 mb-6">
                         <Button onClick={handleSave} disabled={saved || isSaving} className="bg-[#ff6600] hover:bg-[#ff5500] text-white">
                             {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Sauvegarde
+                            {t("Sauvegarde")}
                         </Button>
                         <Button onClick={handleExit} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-                            Ignore
+                            {t("Ignore")}
                         </Button>
                     </div>
 
@@ -252,19 +254,19 @@ export default function NewApplicantPage() {
 
                     {saved && (
                         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
-                            <p className="text-amber-800 font-medium">Aspirant {applicantCode} enregistré avec succès!</p>
+                            <p className="text-amber-800 font-medium">{t("Aspirant {{code}} enregistré avec succès!", { code: applicantCode })}</p>
                         </div>
                     )}
 
                     <div className="border-t-2 border-gray-200 pt-6">
-                        <h2 className="text-lg font-semibold text-[#111827] mb-4">Références</h2>
+                        <h2 className="text-lg font-semibold text-[#111827] mb-4">{t("Références")}</h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
                             <div className="md:col-span-2">
-                                <label className="block text-sm font-medium text-[#111827] mb-2">Référence</label>
+                                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Référence")}</label>
                                 <Select value={selectedReference} onValueChange={setSelectedReference} disabled={!saved}>
                                     <SelectTrigger>
-                                        <SelectValue placeholder="Sélectionnez une référence" />
+                                        <SelectValue placeholder={t("Sélectionnez une référence")} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {thirdReferences.map((ref) => (
@@ -276,7 +278,7 @@ export default function NewApplicantPage() {
                                 </Select>
                                 {thirdReferences.length === 0 && (
                                     <p className="text-xs text-gray-500 mt-1">
-                                        Aucune référence disponible. Créez-en une dans le module "Tierce Référence".
+                                        {t("Aucune référence disponible. Créez-en une dans le module \"Tierce Référence\".")}
                                     </p>
                                 )}
                             </div>
@@ -290,7 +292,7 @@ export default function NewApplicantPage() {
                                     className="w-full bg-transparent"
                                 >
                                     <Plus className="w-4 h-4 mr-2" />
-                                    Ajouter
+                                    {t("Ajouter")}
                                 </Button>
                             </div>
                         </div>
@@ -300,8 +302,8 @@ export default function NewApplicantPage() {
                                 <Table>
                                     <TableHeader className="bg-gray-100">
                                         <TableRow>
-                                            <TableHead>Nom</TableHead>
-                                            <TableHead className="text-right">Actions</TableHead>
+                                            <TableHead>{t("Nom")}</TableHead>
+                                            <TableHead className="text-right">{t("Actions")}</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -331,7 +333,7 @@ export default function NewApplicantPage() {
                         variant="outline"
                         className="mt-6 text-[#111827] border-[#111827] bg-transparent"
                     >
-                        Sortie
+                        {t("Sortie")}
                     </Button>
                 </div>
             </div>

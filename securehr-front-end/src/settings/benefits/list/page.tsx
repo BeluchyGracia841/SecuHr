@@ -57,20 +57,20 @@ export default function BenefitsListPage() {
                                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <Input
                                     type="text"
-                                    placeholder="Rechercher un bénéfice..."
+                                    placeholder={t("Rechercher un bénéfice...")}
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     className="pl-10"
                                 />
                             </div>
-                            <div className="text-sm text-muted-foreground">{filteredBenefits.length} bénéfice(s)</div>
+                            <div className="text-sm text-muted-foreground">{t("{{n}} bénéfice(s)", { n: filteredBenefits.length })}</div>
                         </div>
                         <div className="flex items-center space-x-2">
                             <Button onClick={handleNewBenefit} className="bg-[#111827] hover:bg-[#111827]/90">
-                                Nouveau
+                                {t("Nouveau")}
                             </Button>
                             <Button onClick={handleExit} variant="outline">
-                                Sortie
+                                {t("Sortie")}
                             </Button>
                         </div>
                     </div>
@@ -81,24 +81,24 @@ export default function BenefitsListPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Code</TableHead>
-                                    <TableHead>Nom du Bénéfice</TableHead>
-                                    <TableHead>Description</TableHead>
-                                    <TableHead>Éligibilité</TableHead>
-                                    <TableHead className="w-[100px]">Action</TableHead>
+                                    <TableHead>{t("Code")}</TableHead>
+                                    <TableHead>{t("Nom du Bénéfice")}</TableHead>
+                                    <TableHead>{t("Description")}</TableHead>
+                                    <TableHead>{t("Éligibilité")}</TableHead>
+                                    <TableHead className="w-[100px]">{t("Action")}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {loading ? (
                                     <TableRow>
                                         <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                                            Chargement...
+                                            {t("Chargement...")}
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredBenefits.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                                            Aucun bénéfice trouvé
+                                            {t("Aucun bénéfice trouvé")}
                                         </TableCell>
                                     </TableRow>
                                 ) : (
@@ -118,7 +118,7 @@ export default function BenefitsListPage() {
                                                     <DropdownMenuContent align="end">
                                                         <DropdownMenuItem onClick={() => handleEdit(benefit.benefitCode)}>
                                                             <Edit className="w-4 h-4 mr-2" />
-                                                            Edit
+                                                            {t("Edit")}
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>

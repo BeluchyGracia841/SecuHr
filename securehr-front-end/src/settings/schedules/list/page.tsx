@@ -1,6 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -26,6 +27,7 @@ interface Schedule {
 
 export default function ScheduleListPage() {
    const navigate = useNavigate()
+  const { t } = useTranslation(["settings", "common"])
   const [searchTerm, setSearchTerm] = useState("")
 
   const [schedules] = useState<Schedule[]>([
@@ -95,13 +97,13 @@ export default function ScheduleListPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-2xl font-bold text-[#111827]">Horaires ({filteredSchedules.length})</CardTitle>
+              <CardTitle className="text-2xl font-bold text-[#111827]">{t("Horaires ({{count}})", { count: filteredSchedules.length })}</CardTitle>
               <div className="flex items-center gap-4">
                 <div className="relative w-64">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Input
                     type="text"
-                    placeholder="Rechercher..."
+                    placeholder={t("Rechercher...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
@@ -112,11 +114,11 @@ export default function ScheduleListPage() {
                   className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Nouveau
+                  {t("Nouveau")}
                 </Button>
                 <Button onClick={handleClose} variant="outline" className="text-[#111827] bg-transparent">
                   <X className="w-4 h-4 mr-2" />
-                  Sortie
+                  {t("Sortie")}
                 </Button>
               </div>
             </div>
@@ -125,13 +127,13 @@ export default function ScheduleListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[#111827] font-semibold">Code</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Nom</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Abréviation</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Horaire</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Heures Supp.</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Statut</TableHead>
-                  <TableHead className="text-[#111827] font-semibold text-right">Action</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Code")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Nom")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Abréviation")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Horaire")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Heures Supp.")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Statut")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold text-right">{t("Action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -147,14 +149,19 @@ export default function ScheduleListPage() {
                     <TableCell>
                       <div className="text-sm">
                         <div>
-                          Jour {schedule.startDay}: {schedule.startTime} - Jour {schedule.endDay}: {schedule.endTime}
+                          {t("Jour {{startDay}}: {{startTime}} - Jour {{endDay}}: {{endTime}}", {
+                            startDay: schedule.startDay,
+                            startTime: schedule.startTime,
+                            endDay: schedule.endDay,
+                            endTime: schedule.endTime,
+                          })}
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        <div>{schedule.overtimeMethod}</div>
-                        <div className="text-muted-foreground">Après {schedule.overtimeStartHour}h</div>
+                        <div>{t(schedule.overtimeMethod)}</div>
+                        <div className="text-muted-foreground">{t("Après {{hours}}h", { hours: schedule.overtimeStartHour })}</div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -166,7 +173,7 @@ export default function ScheduleListPage() {
                             : "bg-gray-100 text-gray-800"
                         }
                       >
-                        {schedule.overtimeStatus}
+                        {t(schedule.overtimeStatus)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
@@ -177,7 +184,7 @@ export default function ScheduleListPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEdit(schedule.id)}>Edit</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleEdit(schedule.id)}>{t("Edit")}</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

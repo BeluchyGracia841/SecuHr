@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { getDepartments, type Department } from "@/service/department-service"
 
 export default function DepartmentListPage() {
+  const { t } = useTranslation(["settings", "common"])
   const [searchTerm, setSearchTerm] = useState("")
   const navigate = useNavigate()
 
@@ -23,7 +24,7 @@ export default function DepartmentListPage() {
   useEffect(() => {
     getDepartments()
       .then(setDepartments)
-      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des départements"))
+      .catch((err) => setError(err.response?.data?.message ?? t("Erreur lors du chargement des départements")))
       .finally(() => setLoading(false))
   }, [])
 
@@ -42,14 +43,14 @@ export default function DepartmentListPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-2xl font-bold text-[#111827]">
-                Départements ({filteredDepartments.length})
+                {t("Départements ({{n}})", { n: filteredDepartments.length })}
               </CardTitle>
               <div className="flex items-center gap-4">
                 <div className="relative w-80">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Input
                     type="text"
-                    placeholder="Rechercher un département..."
+                    placeholder={t("Rechercher un département...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
@@ -60,7 +61,7 @@ export default function DepartmentListPage() {
                   className="bg-[#ff6600] hover:bg-[#ff6600]/90"
                 >
                   <Plus className="w-4 h-4 mr-2" />
-                  Nouveau
+                  {t("Nouveau")}
                 </Button>
                 <Button
                   variant="outline"
@@ -68,7 +69,7 @@ export default function DepartmentListPage() {
                   className="border-[#111827] text-[#111827]"
                 >
                   <X className="w-4 h-4 mr-2" />
-                  Sortie
+                  {t("Sortie")}
                 </Button>
               </div>
             </div>
@@ -76,17 +77,17 @@ export default function DepartmentListPage() {
           <CardContent>
             {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
             {loading ? (
-              <p className="text-sm text-muted-foreground">Chargement...</p>
+              <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Nom du Département</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Chef de Département</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
+                    <TableHead>{t("Code")}</TableHead>
+                    <TableHead>{t("Nom du Département")}</TableHead>
+                    <TableHead>{t("Description")}</TableHead>
+                    <TableHead>{t("Chef de Département")}</TableHead>
+                    <TableHead>{t("Statut")}</TableHead>
+                    <TableHead className="text-right">{t("Action")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

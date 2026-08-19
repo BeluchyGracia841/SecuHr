@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -16,6 +17,7 @@ const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"]
 interface EquipmentFormData extends Omit<Equipment, "created_at" | "updated_at"> {}
 
 export default function EquipmentForm() {
+  const { t } = useTranslation(["inventory", "common"])
   const navigate = useNavigate()
   const { id } = useParams()
   const isEditing = !!id
@@ -47,7 +49,7 @@ export default function EquipmentForm() {
       setFormData(eq)
     } catch (error) {
       console.error("Error loading equipment:", error)
-      setErrors({ general: "Erreur lors du chargement de l'équipement" })
+      setErrors({ general: t("Erreur lors du chargement de l'équipement") })
     } finally {
       setIsLoading(false)
     }
@@ -57,16 +59,16 @@ export default function EquipmentForm() {
     const newErrors: Record<string, string> = {}
 
     if (!formData.eq_série.trim()) {
-      newErrors.eq_série = "La série est requise"
+      newErrors.eq_série = t("La série est requise")
     }
     if (!formData.eq_mark.trim()) {
-      newErrors.eq_mark = "La marque est requise"
+      newErrors.eq_mark = t("La marque est requise")
     }
     if (!formData.eq_model.trim()) {
-      newErrors.eq_model = "Le modèle est requis"
+      newErrors.eq_model = t("Le modèle est requis")
     }
     if (!formData.eq_type) {
-      newErrors.eq_type = "Le type est requis"
+      newErrors.eq_type = t("Le type est requis")
     }
 
     setErrors(newErrors)
@@ -90,7 +92,7 @@ export default function EquipmentForm() {
       navigate("/inventory/equipment/list")
     } catch (error) {
       console.error("Error saving equipment:", error)
-      setErrors({ general: "Erreur lors de la sauvegarde de l'équipement" })
+      setErrors({ general: t("Erreur lors de la sauvegarde de l'équipement") })
     } finally {
       setIsSaving(false)
     }
@@ -121,9 +123,9 @@ export default function EquipmentForm() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold">{isEditing ? "Modifier l'Équipement" : "Ajouter un Équipement"}</h1>
+        <h1 className="text-2xl font-bold">{isEditing ? t("Modifier l'Équipement") : t("Ajouter un Équipement")}</h1>
         <p className="text-gray-600">
-          Remplissez tous les champs requis pour {isEditing ? "mettre à jour" : "créer"} un équipement
+          {t("Remplissez tous les champs requis pour")} {isEditing ? t("mettre à jour") : t("créer")} {t("un équipement")}
         </p>
       </div>
 
@@ -135,13 +137,13 @@ export default function EquipmentForm() {
             {/* Série */}
             <div className="space-y-2">
               <Label htmlFor="eq_série" className="required">
-                Série (IMEI) *
+                {t("Série (IMEI)")} *
               </Label>
               <Input
                 id="eq_série"
                 value={formData.eq_série}
                 onChange={(e) => handleInputChange("eq_série", e.target.value)}
-                placeholder="Ex: 356938095636790"
+                placeholder={t("Ex: 356938095636790")}
                 disabled={isEditing}
                 className={errors.eq_série ? "border-red-500" : ""}
               />
@@ -151,7 +153,7 @@ export default function EquipmentForm() {
             {/* Marque */}
             <div className="space-y-2">
               <Label htmlFor="eq_mark" className="required">
-                Marque *
+                {t("Marque")} *
               </Label>
               <Input
                 id="eq_mark"
@@ -166,7 +168,7 @@ export default function EquipmentForm() {
             {/* Modèle */}
             <div className="space-y-2">
               <Label htmlFor="eq_model" className="required">
-                Modèle *
+                {t("Modèle")} *
               </Label>
               <Input
                 id="eq_model"
@@ -180,19 +182,19 @@ export default function EquipmentForm() {
 
             {/* Référence */}
             <div className="space-y-2">
-              <Label htmlFor="eq_ref">Référence (Optionnel)</Label>
+              <Label htmlFor="eq_ref">{t("Référence (Optionnel)")}</Label>
               <Input
                 id="eq_ref"
                 value={formData.eq_ref || ""}
                 onChange={(e) => handleInputChange("eq_ref", e.target.value)}
-                placeholder="Code de référence"
+                placeholder={t("Code de référence")}
               />
             </div>
 
             {/* Type */}
             <div className="space-y-2">
               <Label htmlFor="eq_type" className="required">
-                Type *
+                {t("Type")} *
               </Label>
               <Select
                 value={formData.eq_type}
@@ -204,7 +206,7 @@ export default function EquipmentForm() {
                 <SelectContent>
                   {EQUIPMENT_TYPES.map((type) => (
                     <SelectItem key={type} value={type}>
-                      {type}
+                      {t(type)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -214,7 +216,7 @@ export default function EquipmentForm() {
 
             {/* État */}
             <div className="space-y-2">
-              <Label htmlFor="ep_condition">État</Label>
+              <Label htmlFor="ep_condition">{t("État")}</Label>
               <Select
                 value={formData.ep_condition}
                 onValueChange={(value: any) => handleInputChange("ep_condition", value)}
@@ -225,7 +227,7 @@ export default function EquipmentForm() {
                 <SelectContent>
                   {CONDITIONS.map((cond) => (
                     <SelectItem key={cond} value={cond}>
-                      {cond}
+                      {t(cond)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -234,7 +236,7 @@ export default function EquipmentForm() {
 
             {/* Statut */}
             <div className="space-y-2">
-              <Label htmlFor="eq_status">Statut</Label>
+              <Label htmlFor="eq_status">{t("Statut")}</Label>
               <Select
                 value={formData.eq_status}
                 onValueChange={(value: any) => handleInputChange("eq_status", value)}
@@ -245,7 +247,7 @@ export default function EquipmentForm() {
                 <SelectContent>
                   {STATUSES.map((status) => (
                     <SelectItem key={status} value={status}>
-                      {status}
+                      {t(status)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -259,14 +261,14 @@ export default function EquipmentForm() {
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Sauvegarde en cours...
+                  {t("Sauvegarde en cours...")}
                 </>
               ) : (
-                <>{isEditing ? "Mettre à jour" : "Créer"}</>
+                <>{isEditing ? t("Mettre à jour") : t("Créer")}</>
               )}
             </Button>
             <Button type="button" variant="outline" onClick={() => navigate("/inventory/equipment/list")}>
-              Annuler
+              {t("Annuler")}
             </Button>
           </div>
         </form>

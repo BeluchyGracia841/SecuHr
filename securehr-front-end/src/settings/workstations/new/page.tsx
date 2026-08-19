@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate, Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -35,6 +36,7 @@ const defaultFormData: DraftFormData = {
 }
 
 export default function NewWorkStationPage() {
+  const { t } = useTranslation(["settings", "common"])
   const navigate = useNavigate()
   const [errors, setErrors] = useState<Record<string, boolean>>({})
   const [saving, setSaving] = useState(false)
@@ -125,7 +127,7 @@ export default function NewWorkStationPage() {
       navigate("/settings/workstations/list")
     } catch (err: any) {
       setApiError(
-        err.response?.data?.message ?? "Erreur lors de la création du poste de travail",
+        err.response?.data?.message ?? t("Erreur lors de la création du poste de travail"),
       )
     } finally {
       setSaving(false)
@@ -139,16 +141,16 @@ export default function NewWorkStationPage() {
       <main className="container mx-auto px-6 py-8 flex items-center justify-center min-h-screen">
         <div className="bg-white rounded-lg shadow max-w-2xl w-full">
           <div className="p-6">
-            <h2 className="text-xl font-semibold text-[#111827] mb-6">Informations du Poste de Travail</h2>
+            <h2 className="text-xl font-semibold text-[#111827] mb-6">{t("Informations du Poste de Travail")}</h2>
             {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-[#111827] mb-1">
-                    Code du Poste * (6 caractères max)
+                    {t("Code du Poste * (6 caractères max)")}
                   </label>
                   <Input
-                    placeholder="Ex: HQ0001"
+                    placeholder={t("Ex: HQ0001")}
                     maxLength={6}
                     value={formData.scode}
                     onChange={(e) => handleInputChange("scode", e.target.value)}
@@ -156,9 +158,9 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Poste *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Nom du Poste *")}</label>
                   <Input
-                    placeholder="Ex: Siège Social - Principal"
+                    placeholder={t("Ex: Siège Social - Principal")}
                     maxLength={40}
                     value={formData.sname}
                     onChange={(e) => handleInputChange("sname", e.target.value)}
@@ -169,13 +171,13 @@ export default function NewWorkStationPage() {
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#111827]">Contact Principal</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">{t("Contact Principal")}</h3>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Contact *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Nom du Contact *")}</label>
                   <Input
-                    placeholder="Nom complet"
+                    placeholder={t("Nom complet")}
                     maxLength={60}
                     value={formData.scontactName}
                     onChange={(e) => handleInputChange("scontactName", e.target.value)}
@@ -183,18 +185,18 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Titre/Fonction *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Titre/Fonction *")}</label>
                   <Select
                     value={formData.scontactTitle}
                     onValueChange={(value) => handleInputChange("scontactTitle", value)}
                   >
                     <SelectTrigger className={errors.scontactTitle ? "border-red-500" : ""}>
-                      <SelectValue placeholder="Sélectionner une fonction" />
+                      <SelectValue placeholder={t("Sélectionner une fonction")} />
                     </SelectTrigger>
                     <SelectContent>
                       {functions.map((func) => (
                         <SelectItem key={func} value={func}>
-                          {func}
+                          {t(func)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -205,7 +207,7 @@ export default function NewWorkStationPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-[#111827] mb-1">
-                    Téléphone * (16 caractères max)
+                    {t("Téléphone * (16 caractères max)")}
                   </label>
                   <Input
                     placeholder="509 4676-1234"
@@ -216,7 +218,7 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Email (100 caractères max)</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Email (100 caractères max)")}</label>
                   <Input
                     type="email"
                     placeholder="contact@company.com"
@@ -229,16 +231,16 @@ export default function NewWorkStationPage() {
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#111827]">Adresse</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">{t("Adresse")}</h3>
               <p className="text-sm text-gray-600">
                 {saddressCode
-                  ? `Adresse #${saddressCode} attachée à ce poste.`
-                  : "Aucune adresse attachée pour l'instant (optionnel)."}
+                  ? t("Adresse #{{code}} attachée à ce poste.", { code: saddressCode })
+                  : t("Aucune adresse attachée pour l'instant (optionnel).")}
               </p>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Date d'Ouverture *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date d'Ouverture *")}</label>
                   <Input
                     type="date"
                     value={formData.sopenDate}
@@ -246,7 +248,7 @@ export default function NewWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Statut")}</label>
                   <Select
                     value={formData.status}
                     onValueChange={(value) => handleInputChange("status", value as "Actif" | "Inactif")}
@@ -255,8 +257,8 @@ export default function NewWorkStationPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Actif">Actif</SelectItem>
-                      <SelectItem value="Inactif">Inactif</SelectItem>
+                      <SelectItem value="Actif">{t("Actif")}</SelectItem>
+                      <SelectItem value="Inactif">{t("Inactif")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -267,7 +269,7 @@ export default function NewWorkStationPage() {
           <div className="p-6 border-t border-gray-200 flex justify-between items-center">
             <Link to="/settings/workstations/list">
               <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-                Ignore
+                {t("Ignore")}
               </Button>
             </Link>
             <div className="flex gap-2">
@@ -277,10 +279,10 @@ export default function NewWorkStationPage() {
                 disabled={!addressButtonActive}
                 className={`${addressButtonActive ? "bg-[#ff6600] hover:bg-[#e55a00]" : "bg-gray-400"} text-white`}
               >
-                Adresse
+                {t("Adresse")}
               </Button>
               <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-                {saving ? "Sauvegarde..." : "Sauvegarde"}
+                {saving ? t("Sauvegarde...") : t("Sauvegarde")}
               </Button>
             </div>
           </div>

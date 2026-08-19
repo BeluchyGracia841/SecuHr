@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -11,6 +12,7 @@ import { getUserByUsername, updateUser, type UserInfo, type UserRole, type UserS
 
 export default function ModifyUserPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation(["settings", "common"])
   const params = useParams<{ id: string }>()
   const username = params.id ?? ""
 
@@ -35,7 +37,7 @@ export default function ModifyUserPage() {
           userStatus: user.userStatus,
         })
       })
-      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement de l'utilisateur"))
+      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de l'utilisateur")))
       .finally(() => setLoading(false))
   }, [username])
 
@@ -55,7 +57,7 @@ export default function ModifyUserPage() {
       await updateUser(username, formData)
       navigate("/settings/users/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la sauvegarde")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la sauvegarde"))
     } finally {
       setIsSaving(false)
     }
@@ -67,9 +69,9 @@ export default function ModifyUserPage() {
 
   const getRightsLabel = (role: string) => {
     const labels: Record<string, string> = {
-      super_admin: "Super Administrateur",
-      admin: "Administrateur",
-      user: "Utilisateur",
+      super_admin: t("Super Administrateur"),
+      admin: t("Administrateur"),
+      user: t("Utilisateur"),
     }
     return labels[role] || role
   }
@@ -77,7 +79,7 @@ export default function ModifyUserPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">Chargement...</p>
+        <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
       </div>
     )
   }
@@ -85,7 +87,7 @@ export default function ModifyUserPage() {
   if (!userData) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-sm text-red-500">{apiError ?? "Utilisateur non trouvé"}</p>
+        <p className="text-sm text-red-500">{apiError ?? t("Utilisateur non trouvé")}</p>
       </div>
     )
   }
@@ -97,7 +99,7 @@ export default function ModifyUserPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-[#111827]">
               <User className="w-5 h-5 text-[#ff6600]" />
-              Modification d'un utilisateur
+              {t("Modification d'un utilisateur")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -105,33 +107,33 @@ export default function ModifyUserPage() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Code Utilisateur</Label>
+                  <Label>{t("Code Utilisateur")}</Label>
                   <Input value={userData.username} disabled className="bg-gray-100 cursor-not-allowed" />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Email</Label>
+                  <Label>{t("Email")}</Label>
                   <Input value={userData.email} disabled className="bg-gray-100 cursor-not-allowed" />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Prénom</Label>
+                  <Label>{t("Prénom")}</Label>
                   <Input value={userData.firstName} disabled className="bg-gray-100 cursor-not-allowed" />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Nom</Label>
+                  <Label>{t("Nom")}</Label>
                   <Input value={userData.lastName} disabled className="bg-gray-100 cursor-not-allowed" />
                 </div>
               </div>
 
               <div className="space-y-4 border-t pt-6">
-                <h3 className="text-lg font-medium text-[#111827]">Informations modifiables</h3>
+                <h3 className="text-lg font-medium text-[#111827]">{t("Informations modifiables")}</h3>
 
                 <div className="space-y-2">
-                  <Label htmlFor="fonction">Fonction</Label>
+                  <Label htmlFor="fonction">{t("Fonction")}</Label>
                   <Input
                     id="fonction"
                     value={formData.fonction}
@@ -142,7 +144,7 @@ export default function ModifyUserPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="userRole">Droits</Label>
+                  <Label htmlFor="userRole">{t("Droits")}</Label>
                   <Select
                     value={formData.userRole}
                     onValueChange={(value) => handleInputChange("userRole", value)}
@@ -152,15 +154,15 @@ export default function ModifyUserPage() {
                       <SelectValue>{getRightsLabel(formData.userRole)}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="super_admin">Super Administrateur</SelectItem>
-                      <SelectItem value="admin">Administrateur</SelectItem>
-                      <SelectItem value="user">Utilisateur</SelectItem>
+                      <SelectItem value="super_admin">{t("Super Administrateur")}</SelectItem>
+                      <SelectItem value="admin">{t("Administrateur")}</SelectItem>
+                      <SelectItem value="user">{t("Utilisateur")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="userStatus">Statut</Label>
+                  <Label htmlFor="userStatus">{t("Statut")}</Label>
                   <Select
                     value={formData.userStatus}
                     onValueChange={(value) => handleInputChange("userStatus", value)}
@@ -170,8 +172,8 @@ export default function ModifyUserPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="actif">Actif</SelectItem>
-                      <SelectItem value="inactif">Inactif</SelectItem>
+                      <SelectItem value="actif">{t("Actif")}</SelectItem>
+                      <SelectItem value="inactif">{t("Inactif")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -185,7 +187,7 @@ export default function ModifyUserPage() {
                       className="flex-1 bg-[#111827] hover:bg-[#111827]/90 flex items-center gap-2"
                     >
                       <Edit3 className="w-4 h-4" />
-                      Modifie
+                      {t("Modifie")}
                     </Button>
                     <Button
                       type="button"
@@ -194,7 +196,7 @@ export default function ModifyUserPage() {
                       className="flex-1 bg-transparent flex items-center gap-2"
                     >
                       <X className="w-4 h-4" />
-                      Annule
+                      {t("Annule")}
                     </Button>
                   </>
                 ) : (
@@ -205,7 +207,7 @@ export default function ModifyUserPage() {
                       className="flex-1 bg-[#111827] hover:bg-[#111827]/90 flex items-center gap-2"
                     >
                       <Save className="w-4 h-4" />
-                      {isSaving ? "Sauvegarde..." : "Sauvegarde"}
+                      {isSaving ? t("Sauvegarde...") : t("Sauvegarde")}
                     </Button>
                     <Button
                       type="button"
@@ -215,7 +217,7 @@ export default function ModifyUserPage() {
                       disabled={isSaving}
                     >
                       <X className="w-4 h-4" />
-                      Annule
+                      {t("Annule")}
                     </Button>
                   </>
                 )}
@@ -223,8 +225,7 @@ export default function ModifyUserPage() {
 
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                 <p className="text-sm text-amber-700">
-                  <strong>Note :</strong> Seuls les champs Fonction, Droits et Statut peuvent être modifiés. Les autres
-                  informations sont en lecture seule.
+                  <strong>{t("Note :")}</strong> {t("Seuls les champs Fonction, Droits et Statut peuvent être modifiés. Les autres informations sont en lecture seule.")}
                 </p>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { getLoanById, updateLoan } from "@/service/loan-service"
 
 export default function ModifyLoanPage() {
+  const { t } = useTranslation(["settings", "common"])
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const slCode = Number(id)
@@ -35,7 +37,7 @@ export default function ModifyLoanPage() {
           slEligibility: loan.slEligibility ?? "",
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement du prêt/avance"))
+      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du prêt/avance")))
       .finally(() => setLoading(false))
   }, [slCode])
 
@@ -66,7 +68,7 @@ export default function ModifyLoanPage() {
       setIsEditing(false)
       navigate("/settings/loans/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du prêt/avance")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du prêt/avance"))
     } finally {
       setSaving(false)
     }
@@ -81,19 +83,19 @@ export default function ModifyLoanPage() {
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-[#111827]">
-              Modifier le Prêt ou Avance sur Salaire
+              {t("Modifier le Prêt ou Avance sur Salaire")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             {loading ? (
-              <p className="text-sm text-muted-foreground">Chargement...</p>
+              <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
             ) : (
             <form className="space-y-6">
               {/* Code */}
               <div className="space-y-2">
                 <Label htmlFor="slCode" className="text-[#111827] font-semibold">
-                  Code
+                  {t("Code")}
                 </Label>
                 <Input id="slCode" value={slCode} disabled className="bg-gray-100" />
               </div>
@@ -101,7 +103,7 @@ export default function ModifyLoanPage() {
               {/* Name */}
               <div className="space-y-2">
                 <Label htmlFor="slName" className="text-[#111827] font-semibold">
-                  Nom du Prêt/Avance *
+                  {t("Nom du Prêt/Avance *")}
                 </Label>
                 <Input
                   id="slName"
@@ -111,13 +113,13 @@ export default function ModifyLoanPage() {
                   maxLength={20}
                   className={`${!isEditing ? "bg-gray-100" : ""} ${errors.slName ? "border-red-500" : ""}`}
                 />
-                {errors.slName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                {errors.slName && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
               </div>
 
               {/* Description */}
               <div className="space-y-2">
                 <Label htmlFor="slDescrip" className="text-[#111827] font-semibold">
-                  Description *
+                  {t("Description *")}
                 </Label>
                 <Textarea
                   id="slDescrip"
@@ -130,13 +132,13 @@ export default function ModifyLoanPage() {
                     errors.slDescrip ? "border-red-500" : ""
                   }`}
                 />
-                {errors.slDescrip && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                {errors.slDescrip && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
               </div>
 
               {/* Category */}
               <div className="space-y-2">
                 <Label htmlFor="slCategory" className="text-[#111827] font-semibold">
-                  Catégorie *
+                  {t("Catégorie *")}
                 </Label>
                 <Select
                   value={formData.slCategory}
@@ -146,20 +148,20 @@ export default function ModifyLoanPage() {
                   <SelectTrigger
                     className={`${!isEditing ? "bg-gray-100" : ""} ${errors.slCategory ? "border-red-500" : ""}`}
                   >
-                    <SelectValue placeholder="Sélectionnez..." />
+                    <SelectValue placeholder={t("Sélectionnez...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Prêt Interne">Prêt Interne</SelectItem>
-                    <SelectItem value="Prêt Externe">Prêt Externe</SelectItem>
+                    <SelectItem value="Prêt Interne">{t("Prêt Interne")}</SelectItem>
+                    <SelectItem value="Prêt Externe">{t("Prêt Externe")}</SelectItem>
                   </SelectContent>
                 </Select>
-                {errors.slCategory && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                {errors.slCategory && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
               </div>
 
               {/* Eligibility */}
               <div className="space-y-2">
                 <Label htmlFor="slEligibility" className="text-[#111827] font-semibold">
-                  Éligibilité
+                  {t("Éligibilité")}
                 </Label>
                 <Textarea
                   id="slEligibility"
@@ -181,7 +183,7 @@ export default function ModifyLoanPage() {
                       onClick={handleEdit}
                       className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
                     >
-                      Modifier
+                      {t("Modifier")}
                     </Button>
                     <Button
                       type="button"
@@ -189,7 +191,7 @@ export default function ModifyLoanPage() {
                       onClick={handleClose}
                       className="text-[#111827] border-[#111827] bg-transparent"
                     >
-                      Fermer
+                      {t("Fermer")}
                     </Button>
                   </>
                 ) : (
@@ -200,7 +202,7 @@ export default function ModifyLoanPage() {
                       onClick={handleClose}
                       className="text-[#111827] border-[#111827] bg-transparent"
                     >
-                      Fermer
+                      {t("Fermer")}
                     </Button>
                     <Button
                       type="button"
@@ -208,7 +210,7 @@ export default function ModifyLoanPage() {
                       disabled={saving}
                       className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
                     >
-                      {saving ? "Sauvegarde..." : "Sauvegarder"}
+                      {saving ? t("Sauvegarde...") : t("Sauvegarder")}
                     </Button>
                   </>
                 )}

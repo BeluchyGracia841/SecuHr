@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
 import { ArrowLeft, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 import { systemSettingsService, type SystemConfig } from "@/service/system-settings-service"
+import { useTranslation } from "react-i18next"
 
 const TIMEZONES = [
   { value: "UTC", label: "UTC" },
@@ -28,6 +29,7 @@ const DATE_FORMATS = [
 ]
 
 export default function SystemConfigPage() {
+  const { t } = useTranslation(["systemSettings", "common"])
   const navigate = useNavigate()
   const [config, setConfig] = useState<SystemConfig | null>(null)
   const [loading, setLoading] = useState(true)
@@ -46,7 +48,7 @@ export default function SystemConfigPage() {
       setConfig(data)
       setError(null)
     } catch (err) {
-      setError("Erreur lors du chargement de la configuration")
+      setError(t("Erreur lors du chargement de la configuration"))
       console.error("Config load error:", err)
     } finally {
       setLoading(false)
@@ -87,7 +89,7 @@ export default function SystemConfigPage() {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
     } catch (err) {
-      setError("Erreur lors de la sauvegarde des paramètres")
+      setError(t("Erreur lors de la sauvegarde des paramètres"))
       console.error("Save error:", err)
     } finally {
       setSaving(false)
@@ -99,14 +101,14 @@ export default function SystemConfigPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
-          <p>Chargement...</p>
+          <p>{t("Chargement...")}</p>
         </div>
       </div>
     )
   }
 
   if (!config) {
-    return <div className="text-center text-red-600">Erreur: Configuration non chargée</div>
+    return <div className="text-center text-red-600">{t("Erreur: Configuration non chargée")}</div>
   }
 
   return (
@@ -121,8 +123,8 @@ export default function SystemConfigPage() {
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Configuration Générale</h1>
-          <p className="text-gray-600 mt-1">Paramètres généraux du système</p>
+          <h1 className="text-3xl font-bold text-gray-900">{t("Configuration Générale")}</h1>
+          <p className="text-gray-600 mt-1">{t("Paramètres généraux du système")}</p>
         </div>
       </div>
 
@@ -131,7 +133,7 @@ export default function SystemConfigPage() {
         <Card className="border-green-200 bg-green-50">
           <CardContent className="pt-6 flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-600" />
-            <span className="text-green-800">Configuration sauvegardée avec succès</span>
+            <span className="text-green-800">{t("Configuration sauvegardée avec succès")}</span>
           </CardContent>
         </Card>
       )}
@@ -148,12 +150,12 @@ export default function SystemConfigPage() {
       {/* General Settings */}
       <Card>
         <CardHeader>
-          <CardTitle>Informations Générales</CardTitle>
-          <CardDescription>Paramètres de base du système</CardDescription>
+          <CardTitle>{t("Informations Générales")}</CardTitle>
+          <CardDescription>{t("Paramètres de base du système")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="org-name">Nom de l'Organisation</Label>
+            <Label htmlFor="org-name">{t("Nom de l'Organisation")}</Label>
             <Input
               id="org-name"
               value={config.organizationName}
@@ -165,7 +167,7 @@ export default function SystemConfigPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="language">Langue Système</Label>
+              <Label htmlFor="language">{t("Langue Système")}</Label>
               <Select
                 value={config.systemLanguage}
                 onValueChange={(value) => handleInputChange("systemLanguage", value)}
@@ -181,7 +183,7 @@ export default function SystemConfigPage() {
             </div>
 
             <div>
-              <Label htmlFor="timezone">Fuseau Horaire</Label>
+              <Label htmlFor="timezone">{t("Fuseau Horaire")}</Label>
               <Select
                 value={config.timezone}
                 onValueChange={(value) => handleInputChange("timezone", value)}
@@ -202,7 +204,7 @@ export default function SystemConfigPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="date-format">Format de Date</Label>
+              <Label htmlFor="date-format">{t("Format de Date")}</Label>
               <Select
                 value={config.dateFormat}
                 onValueChange={(value) => handleInputChange("dateFormat", value)}
@@ -221,7 +223,7 @@ export default function SystemConfigPage() {
             </div>
 
             <div>
-              <Label htmlFor="currency">Symbole Devise</Label>
+              <Label htmlFor="currency">{t("Symbole Devise")}</Label>
               <Input
                 id="currency"
                 value={config.currencySymbol}
@@ -237,13 +239,13 @@ export default function SystemConfigPage() {
       {/* Session Settings */}
       <Card>
         <CardHeader>
-          <CardTitle>Paramètres de Session</CardTitle>
-          <CardDescription>Configuration des sessions utilisateur</CardDescription>
+          <CardTitle>{t("Paramètres de Session")}</CardTitle>
+          <CardDescription>{t("Configuration des sessions utilisateur")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="session-timeout">Délai d'Inactivité (minutes)</Label>
+              <Label htmlFor="session-timeout">{t("Délai d'Inactivité (minutes)")}</Label>
               <Input
                 id="session-timeout"
                 type="number"
@@ -254,7 +256,7 @@ export default function SystemConfigPage() {
             </div>
 
             <div>
-              <Label htmlFor="max-attempts">Tentatives de Connexion Max</Label>
+              <Label htmlFor="max-attempts">{t("Tentatives de Connexion Max")}</Label>
               <Input
                 id="max-attempts"
                 type="number"
@@ -270,13 +272,13 @@ export default function SystemConfigPage() {
       {/* Password Policy */}
       <Card>
         <CardHeader>
-          <CardTitle>Politique de Mot de Passe</CardTitle>
-          <CardDescription>Configuration de sécurité des mots de passe</CardDescription>
+          <CardTitle>{t("Politique de Mot de Passe")}</CardTitle>
+          <CardDescription>{t("Configuration de sécurité des mots de passe")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="pwd-min-length">Longueur Minimale</Label>
+              <Label htmlFor="pwd-min-length">{t("Longueur Minimale")}</Label>
               <Input
                 id="pwd-min-length"
                 type="number"
@@ -287,7 +289,7 @@ export default function SystemConfigPage() {
             </div>
 
             <div>
-              <Label htmlFor="pwd-expiry">Expiration (jours)</Label>
+              <Label htmlFor="pwd-expiry">{t("Expiration (jours)")}</Label>
               <Input
                 id="pwd-expiry"
                 type="number"
@@ -306,7 +308,7 @@ export default function SystemConfigPage() {
                 onCheckedChange={(checked) => handleInputChange("passwordPolicy.requireUppercase", checked)}
               />
               <Label htmlFor="require-uppercase" className="cursor-pointer">
-                Exiger des caractères majuscules
+                {t("Exiger des caractères majuscules")}
               </Label>
             </div>
 
@@ -317,7 +319,7 @@ export default function SystemConfigPage() {
                 onCheckedChange={(checked) => handleInputChange("passwordPolicy.requireNumbers", checked)}
               />
               <Label htmlFor="require-numbers" className="cursor-pointer">
-                Exiger des chiffres
+                {t("Exiger des chiffres")}
               </Label>
             </div>
 
@@ -328,7 +330,7 @@ export default function SystemConfigPage() {
                 onCheckedChange={(checked) => handleInputChange("passwordPolicy.requireSpecialChars", checked)}
               />
               <Label htmlFor="require-special" className="cursor-pointer">
-                Exiger des caractères spéciaux
+                {t("Exiger des caractères spéciaux")}
               </Label>
             </div>
           </div>
@@ -338,8 +340,8 @@ export default function SystemConfigPage() {
       {/* Backup Settings */}
       <Card>
         <CardHeader>
-          <CardTitle>Paramètres de Sauvegarde</CardTitle>
-          <CardDescription>Configuration des sauvegardes automatiques</CardDescription>
+          <CardTitle>{t("Paramètres de Sauvegarde")}</CardTitle>
+          <CardDescription>{t("Configuration des sauvegardes automatiques")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center space-x-2">
@@ -349,13 +351,13 @@ export default function SystemConfigPage() {
               onCheckedChange={(checked) => handleInputChange("autoBackupEnabled", checked)}
             />
             <Label htmlFor="auto-backup" className="cursor-pointer">
-              Activer les sauvegardes automatiques
+              {t("Activer les sauvegardes automatiques")}
             </Label>
           </div>
 
           {config.autoBackupEnabled && (
             <div>
-              <Label htmlFor="backup-interval">Intervalle de Sauvegarde (jours)</Label>
+              <Label htmlFor="backup-interval">{t("Intervalle de Sauvegarde (jours)")}</Label>
               <Input
                 id="backup-interval"
                 type="number"
@@ -371,8 +373,8 @@ export default function SystemConfigPage() {
       {/* Maintenance Mode */}
       <Card>
         <CardHeader>
-          <CardTitle>Mode Maintenance</CardTitle>
-          <CardDescription>Désactiver l'accès des utilisateurs pour maintenance</CardDescription>
+          <CardTitle>{t("Mode Maintenance")}</CardTitle>
+          <CardDescription>{t("Désactiver l'accès des utilisateurs pour maintenance")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center space-x-2">
@@ -382,18 +384,18 @@ export default function SystemConfigPage() {
               onCheckedChange={(checked) => handleInputChange("maintenanceMode", checked)}
             />
             <Label htmlFor="maintenance-mode" className="cursor-pointer">
-              Activer le mode maintenance
+              {t("Activer le mode maintenance")}
             </Label>
           </div>
 
           {config.maintenanceMode && (
             <div>
-              <Label htmlFor="maintenance-msg">Message de Maintenance</Label>
+              <Label htmlFor="maintenance-msg">{t("Message de Maintenance")}</Label>
               <Textarea
                 id="maintenance-msg"
                 value={config.maintenanceMessage}
                 onChange={(e) => handleInputChange("maintenanceMessage", e.target.value)}
-                placeholder="Le système est actuellement en maintenance..."
+                placeholder={t("Le système est actuellement en maintenance...")}
                 className="mt-2"
               />
             </div>
@@ -404,15 +406,15 @@ export default function SystemConfigPage() {
       {/* System Info */}
       <Card>
         <CardHeader>
-          <CardTitle>Informations Système</CardTitle>
+          <CardTitle>{t("Informations Système")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <div className="flex justify-between">
-            <span className="text-gray-600">Version:</span>
+            <span className="text-gray-600">{t("Version:")}</span>
             <span className="font-semibold">{config.version}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Dernière mise à jour:</span>
+            <span className="text-gray-600">{t("Dernière mise à jour:")}</span>
             <span className="font-semibold">{new Date(config.lastUpdated).toLocaleString()}</span>
           </div>
         </CardContent>
@@ -424,14 +426,14 @@ export default function SystemConfigPage() {
           variant="outline"
           onClick={() => navigate("/settings/system-settings/list")}
         >
-          Annuler
+          {t("Annuler")}
         </Button>
         <Button
           onClick={handleSave}
           disabled={saving}
         >
           {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-          Sauvegarder les paramètres
+          {t("Sauvegarder les paramètres")}
         </Button>
       </div>
     </div>

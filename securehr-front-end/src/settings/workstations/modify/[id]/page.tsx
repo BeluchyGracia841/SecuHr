@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Link, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -35,6 +36,7 @@ const emptyForm: EditableFields = {
 }
 
 export default function ModifyWorkStationPage() {
+  const { t } = useTranslation(["settings", "common"])
   const { id: stationId } = useParams<{ id?: string }>()
 
   const [loading, setLoading] = useState(true)
@@ -74,7 +76,7 @@ export default function ModifyWorkStationPage() {
         }
       } catch (err: any) {
         if (!cancelled) {
-          setApiError(err.response?.data?.message ?? "Poste de travail non trouvé")
+          setApiError(err.response?.data?.message ?? t("Poste de travail non trouvé"))
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -130,7 +132,7 @@ export default function ModifyWorkStationPage() {
       setStation(updated)
       setIsEditing(false)
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du poste de travail")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du poste de travail"))
     } finally {
       setSaving(false)
     }
@@ -149,10 +151,10 @@ export default function ModifyWorkStationPage() {
   if (!station) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
-        <p className="text-red-500">{apiError ?? "Poste de travail non trouvé"}</p>
+        <p className="text-red-500">{apiError ?? t("Poste de travail non trouvé")}</p>
         <Link to="/settings/workstations/list">
           <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-            Retour à la liste
+            {t("Retour à la liste")}
           </Button>
         </Link>
       </div>
@@ -165,13 +167,13 @@ export default function ModifyWorkStationPage() {
         <div className="bg-white rounded-lg shadow max-w-4xl w-full">
           <div className="p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-semibold text-[#111827]">Détails du Poste de Travail</h2>
+              <h2 className="text-xl font-semibold text-[#111827]">{t("Détails du Poste de Travail")}</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
                 disabled={saving}
                 className={isEditing ? "bg-[#ff6600] hover:bg-[#e55a00] text-white" : "bg-gray-300 text-gray-700"}
               >
-                {saving ? "Sauvegarde..." : isEditing ? "Sauvegarde" : "Modifie Poste"}
+                {saving ? t("Sauvegarde...") : isEditing ? t("Sauvegarde") : t("Modifie Poste")}
               </Button>
             </div>
 
@@ -180,13 +182,13 @@ export default function ModifyWorkStationPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Code du Poste</label>
-                  <Input placeholder="Code" value={station.scode} disabled className="bg-gray-100 cursor-not-allowed" />
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Code du Poste")}</label>
+                  <Input placeholder={t("Code")} value={station.scode} disabled className="bg-gray-100 cursor-not-allowed" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Poste</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Nom du Poste")}</label>
                   <Input
-                    placeholder="Nom du poste"
+                    placeholder={t("Nom du poste")}
                     value={formData.sname}
                     onChange={(e) => handleInputChange("sname", e.target.value)}
                     disabled={!isEditing}
@@ -197,13 +199,13 @@ export default function ModifyWorkStationPage() {
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#111827]">Contact Principal</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">{t("Contact Principal")}</h3>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom du Contact</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Nom du Contact")}</label>
                   <Input
-                    placeholder="Nom complet"
+                    placeholder={t("Nom complet")}
                     value={formData.scontactName}
                     onChange={(e) => handleInputChange("scontactName", e.target.value)}
                     disabled={!isEditing}
@@ -211,7 +213,7 @@ export default function ModifyWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Titre/Fonction</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Titre/Fonction")}</label>
                   <Select
                     value={formData.scontactTitle}
                     onValueChange={(value) => isEditing && handleInputChange("scontactTitle", value)}
@@ -223,7 +225,7 @@ export default function ModifyWorkStationPage() {
                     <SelectContent>
                       {functions.map((func) => (
                         <SelectItem key={func} value={func}>
-                          {func}
+                          {t(func)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -233,9 +235,9 @@ export default function ModifyWorkStationPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Téléphone</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Téléphone")}</label>
                   <Input
-                    placeholder="Téléphone"
+                    placeholder={t("Téléphone")}
                     value={formData.scontactPhone}
                     onChange={(e) => handleInputChange("scontactPhone", e.target.value)}
                     disabled={!isEditing}
@@ -243,9 +245,9 @@ export default function ModifyWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Email</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Email")}</label>
                   <Input
-                    placeholder="Email"
+                    placeholder={t("Email")}
                     value={formData.scontactEmail}
                     onChange={(e) => handleInputChange("scontactEmail", e.target.value)}
                     disabled={!isEditing}
@@ -256,7 +258,7 @@ export default function ModifyWorkStationPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Date d'Ouverture</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date d'Ouverture")}</label>
                   <Input
                     type="date"
                     value={formData.sopenDate}
@@ -265,7 +267,7 @@ export default function ModifyWorkStationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Statut")}</label>
                   <Select
                     value={formData.status}
                     onValueChange={(value) => isEditing && handleInputChange("status", value as "Actif" | "Inactif")}
@@ -275,8 +277,8 @@ export default function ModifyWorkStationPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Actif">Actif</SelectItem>
-                      <SelectItem value="Inactif">Inactif</SelectItem>
+                      <SelectItem value="Actif">{t("Actif")}</SelectItem>
+                      <SelectItem value="Inactif">{t("Inactif")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -285,24 +287,24 @@ export default function ModifyWorkStationPage() {
               <hr className="my-4" />
 
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-sm font-semibold text-[#111827]">Adresse du Poste</h3>
+                <h3 className="text-sm font-semibold text-[#111827]">{t("Adresse du Poste")}</h3>
                 <Link to={`/settings/workstations/modify/${stationId ?? ""}/adddress`}>
                   <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-                    Modifie Adresse
+                    {t("Modifie Adresse")}
                   </Button>
                 </Link>
               </div>
               <p className="text-sm text-gray-600">
-                {station.saddress ?? station.address?.completeAddress ?? "Aucune adresse attachée."}
+                {station.saddress ?? station.address?.completeAddress ?? t("Aucune adresse attachée.")}
               </p>
 
               <hr className="my-4" />
 
-              <h3 className="text-sm font-semibold text-[#111827]">Agents et Employés Assignés</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">{t("Agents et Employés Assignés")}</h3>
               <p className="text-sm text-gray-600">
                 {employeeCount !== null
-                  ? `${employeeCount} employé(s) affecté(s) à ce poste.`
-                  : "Nombre d'employés affectés indisponible."}
+                  ? t("{{count}} employé(s) affecté(s) à ce poste.", { count: employeeCount })
+                  : t("Nombre d'employés affectés indisponible.")}
               </p>
               {/* TODO: le backend n'expose pas encore de liste des employés affectés à un
                   poste (GET /Station/{code}/employee-count ne renvoie qu'un total). Quand un
@@ -313,7 +315,7 @@ export default function ModifyWorkStationPage() {
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to="/settings/workstations/list">
               <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-                Sortie
+                {t("Sortie")}
               </Button>
             </Link>
           </div>

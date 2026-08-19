@@ -26,8 +26,10 @@ import {
 } from "@/service/communication-service"
 import { getBranches, type Branch } from "@/service/branch-service"
 import { authService } from "@/service/auth-service"
+import { useTranslation } from "react-i18next"
 
 export default function AnnouncementsPage() {
+  const { t } = useTranslation(["communication", "common"])
   const navigate = useNavigate()
   const canManage = authService.getCurrentUser()?.userRole !== "user"
 
@@ -54,7 +56,7 @@ export default function AnnouncementsPage() {
       setAnnouncements(data)
     } catch (err) {
       console.error("Announcements load error:", err)
-      setError("Impossible de charger les annonces.")
+      setError(t("Impossible de charger les annonces."))
     } finally {
       setLoading(false)
     }
@@ -74,7 +76,7 @@ export default function AnnouncementsPage() {
 
   const handleCreate = async () => {
     if (!form.title.trim() || !form.body.trim()) {
-      setComposeError("Veuillez indiquer un titre et un contenu.")
+      setComposeError(t("Veuillez indiquer un titre et un contenu."))
       return
     }
     try {
@@ -90,7 +92,7 @@ export default function AnnouncementsPage() {
       await loadAnnouncements()
     } catch (err) {
       console.error("Create announcement error:", err)
-      setComposeError("Erreur lors de la publication de l'annonce.")
+      setComposeError(t("Erreur lors de la publication de l'annonce."))
     } finally {
       setSaving(false)
     }
@@ -106,7 +108,7 @@ export default function AnnouncementsPage() {
   }
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Supprimer cette annonce ? Cette action est irréversible.")) return
+    if (!window.confirm(t("Supprimer cette annonce ? Cette action est irréversible."))) return
     try {
       await deleteAnnouncement(id)
       await loadAnnouncements()

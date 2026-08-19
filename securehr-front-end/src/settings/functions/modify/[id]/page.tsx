@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { getFunctionById, updateFunction } from "@/service/function-service"
 
 export default function ModifyFunctionPage() {
+  const { t } = useTranslation(["settings", "common"])
 
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -35,7 +37,7 @@ export default function ModifyFunctionPage() {
           funcDescrip: func.funcDescrip,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement de la fonction"))
+      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de la fonction")))
       .finally(() => setLoading(false))
   }, [funcCode])
 
@@ -83,7 +85,7 @@ export default function ModifyFunctionPage() {
       setIsEditing(false)
       navigate("/settings/functions/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour de la fonction")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour de la fonction"))
     } finally {
       setSaving(false)
     }
@@ -98,25 +100,25 @@ export default function ModifyFunctionPage() {
 
       <main className="container mx-auto px-6 py-8">
         <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-sm border p-8">
-          <h2 className="text-2xl font-semibold text-[#111827] mb-6">Modifier la Fonction</h2>
+          <h2 className="text-2xl font-semibold text-[#111827] mb-6">{t("Modifier la Fonction")}</h2>
 
           {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
           {loading ? (
-            <p className="text-sm text-muted-foreground">Chargement...</p>
+            <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
           ) : (
           <>
           <div className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="funcCode" className="text-[#111827] font-medium">
-                Code
+                {t("Code")}
               </Label>
               <Input id="funcCode" name="funcCode" value={formData.funcCode} disabled className="bg-gray-100" />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="funcName" className="text-[#111827] font-medium">
-                Nom de la Fonction <span className="text-red-500">*</span>
+                {t("Nom de la Fonction")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="funcName"
@@ -127,12 +129,12 @@ export default function ModifyFunctionPage() {
                 maxLength={80}
                 className={`${!isEditing ? "bg-gray-100" : ""} ${errors.funcName ? "border-red-500" : ""}`}
               />
-              {errors.funcName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.funcName && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="funcDescrip" className="text-[#111827] font-medium">
-                Description <span className="text-red-500">*</span>
+                {t("Description")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="funcDescrip"
@@ -146,24 +148,24 @@ export default function ModifyFunctionPage() {
               />
               <div className="flex justify-between items-center">
                 {errors.funcDescrip && (
-                  <p className="text-sm text-red-500">Ce champ est obligatoire (max 120 caractères)</p>
+                  <p className="text-sm text-red-500">{t("Ce champ est obligatoire (max 120 caractères)")}</p>
                 )}
-                <p className="text-sm text-muted-foreground ml-auto">{formData.funcDescrip.length}/120 caractères</p>
+                <p className="text-sm text-muted-foreground ml-auto">{t("{{n}}/120 caractères", { n: formData.funcDescrip.length })}</p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center justify-end space-x-4 mt-8">
             <Button onClick={handleClose} variant="outline" className="border-[#111827] text-[#111827] bg-transparent">
-              Ferme
+              {t("Ferme")}
             </Button>
             {!isEditing ? (
               <Button onClick={handleModify} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
-                Modifie
+                {t("Modifie")}
               </Button>
             ) : (
               <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
-                {saving ? "Sauvegarde..." : "Sauvegarde"}
+                {saving ? t("Sauvegarde...") : t("Sauvegarde")}
               </Button>
             )}
           </div>

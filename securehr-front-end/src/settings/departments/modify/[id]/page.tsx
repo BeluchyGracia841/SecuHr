@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { getDepartmentById, updateDepartment } from "@/service/department-service"
 
 export default function ModifyDepartmentPage() {
+  const { t } = useTranslation(["settings", "common"])
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const deptCode = Number(id)
@@ -39,7 +41,7 @@ export default function ModifyDepartmentPage() {
           deptLead: dept.deptLead ?? "",
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement du département"))
+      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du département")))
       .finally(() => setLoading(false))
   }, [deptCode])
 
@@ -62,7 +64,7 @@ export default function ModifyDepartmentPage() {
       setIsEditing(false)
       navigate("/settings/departments/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du département")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du département"))
     } finally {
       setSaving(false)
     }
@@ -79,18 +81,18 @@ export default function ModifyDepartmentPage() {
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-[#111827]">
-              Modifier le Département
+              {t("Modifier le Département")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
             {loading ? (
-              <p className="text-sm text-muted-foreground">Chargement...</p>
+              <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
             ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="deptName">
-                  Nom du Département <span className="text-red-500">*</span>
+                  {t("Nom du Département")} <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="deptName"
@@ -102,12 +104,12 @@ export default function ModifyDepartmentPage() {
                   disabled={!isEditing}
                   className={errors.deptName ? "border-red-500" : ""}
                 />
-                {errors.deptName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+                {errors.deptName && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="deptDescrip">
-                  Description <span className="text-red-500">*</span>
+                  {t("Description")} <span className="text-red-500">*</span>
                 </Label>
                 <Textarea
                   id="deptDescrip"
@@ -121,12 +123,12 @@ export default function ModifyDepartmentPage() {
                   rows={4}
                   maxLength={120}
                 />
-                {errors.deptDescrip && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
-                <p className="text-sm text-muted-foreground">{formData.deptDescrip.length}/120 caractères</p>
+                {errors.deptDescrip && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
+                <p className="text-sm text-muted-foreground">{t("{{n}}/120 caractères", { n: formData.deptDescrip.length })}</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="deptLead">Chef de Département</Label>
+                <Label htmlFor="deptLead">{t("Chef de Département")}</Label>
                 <Input
                   id="deptLead"
                   value={formData.deptLead}
@@ -137,7 +139,7 @@ export default function ModifyDepartmentPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="deptStatus">
-                  Statut <span className="text-red-500">*</span>
+                  {t("Statut")} <span className="text-red-500">*</span>
                 </Label>
                 <Select
                   value={formData.deptStatus}
@@ -148,8 +150,8 @@ export default function ModifyDepartmentPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Actif">Actif</SelectItem>
-                    <SelectItem value="Fermé">Fermé</SelectItem>
+                    <SelectItem value="Actif">{t("Actif")}</SelectItem>
+                    <SelectItem value="Fermé">{t("Fermé")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -163,22 +165,22 @@ export default function ModifyDepartmentPage() {
                       className="bg-[#ff6600] hover:bg-[#ff6600]/90"
                     >
                       <Edit className="w-4 h-4 mr-2" />
-                      Modifie
+                      {t("Modifie")}
                     </Button>
                     <Button type="button" variant="outline" onClick={handleClose}>
                       <X className="w-4 h-4 mr-2" />
-                      Ferme
+                      {t("Ferme")}
                     </Button>
                   </>
                 ) : (
                   <>
                     <Button type="button" variant="outline" onClick={handleClose}>
                       <X className="w-4 h-4 mr-2" />
-                      Ferme
+                      {t("Ferme")}
                     </Button>
                     <Button type="submit" disabled={saving} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
                       <Save className="w-4 h-4 mr-2" />
-                      {saving ? "Sauvegarde..." : "Sauvegarde"}
+                      {saving ? t("Sauvegarde...") : t("Sauvegarde")}
                     </Button>
                   </>
                 )}

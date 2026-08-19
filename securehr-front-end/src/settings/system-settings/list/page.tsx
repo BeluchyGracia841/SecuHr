@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { AlertCircle, Settings, Key, Database, FileText, Zap, BarChart3, Shield, ChevronRight, Loader2 } from "lucide-react"
 import { systemSettingsService } from "@/service/system-settings-service"
+import { useTranslation } from "react-i18next"
 
 interface SettingsCategory {
   id: string
@@ -85,6 +86,7 @@ interface SystemHealth {
 }
 
 export default function SystemSettingsListPage() {
+  const { t } = useTranslation(["systemSettings", "common"])
   const navigate = useNavigate()
   const [systemHealth, setSystemHealth] = useState<SystemHealth | null>(null)
   const [loading, setLoading] = useState(true)
@@ -101,7 +103,7 @@ export default function SystemSettingsListPage() {
       setSystemHealth(health)
       setError(null)
     } catch (err) {
-      setError("Erreur lors du chargement de l'état du système")
+      setError(t("Erreur lors du chargement de l'état du système"))
       console.error("System health error:", err)
     } finally {
       setLoading(false)
@@ -124,13 +126,13 @@ export default function SystemSettingsListPage() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "healthy":
-        return "Sain"
+        return t("Sain")
       case "warning":
-        return "Avertissement"
+        return t("Avertissement")
       case "critical":
-        return "Critique"
+        return t("Critique")
       default:
-        return "Inconnu"
+        return t("Inconnu")
     }
   }
 
@@ -143,8 +145,8 @@ export default function SystemSettingsListPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Paramètres Système</h1>
-          <p className="mt-2 text-gray-600">Gérez les paramètres et configurations du système (Super Admin uniquement)</p>
+          <h1 className="text-3xl font-bold text-gray-900">{t("Paramètres Système")}</h1>
+          <p className="mt-2 text-gray-600">{t("Gérez les paramètres et configurations du système (Super Admin uniquement)")}</p>
         </div>
         <Shield className="w-10 h-10 text-red-600" />
       </div>
@@ -154,7 +156,7 @@ export default function SystemSettingsListPage() {
         <Card>
           <CardContent className="pt-6 flex items-center justify-center gap-2 text-gray-500">
             <Loader2 className="w-5 h-5 animate-spin" />
-            <span>Chargement de l'état du système...</span>
+            <span>{t("Chargement de l'état du système...")}</span>
           </CardContent>
         </Card>
       )}
@@ -166,8 +168,8 @@ export default function SystemSettingsListPage() {
               <div className="flex items-center gap-3">
                 <AlertCircle className={`w-6 h-6 ${systemHealth.status === "critical" ? "text-red-600" : systemHealth.status === "warning" ? "text-yellow-600" : "text-green-600"}`} />
                 <div>
-                  <CardTitle>État du Système</CardTitle>
-                  <CardDescription>Informations de santé générale du système</CardDescription>
+                  <CardTitle>{t("État du Système")}</CardTitle>
+                  <CardDescription>{t("Informations de santé générale du système")}</CardDescription>
                 </div>
               </div>
               <Badge className={getStatusColor(systemHealth.status)}>{getStatusLabel(systemHealth.status)}</Badge>
@@ -176,23 +178,23 @@ export default function SystemSettingsListPage() {
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div>
-                <p className="text-sm text-gray-600">Utilisation disque</p>
+                <p className="text-sm text-gray-600">{t("Utilisation disque")}</p>
                 <p className="text-lg font-semibold">{systemHealth.diskUsage}%</p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Utilisation mémoire</p>
+                <p className="text-sm text-gray-600">{t("Utilisation mémoire")}</p>
                 <p className="text-lg font-semibold">{systemHealth.memoryUsage}%</p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Taille BD</p>
+                <p className="text-sm text-gray-600">{t("Taille BD")}</p>
                 <p className="text-lg font-semibold">{systemHealth.databaseSize}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Dernière sauvegarde</p>
+                <p className="text-sm text-gray-600">{t("Dernière sauvegarde")}</p>
                 <p className="text-lg font-semibold">{systemHealth.lastBackup}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Connexions actives</p>
+                <p className="text-sm text-gray-600">{t("Connexions actives")}</p>
                 <p className="text-lg font-semibold">{systemHealth.activeConnections}</p>
               </div>
             </div>
@@ -228,8 +230,8 @@ export default function SystemSettingsListPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <h3 className="text-lg font-semibold text-gray-900">{category.title}</h3>
-                <p className="mt-2 text-sm text-gray-600">{category.description}</p>
+                <h3 className="text-lg font-semibold text-gray-900">{t(category.title)}</h3>
+                <p className="mt-2 text-sm text-gray-600">{t(category.description)}</p>
                 <div className="mt-4 flex justify-end">
                   <Button
                     variant="outline"
@@ -239,7 +241,7 @@ export default function SystemSettingsListPage() {
                       handleNavigate(category.path)
                     }}
                   >
-                    Accéder
+                    {t("Accéder")}
                   </Button>
                 </div>
               </CardContent>
@@ -251,8 +253,8 @@ export default function SystemSettingsListPage() {
       {/* Quick Actions */}
       <Card>
         <CardHeader>
-          <CardTitle>Actions Rapides</CardTitle>
-          <CardDescription>Accès rapide aux tâches courantes</CardDescription>
+          <CardTitle>{t("Actions Rapides")}</CardTitle>
+          <CardDescription>{t("Accès rapide aux tâches courantes")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-3">
@@ -260,25 +262,25 @@ export default function SystemSettingsListPage() {
               variant="outline"
               onClick={() => navigate("/settings/system-settings/system-config")}
             >
-              Configuration générale
+              {t("Configuration générale")}
             </Button>
             <Button
               variant="outline"
               onClick={() => navigate("/settings/system-settings/backup-restore")}
             >
-              Sauvegarder
+              {t("Sauvegarder")}
             </Button>
             <Button
               variant="outline"
               onClick={() => navigate("/settings/system-settings/audit-logs")}
             >
-              Voir audit logs
+              {t("Voir audit logs")}
             </Button>
             <Button
               variant="outline"
               onClick={loadSystemHealth}
             >
-              Rafraîchir santé système
+              {t("Rafraîchir santé système")}
             </Button>
           </div>
         </CardContent>

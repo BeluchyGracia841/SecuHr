@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,6 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import { getLeaves, type Leave } from "@/service/leave-service"
 
 export default function LeavesListPage() {
+    const { t } = useTranslation(["settings", "common"]);
 
     const navigate = useNavigate()
 
@@ -24,7 +26,7 @@ export default function LeavesListPage() {
   useEffect(() => {
     getLeaves()
       .then(setLeaves)
-      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des types de congé"))
+      .catch((err) => setError(err.response?.data?.message ?? t("Erreur lors du chargement des types de congé")))
       .finally(() => setLoading(false))
   }, [])
 
@@ -54,16 +56,16 @@ export default function LeavesListPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-2xl font-bold text-[#111827]">
-                Types de Congé ({filteredLeaves.length})
+                {t("Types de Congé ({{count}})", { count: filteredLeaves.length })}
               </CardTitle>
               <div className="flex items-center space-x-2">
                 <Button onClick={handleNew} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
                   <Plus className="w-4 h-4 mr-2" />
-                  Nouveau
+                  {t("Nouveau")}
                 </Button>
                 <Button onClick={handleExit} variant="outline">
                   <X className="w-4 h-4 mr-2" />
-                  Sortie
+                  {t("Sortie")}
                 </Button>
               </div>
             </div>
@@ -75,7 +77,7 @@ export default function LeavesListPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   type="text"
-                  placeholder="Rechercher un type de congé..."
+                  placeholder={t("Rechercher un type de congé...")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -87,25 +89,25 @@ export default function LeavesListPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-[#111827]">
-                    <TableHead className="text-white">Code</TableHead>
-                    <TableHead className="text-white">Nom du Congé</TableHead>
-                    <TableHead className="text-white">Description</TableHead>
-                    <TableHead className="text-white">Durée (jours/an)</TableHead>
-                    <TableHead className="text-white">Couverture Salariale</TableHead>
-                    <TableHead className="text-white text-right">Action</TableHead>
+                    <TableHead className="text-white">{t("Code")}</TableHead>
+                    <TableHead className="text-white">{t("Nom du Congé")}</TableHead>
+                    <TableHead className="text-white">{t("Description")}</TableHead>
+                    <TableHead className="text-white">{t("Durée (jours/an)")}</TableHead>
+                    <TableHead className="text-white">{t("Couverture Salariale")}</TableHead>
+                    <TableHead className="text-white text-right">{t("Action")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {loading ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                        Chargement...
+                        {t("Chargement...")}
                       </TableCell>
                     </TableRow>
                   ) : filteredLeaves.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                        Aucun type de congé trouvé
+                        {t("Aucun type de congé trouvé")}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -133,7 +135,7 @@ export default function LeavesListPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(leave.lvCode)}>Edit</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleEdit(leave.lvCode)}>{t("Edit")}</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>

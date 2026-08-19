@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -29,6 +30,7 @@ const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"];
 type VehicleFormData = Omit<Vehicle, "created_at" | "updated_at">;
 
 export default function VehicleForm() {
+  const { t } = useTranslation(["inventory", "common"]);
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditing = !!id;
@@ -63,7 +65,7 @@ export default function VehicleForm() {
       setFormData(vehicle);
     } catch (error) {
       console.error("Error loading vehicle:", error);
-      setErrors({ general: "Erreur lors du chargement du véhicule" });
+      setErrors({ general: t("Erreur lors du chargement du véhicule") });
     } finally {
       setIsLoading(false);
     }
@@ -73,38 +75,38 @@ export default function VehicleForm() {
     const newErrors: Record<string, string> = {};
 
     if (!formData.vh_vin.trim()) {
-      newErrors.vh_vin = "Le VIN est requis";
+      newErrors.vh_vin = t("Le VIN est requis");
     } else if (formData.vh_vin.trim().length !== 17) {
-      newErrors.vh_vin = "Le VIN doit contenir exactement 17 caractères";
+      newErrors.vh_vin = t("Le VIN doit contenir exactement 17 caractères");
     }
     if (!formData.vh_engineserie.trim()) {
-      newErrors.vh_engineserie = "Le numéro de moteur est requis";
+      newErrors.vh_engineserie = t("Le numéro de moteur est requis");
     } else if (formData.vh_engineserie.trim().length > 8) {
       newErrors.vh_engineserie =
-        "Le numéro de moteur ne peut pas dépasser 8 caractères";
+        t("Le numéro de moteur ne peut pas dépasser 8 caractères");
     }
     if (!formData.vh_mark.trim()) {
-      newErrors.vh_mark = "La marque est requise";
+      newErrors.vh_mark = t("La marque est requise");
     } else if (formData.vh_mark.trim().length > 20) {
-      newErrors.vh_mark = "La marque ne peut pas dépasser 20 caractères";
+      newErrors.vh_mark = t("La marque ne peut pas dépasser 20 caractères");
     }
     if (!formData.vh_model.trim()) {
-      newErrors.vh_model = "Le modèle est requis";
+      newErrors.vh_model = t("Le modèle est requis");
     } else if (formData.vh_model.trim().length > 20) {
-      newErrors.vh_model = "Le modèle ne peut pas dépasser 20 caractères";
+      newErrors.vh_model = t("Le modèle ne peut pas dépasser 20 caractères");
     }
     if (!formData.vh_year) {
-      newErrors.vh_year = "L'année est requise";
+      newErrors.vh_year = t("L'année est requise");
     }
     if (!formData.vh_power.trim()) {
-      newErrors.vh_power = "La puissance est requise";
+      newErrors.vh_power = t("La puissance est requise");
     } else if (formData.vh_power.trim().length > 10) {
-      newErrors.vh_power = "La puissance ne peut pas dépasser 10 caractères";
+      newErrors.vh_power = t("La puissance ne peut pas dépasser 10 caractères");
     }
     if (!formData.vh_color.trim()) {
-      newErrors.vh_color = "La couleur est requise";
+      newErrors.vh_color = t("La couleur est requise");
     } else if (formData.vh_color.trim().length > 15) {
-      newErrors.vh_color = "La couleur ne peut pas dépasser 15 caractères";
+      newErrors.vh_color = t("La couleur ne peut pas dépasser 15 caractères");
     }
 
     setErrors(newErrors);
@@ -147,7 +149,7 @@ export default function VehicleForm() {
       }
 
       setErrors({
-        general: message || "Erreur lors de la sauvegarde du véhicule",
+        general: message || t("Erreur lors de la sauvegarde du véhicule"),
       });
     } finally {
       setIsSaving(false);
@@ -180,11 +182,11 @@ export default function VehicleForm() {
     <div className="space-y-6 p-6">
       <div>
         <h1 className="text-2xl font-bold">
-          {isEditing ? "Modifier le Véhicule" : "Ajouter un Véhicule"}
+          {isEditing ? t("Modifier le Véhicule") : t("Ajouter un Véhicule")}
         </h1>
         <p className="text-gray-600">
-          Remplissez tous les champs requis pour{" "}
-          {isEditing ? "mettre à jour" : "créer"} un véhicule
+          {t("Remplissez tous les champs requis pour")}{" "}
+          {isEditing ? t("mettre à jour") : t("créer")} {t("un véhicule")}
         </p>
       </div>
 
@@ -214,7 +216,7 @@ export default function VehicleForm() {
                 className={errors.vh_vin ? "border-red-500" : ""}
               />
               <p className="text-xs text-gray-500">
-                {formData.vh_vin.length}/17 caractères
+                {formData.vh_vin.length}/17 {t("caractères")}
               </p>
               {errors.vh_vin && (
                 <p className="text-sm text-red-500">{errors.vh_vin}</p>
@@ -224,7 +226,7 @@ export default function VehicleForm() {
             {/* Numéro de Moteur */}
             <div className="space-y-2">
               <Label htmlFor="vh_engineserie" className="required">
-                Numéro de Moteur *
+                {t("Numéro de Moteur")} *
               </Label>
               <Input
                 id="vh_engineserie"
@@ -244,7 +246,7 @@ export default function VehicleForm() {
             {/* Marque */}
             <div className="space-y-2">
               <Label htmlFor="vh_mark" className="required">
-                Marque *
+                {t("Marque")} *
               </Label>
               <Input
                 id="vh_mark"
@@ -262,7 +264,7 @@ export default function VehicleForm() {
             {/* Modèle */}
             <div className="space-y-2">
               <Label htmlFor="vh_model" className="required">
-                Modèle *
+                {t("Modèle")} *
               </Label>
               <Input
                 id="vh_model"
@@ -280,7 +282,7 @@ export default function VehicleForm() {
             {/* Année */}
             <div className="space-y-2">
               <Label htmlFor="vh_year" className="required">
-                Année *
+                {t("Année")} *
               </Label>
               <Input
                 id="vh_year"
@@ -301,7 +303,7 @@ export default function VehicleForm() {
             {/* Puissance */}
             <div className="space-y-2">
               <Label htmlFor="vh_power" className="required">
-                Puissance *
+                {t("Puissance")} *
               </Label>
               <Input
                 id="vh_power"
@@ -319,7 +321,7 @@ export default function VehicleForm() {
             {/* Couleur */}
             <div className="space-y-2">
               <Label htmlFor="vh_color" className="required">
-                Couleur *
+                {t("Couleur")} *
               </Label>
               <Input
                 id="vh_color"
@@ -337,7 +339,7 @@ export default function VehicleForm() {
             {/* Type */}
             <div className="space-y-2">
               <Label htmlFor="vh_type" className="required">
-                Type *
+                {t("Type")} *
               </Label>
               <Select
                 value={formData.vh_type}
@@ -351,7 +353,7 @@ export default function VehicleForm() {
                 <SelectContent>
                   {VEHICLE_TYPES.map((type) => (
                     <SelectItem key={type} value={type}>
-                      {type}
+                      {t(type)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -360,7 +362,7 @@ export default function VehicleForm() {
 
             {/* État */}
             <div className="space-y-2">
-              <Label htmlFor="vh_condition">État</Label>
+              <Label htmlFor="vh_condition">{t("État")}</Label>
               <Select
                 value={formData.vh_condition}
                 onValueChange={(value: any) =>
@@ -373,7 +375,7 @@ export default function VehicleForm() {
                 <SelectContent>
                   {CONDITIONS.map((cond) => (
                     <SelectItem key={cond} value={cond}>
-                      {cond}
+                      {t(cond)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -382,7 +384,7 @@ export default function VehicleForm() {
 
             {/* Statut */}
             <div className="space-y-2">
-              <Label htmlFor="vh_status">Statut</Label>
+              <Label htmlFor="vh_status">{t("Statut")}</Label>
               <Select
                 value={formData.vh_status}
                 onValueChange={(value: any) =>
@@ -395,7 +397,7 @@ export default function VehicleForm() {
                 <SelectContent>
                   {STATUSES.map((status) => (
                     <SelectItem key={status} value={status}>
-                      {status}
+                      {t(status)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -409,10 +411,10 @@ export default function VehicleForm() {
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Sauvegarde en cours...
+                  {t("Sauvegarde en cours...")}
                 </>
               ) : (
-                <>{isEditing ? "Mettre à jour" : "Créer"}</>
+                <>{isEditing ? t("Mettre à jour") : t("Créer")}</>
               )}
             </Button>
             <Button
@@ -420,7 +422,7 @@ export default function VehicleForm() {
               variant="outline"
               onClick={() => navigate("/inventory/vehicles/list")}
             >
-              Annuler
+              {t("Annuler")}
             </Button>
           </div>
         </form>

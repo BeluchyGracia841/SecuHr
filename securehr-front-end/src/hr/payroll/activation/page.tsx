@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -27,6 +28,7 @@ interface ActivationState {
 // Ce volet de la page reste donc vide tant que cet endpoint n'existe pas côté
 // backend, plutôt que d'afficher de fausses données.
 export default function ActivationPage() {
+  const { t } = useTranslation(["hrPayroll", "common"]);
   const navigate = useNavigate();
   const [payrolls, setPayrolls] = useState<Payroll[]>([]);
   const [loadingPayrolls, setLoadingPayrolls] = useState(true);
@@ -42,7 +44,7 @@ export default function ActivationPage() {
     payrollService
       .getPayrolls()
       .then(setPayrolls)
-      .catch(() => setState((prev) => ({ ...prev, error: "Erreur lors du chargement des paies" })))
+      .catch(() => setState((prev) => ({ ...prev, error: t("Erreur lors du chargement des paies") })))
       .finally(() => setLoadingPayrolls(false));
   }, []);
 
@@ -82,13 +84,15 @@ export default function ActivationPage() {
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        message: `${selectedPayroll.pyr_name} a été réactivée avec succès.`,
+        message: t("{{name}} a été réactivée avec succès.", {
+          name: selectedPayroll.pyr_name,
+        }),
       }));
     } catch (err: any) {
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        error: err.response?.data?.message ?? "Erreur lors de la réactivation",
+        error: err.response?.data?.message ?? t("Erreur lors de la réactivation"),
       }));
     }
   };
@@ -104,13 +108,15 @@ export default function ActivationPage() {
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        message: `${selectedPayroll.pyr_name} a été désactivée/postée avec succès.`,
+        message: t("{{name}} a été désactivée/postée avec succès.", {
+          name: selectedPayroll.pyr_name,
+        }),
       }));
     } catch (err: any) {
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        error: err.response?.data?.message ?? "Erreur lors de la finalisation",
+        error: err.response?.data?.message ?? t("Erreur lors de la finalisation"),
       }));
     }
   };
@@ -139,18 +145,17 @@ export default function ActivationPage() {
       <Card className="w-full max-w-lg border-gray-300">
         <div className="p-8">
           <h1 className="text-2xl font-bold text-[#111827] mb-2">
-            Activation d'Horaire ou de Paie
+            {t("Activation d'Horaire ou de Paie")}
           </h1>
           <p className="text-gray-600 mb-6">
-            Gérez l'activation et la désactivation des paies et des horaires de
-            travail
+            {t("Gérez l'activation et la désactivation des paies et des horaires de travail")}
           </p>
 
           <div className="space-y-6">
             {/* Type Selection */}
             <div className="space-y-2">
               <label className="text-sm font-semibold text-[#111827]">
-                Type à activer/désactiver
+                {t("Type à activer/désactiver")}
               </label>
               <Select
                 value={state.activationType}
@@ -160,9 +165,9 @@ export default function ActivationPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Aucun">Aucun</SelectItem>
-                  <SelectItem value="Présence">Présence</SelectItem>
-                  <SelectItem value="Paie">Paie</SelectItem>
+                  <SelectItem value="Aucun">{t("Aucun")}</SelectItem>
+                  <SelectItem value="Présence">{t("Présence")}</SelectItem>
+                  <SelectItem value="Paie">{t("Paie")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -171,10 +176,10 @@ export default function ActivationPage() {
             {state.activationType !== "Aucun" && (
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-[#111827]">
-                  Sélectionner{" "}
+                  {t("Sélectionner")}{" "}
                   {state.activationType === "Présence"
-                    ? "un horaire"
-                    : "une paie"}
+                    ? t("un horaire")
+                    : t("une paie")}
                 </label>
                 <Select
                   value={state.selectedItem || "none"}
@@ -183,10 +188,10 @@ export default function ActivationPage() {
                   }
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Spécifier" />
+                    <SelectValue placeholder={t("Spécifier")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Spécifier</SelectItem>
+                    <SelectItem value="none">{t("Spécifier")}</SelectItem>
                     {getAvailableItems().map((item: Payroll) => (
                       <SelectItem key={item.pyr_code} value={item.pyr_code}>
                         {item.pyr_name}
@@ -199,14 +204,14 @@ export default function ActivationPage() {
                   <Alert className="bg-yellow-50 border-yellow-200">
                     <AlertCircle className="h-4 w-4 text-yellow-600" />
                     <AlertDescription className="text-yellow-700">
-                      Cette fonctionnalité nécessite un endpoint backend qui
-                      n'existe pas encore (gestion des horaires de présence
-                      activables).
+                      {t(
+                        "Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore (gestion des horaires de présence activables).",
+                      )}
                     </AlertDescription>
                   </Alert>
                 )}
                 {state.activationType === "Paie" && loadingPayrolls && (
-                  <p className="text-sm text-muted-foreground">Chargement des paies...</p>
+                  <p className="text-sm text-muted-foreground">{t("Chargement des paies...")}</p>
                 )}
               </div>
             )}
@@ -233,19 +238,19 @@ export default function ActivationPage() {
             {state.activationType === "Paie" && selectedPayroll && (
               <div className="p-4 bg-amber-50 rounded border border-amber-200">
                 <h4 className="font-semibold text-amber-900 mb-2">
-                  Statut Actuel
+                  {t("Statut Actuel")}
                 </h4>
                 <div className="space-y-2 text-sm text-amber-800">
                   <p>
-                    <span className="font-medium">Paie:</span>{" "}
+                    <span className="font-medium">{t("Paie:")}</span>{" "}
                     {selectedPayroll.pyr_name}
                   </p>
                   <p>
-                    <span className="font-medium">Code:</span>{" "}
+                    <span className="font-medium">{t("Code:")}</span>{" "}
                     {selectedPayroll.pyr_code}
                   </p>
                   <p>
-                    <span className="font-medium">Statut:</span>{" "}
+                    <span className="font-medium">{t("Statut:")}</span>{" "}
                     <span
                       className={`px-2 py-1 rounded text-xs font-semibold ${
                         selectedPayroll.pyr_status === "En cours"
@@ -267,7 +272,7 @@ export default function ActivationPage() {
                 variant="outline"
                 className="text-[#111827]"
               >
-                Ignore
+                {t("Ignore")}
               </Button>
               <Button
                 onClick={handleActivate}
@@ -281,7 +286,7 @@ export default function ActivationPage() {
                 {state.isLoading && (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 )}
-                Active
+                {t("Active")}
               </Button>
               <Button
                 onClick={handleDeactivate}
@@ -295,25 +300,25 @@ export default function ActivationPage() {
                 {state.isLoading && (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 )}
-                Désactive
+                {t("Désactive")}
               </Button>
             </div>
           </div>
 
           {/* Information Section */}
           <div className="mt-8 pt-6 border-t border-gray-200">
-            <h4 className="font-semibold text-[#111827] mb-3">Information</h4>
+            <h4 className="font-semibold text-[#111827] mb-3">{t("Information")}</h4>
             <ul className="text-sm text-gray-600 space-y-2 list-disc list-inside">
               <li>
-                <strong>Présence:</strong> Réactive les horaires pour
-                modification (non disponible - endpoint backend manquant)
+                <strong>{t("Présence:")}</strong>{" "}
+                {t("Réactive les horaires pour modification (non disponible - endpoint backend manquant)")}
               </li>
               <li>
-                <strong>Paie:</strong> Bascule le statut entre "En cours" et
-                "Finalisée"
+                <strong>{t("Paie:")}</strong>{" "}
+                {t('Bascule le statut entre "En cours" et "Finalisée"')}
               </li>
-              <li>L'activation rendra les données modifiables</li>
-              <li>La désactivation finalisera et verrouillera les données</li>
+              <li>{t("L'activation rendra les données modifiables")}</li>
+              <li>{t("La désactivation finalisera et verrouillera les données")}</li>
             </ul>
           </div>
         </div>

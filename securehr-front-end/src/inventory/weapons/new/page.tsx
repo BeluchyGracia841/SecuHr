@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -17,6 +18,7 @@ const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"]
 interface WeaponFormData extends Omit<Weapon, "created_at" | "updated_at"> {}
 
 export default function WeaponForm() {
+  const { t } = useTranslation(["inventory", "common"])
   const navigate = useNavigate()
   const { id } = useParams()
   const isEditing = !!id
@@ -49,7 +51,7 @@ export default function WeaponForm() {
       setFormData(weapon)
     } catch (error) {
       console.error("Error loading weapon:", error)
-      setErrors({ general: "Erreur lors du chargement de l'arme" })
+      setErrors({ general: t("Erreur lors du chargement de l'arme") })
     } finally {
       setIsLoading(false)
     }
@@ -59,19 +61,19 @@ export default function WeaponForm() {
     const newErrors: Record<string, string> = {}
 
     if (!formData.wp_serie.trim()) {
-      newErrors.wp_serie = "Le numéro de série est requis"
+      newErrors.wp_serie = t("Le numéro de série est requis")
     }
     if (!formData.wp_mark.trim()) {
-      newErrors.wp_mark = "La marque est requise"
+      newErrors.wp_mark = t("La marque est requise")
     }
     if (!formData.wp_model.trim()) {
-      newErrors.wp_model = "Le modèle est requis"
+      newErrors.wp_model = t("Le modèle est requis")
     }
     if (!formData.wp_caliber) {
-      newErrors.wp_caliber = "Le calibre est requis"
+      newErrors.wp_caliber = t("Le calibre est requis")
     }
     if (!formData.wp_type) {
-      newErrors.wp_type = "Le type est requis"
+      newErrors.wp_type = t("Le type est requis")
     }
 
     setErrors(newErrors)
@@ -95,7 +97,7 @@ export default function WeaponForm() {
       navigate("/inventory/weapons/list")
     } catch (error) {
       console.error("Error saving weapon:", error)
-      setErrors({ general: "Erreur lors de la sauvegarde de l'arme" })
+      setErrors({ general: t("Erreur lors de la sauvegarde de l'arme") })
     } finally {
       setIsSaving(false)
     }
@@ -127,8 +129,8 @@ export default function WeaponForm() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold">{isEditing ? "Modifier l'Arme" : "Ajouter une Arme"}</h1>
-        <p className="text-gray-600">Remplissez tous les champs requis pour {isEditing ? "mettre à jour" : "créer"} une arme</p>
+        <h1 className="text-2xl font-bold">{isEditing ? t("Modifier l'Arme") : t("Ajouter une Arme")}</h1>
+        <p className="text-gray-600">{t("Remplissez tous les champs requis pour")} {isEditing ? t("mettre à jour") : t("créer")} {t("une arme")}</p>
       </div>
 
       <Card className="p-8 max-w-2xl">
@@ -139,7 +141,7 @@ export default function WeaponForm() {
             {/* Numéro de Série */}
             <div className="space-y-2">
               <Label htmlFor="wp_serie" className="required">
-                Numéro de Série *
+                {t("Numéro de Série")} *
               </Label>
               <Input
                 id="wp_serie"
@@ -155,7 +157,7 @@ export default function WeaponForm() {
             {/* Marque */}
             <div className="space-y-2">
               <Label htmlFor="wp_mark" className="required">
-                Marque *
+                {t("Marque")} *
               </Label>
               <Input
                 id="wp_mark"
@@ -170,7 +172,7 @@ export default function WeaponForm() {
             {/* Modèle */}
             <div className="space-y-2">
               <Label htmlFor="wp_model" className="required">
-                Modèle *
+                {t("Modèle")} *
               </Label>
               <Input
                 id="wp_model"
@@ -185,16 +187,16 @@ export default function WeaponForm() {
             {/* Calibre */}
             <div className="space-y-2">
               <Label htmlFor="wp_caliber" className="required">
-                Calibre *
+                {t("Calibre")} *
               </Label>
               <Select value={formData.wp_caliber} onValueChange={(value) => handleInputChange("wp_caliber", value)} disabled={!isEditable}>
                 <SelectTrigger id="wp_caliber" className={errors.wp_caliber ? "border-red-500" : ""}>
-                  <SelectValue placeholder="Sélectionner un calibre" />
+                  <SelectValue placeholder={t("Sélectionner un calibre")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CALIBERS.map((caliber) => (
                     <SelectItem key={caliber} value={caliber}>
-                      {caliber}
+                      {t(caliber)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -205,7 +207,7 @@ export default function WeaponForm() {
             {/* Type */}
             <div className="space-y-2">
               <Label htmlFor="wp_type" className="required">
-                Type *
+                {t("Type")} *
               </Label>
               <Select value={formData.wp_type} onValueChange={(value: any) => handleInputChange("wp_type", value)} disabled={!isEditable}>
                 <SelectTrigger id="wp_type" className={errors.wp_type ? "border-red-500" : ""}>
@@ -214,7 +216,7 @@ export default function WeaponForm() {
                 <SelectContent>
                   {WEAPON_TYPES.map((type) => (
                     <SelectItem key={type} value={type}>
-                      {type}
+                      {t(type)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -224,7 +226,7 @@ export default function WeaponForm() {
 
             {/* État */}
             <div className="space-y-2">
-              <Label htmlFor="wp_condition">État</Label>
+              <Label htmlFor="wp_condition">{t("État")}</Label>
               <Select value={formData.wp_condition} onValueChange={(value: any) => handleInputChange("wp_condition", value)} disabled={!isEditable}>
                 <SelectTrigger id="wp_condition">
                   <SelectValue />
@@ -232,7 +234,7 @@ export default function WeaponForm() {
                 <SelectContent>
                   {CONDITIONS.map((condition) => (
                     <SelectItem key={condition} value={condition}>
-                      {condition}
+                      {t(condition)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -241,7 +243,7 @@ export default function WeaponForm() {
 
             {/* Statut */}
             <div className="space-y-2">
-              <Label htmlFor="wp_status">Statut</Label>
+              <Label htmlFor="wp_status">{t("Statut")}</Label>
               <Select value={formData.wp_status} onValueChange={(value: any) => handleInputChange("wp_status", value)} disabled={!isEditable}>
                 <SelectTrigger id="wp_status">
                   <SelectValue />
@@ -249,7 +251,7 @@ export default function WeaponForm() {
                 <SelectContent>
                   {STATUSES.map((status) => (
                     <SelectItem key={status} value={status}>
-                      {status}
+                      {t(status)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -261,23 +263,23 @@ export default function WeaponForm() {
           <div className="flex flex-wrap items-center gap-4 pt-6">
             {isEditing && !isEditable ? (
               <Button type="button" onClick={() => setIsEditable(true)}>
-                Modifie
+                {t("Modifie")}
               </Button>
             ) : null}
             <Button type="submit" disabled={isSaving || !isEditable}>
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Sauvegarde en cours...
+                  {t("Sauvegarde en cours...")}
                 </>
               ) : (
                 <>
-                  {isEditing ? "Mettre à jour" : "Créer"}
+                  {isEditing ? t("Mettre à jour") : t("Créer")}
                 </>
               )}
             </Button>
             <Button type="button" variant="outline" onClick={() => navigate("/inventory/weapons/list")}>
-              Annuler
+              {t("Annuler")}
             </Button>
           </div>
         </form>

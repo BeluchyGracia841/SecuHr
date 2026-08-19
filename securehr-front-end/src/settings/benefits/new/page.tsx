@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useNavigate} from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { createBenefit } from "@/service/benefit-service"
 
 export default function NewBenefitPage() {
+  const { t } = useTranslation(["settings", "common"])
   const navigate = useNavigate()
   const [formData, setFormData] = useState({
     benefitName: "",
@@ -47,7 +49,7 @@ export default function NewBenefitPage() {
       await createBenefit(formData)
       navigate("/settings/benefits/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la création du bénéfice")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la création du bénéfice"))
     } finally {
       setSaving(false)
     }
@@ -69,63 +71,63 @@ export default function NewBenefitPage() {
           <div className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="benefitName">
-                Nom du Bénéfice <span className="text-red-500">*</span>
+                {t("Nom du Bénéfice")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="benefitName"
                 value={formData.benefitName}
                 onChange={(e) => handleChange("benefitName", e.target.value)}
-                placeholder="Ex: Assurance santé"
+                placeholder={t("Ex: Assurance santé")}
                 maxLength={20}
                 className={errors.benefitName ? "border-red-500" : ""}
               />
-              {errors.benefitName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.benefitName && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="benefitDescrip">
-                Description <span className="text-red-500">*</span>
+                {t("Description")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="benefitDescrip"
                 value={formData.benefitDescrip}
                 onChange={(e) => handleChange("benefitDescrip", e.target.value)}
-                placeholder="Expliquez le but du bénéfice..."
+                placeholder={t("Expliquez le but du bénéfice...")}
                 maxLength={120}
                 rows={3}
                 className={errors.benefitDescrip ? "border-red-500" : ""}
               />
               <div className="flex justify-between text-sm text-muted-foreground">
-                {errors.benefitDescrip && <span className="text-red-500">Ce champ est obligatoire</span>}
+                {errors.benefitDescrip && <span className="text-red-500">{t("Ce champ est obligatoire")}</span>}
                 <span className="ml-auto">{formData.benefitDescrip.length}/120</span>
               </div>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="benefitEligibility">
-                Éligibilité <span className="text-red-500">*</span>
+                {t("Éligibilité")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="benefitEligibility"
                 value={formData.benefitEligibility}
                 onChange={(e) => handleChange("benefitEligibility", e.target.value)}
-                placeholder="Établissez les conditions pour qu'un employé soit éligible..."
+                placeholder={t("Établissez les conditions pour qu'un employé soit éligible...")}
                 maxLength={80}
                 rows={2}
                 className={errors.benefitEligibility ? "border-red-500" : ""}
               />
               <div className="flex justify-between text-sm text-muted-foreground">
-                {errors.benefitEligibility && <span className="text-red-500">Ce champ est obligatoire</span>}
+                {errors.benefitEligibility && <span className="text-red-500">{t("Ce champ est obligatoire")}</span>}
                 <span className="ml-auto">{formData.benefitEligibility.length}/80</span>
               </div>
             </div>
 
             <div className="flex justify-end space-x-4 pt-4">
               <Button onClick={handleCancel} variant="outline">
-                Ignore
+                {t("Ignore")}
               </Button>
               <Button onClick={handleSave} disabled={!isFormValid || saving} className="bg-[#111827] hover:bg-[#111827]/90">
-                {saving ? "Sauvegarde..." : "Sauvegarde"}
+                {saving ? t("Sauvegarde...") : t("Sauvegarde")}
               </Button>
             </div>
           </div>

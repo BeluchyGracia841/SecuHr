@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Loader2, Download, Search, AlertCircle } from "lucide-react"
 import { systemSettingsService, type AuditLog } from "@/service/system-settings-service"
+import { useTranslation } from "react-i18next"
 
 const CATEGORIES = [
   { value: "all", label: "Toutes les catégories" },
@@ -35,6 +36,7 @@ const STATUSES = [
 ]
 
 export default function AuditLogsPage() {
+  const { t } = useTranslation(["systemSettings", "common"])
   const navigate = useNavigate()
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
@@ -58,7 +60,7 @@ export default function AuditLogsPage() {
       })
       setLogs(auditLogs)
     } catch (err) {
-      setError("Erreur lors du chargement des journaux d'audit")
+      setError(t("Erreur lors du chargement des journaux d'audit"))
       console.error("Audit logs load error:", err)
     } finally {
       setLoading(false)
@@ -77,7 +79,7 @@ export default function AuditLogsPage() {
       a.click()
       URL.revokeObjectURL(url)
     } catch (err) {
-      setError("Erreur lors de l'export des journaux d'audit")
+      setError(t("Erreur lors de l'export des journaux d'audit"))
       console.error("Export error:", err)
     } finally {
       setExporting(false)
@@ -112,7 +114,8 @@ export default function AuditLogsPage() {
   }
 
   const getCategoryLabel = (category: string) => {
-    return CATEGORIES.find((c) => c.value === category)?.label || category
+    const label = CATEGORIES.find((c) => c.value === category)?.label
+    return label ? t(label) : category
   }
 
   return (
@@ -128,8 +131,8 @@ export default function AuditLogsPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Journaux d'Audit</h1>
-            <p className="text-gray-600 mt-1">Suivi de toutes les actions du système</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t("Journaux d'Audit")}</h1>
+            <p className="text-gray-600 mt-1">{t("Suivi de toutes les actions du système")}</p>
           </div>
         </div>
         <Button
@@ -138,7 +141,7 @@ export default function AuditLogsPage() {
         >
           {exporting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
           <Download className="w-4 h-4 mr-2" />
-          Exporter
+          {t("Exporter")}
         </Button>
       </div>
 
@@ -155,17 +158,17 @@ export default function AuditLogsPage() {
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>Filtrer les Journaux</CardTitle>
+          <CardTitle>{t("Filtrer les Journaux")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <Label htmlFor="search">Rechercher</Label>
+              <Label htmlFor="search">{t("Rechercher")}</Label>
               <div className="relative mt-2">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   id="search"
-                  placeholder="Action, utilisateur, détails..."
+                  placeholder={t("Action, utilisateur, détails...")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -174,7 +177,7 @@ export default function AuditLogsPage() {
             </div>
 
             <div>
-              <Label htmlFor="category">Catégorie</Label>
+              <Label htmlFor="category">{t("Catégorie")}</Label>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger id="category" className="mt-2">
                   <SelectValue />
@@ -182,7 +185,7 @@ export default function AuditLogsPage() {
                 <SelectContent>
                   {CATEGORIES.map((cat) => (
                     <SelectItem key={cat.value} value={cat.value}>
-                      {cat.label}
+                      {t(cat.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -190,7 +193,7 @@ export default function AuditLogsPage() {
             </div>
 
             <div>
-              <Label htmlFor="status">Statut</Label>
+              <Label htmlFor="status">{t("Statut")}</Label>
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
                 <SelectTrigger id="status" className="mt-2">
                   <SelectValue />
@@ -198,7 +201,7 @@ export default function AuditLogsPage() {
                 <SelectContent>
                   {STATUSES.map((stat) => (
                     <SelectItem key={stat.value} value={stat.value}>
-                      {stat.label}
+                      {t(stat.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -211,7 +214,7 @@ export default function AuditLogsPage() {
                 onClick={loadLogs}
                 className="w-full"
               >
-                Rafraîchir
+                {t("Rafraîchir")}
               </Button>
             </div>
           </div>
@@ -221,8 +224,8 @@ export default function AuditLogsPage() {
       {/* Logs Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Journaux ({filteredLogs.length})</CardTitle>
-          <CardDescription>Résultats de la recherche et du filtrage</CardDescription>
+          <CardTitle>{t("Journaux")} ({filteredLogs.length})</CardTitle>
+          <CardDescription>{t("Résultats de la recherche et du filtrage")}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -231,20 +234,20 @@ export default function AuditLogsPage() {
             </div>
           ) : filteredLogs.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p>Aucun journal correspondant aux critères</p>
+              <p>{t("Aucun journal correspondant aux critères")}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Timestamp</TableHead>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Utilisateur</TableHead>
-                    <TableHead>Catégorie</TableHead>
-                    <TableHead>Détails</TableHead>
+                    <TableHead>{t("Timestamp")}</TableHead>
+                    <TableHead>{t("Action")}</TableHead>
+                    <TableHead>{t("Utilisateur")}</TableHead>
+                    <TableHead>{t("Catégorie")}</TableHead>
+                    <TableHead>{t("Détails")}</TableHead>
                     <TableHead>IP</TableHead>
-                    <TableHead>Statut</TableHead>
+                    <TableHead>{t("Statut")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -266,7 +269,7 @@ export default function AuditLogsPage() {
                       <TableCell className="text-sm font-mono">{log.ipAddress}</TableCell>
                       <TableCell>
                         <Badge className={getStatusBadge(log.status)}>
-                          {log.status === "success" ? "Succès" : "Échec"}
+                          {log.status === "success" ? t("Succès") : t("Échec")}
                         </Badge>
                       </TableCell>
                     </TableRow>
@@ -281,13 +284,13 @@ export default function AuditLogsPage() {
       {/* Info */}
       <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-amber-900">À Propos des Journaux d'Audit</CardTitle>
+          <CardTitle className="text-amber-900">{t("À Propos des Journaux d'Audit")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-amber-800">
-          <p>• Les journaux d'audit enregistrent toutes les actions importantes du système</p>
-          <p>• Conservez les journaux pour des raisons de conformité et de sécurité</p>
-          <p>• Consultez régulièrement les journaux pour détecter les activités suspectes</p>
-          <p>• Les journaux sont conservés selon la politique de rétention du système</p>
+          <p>{t("• Les journaux d'audit enregistrent toutes les actions importantes du système")}</p>
+          <p>{t("• Conservez les journaux pour des raisons de conformité et de sécurité")}</p>
+          <p>{t("• Consultez régulièrement les journaux pour détecter les activités suspectes")}</p>
+          <p>{t("• Les journaux sont conservés selon la politique de rétention du système")}</p>
         </CardContent>
       </Card>
     </div>

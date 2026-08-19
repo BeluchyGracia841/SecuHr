@@ -1,12 +1,14 @@
 
+import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader } from "../../../../components/ui/card"
 import SharedHeader from "../../../../components/primary-header"
 import { Skeleton } from "../../../../components/ui/skeleton"
 
 export default function ModifyLoanLoading() {
+  const { t } = useTranslation(["settings", "common"])
   return (
     <div className="min-h-screen bg-gray-50">
-      <SharedHeader title="Modifier Prêt et Avance sur Salaire" userRole="admin" />
+      <SharedHeader title={t("Modifier Prêt et Avance sur Salaire")} userRole="admin" />
 
       <main className="container mx-auto px-6 py-8">
         <Card className="max-w-3xl mx-auto">

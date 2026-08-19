@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Link, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -34,6 +35,7 @@ const emptyForm: AddressFormData = {
 // le poste n'a pas déjà une SaddressCode : il faudrait que le backend ajoute SaddressCode à
 // UpdateStationDto, ou un endpoint dédié (ex: PATCH /Station/{code}/address).
 export default function ModifyAddressPage() {
+  const { t } = useTranslation(["settings", "common"])
   const { id: stationId } = useParams<{ id?: string }>()
 
   const [loading, setLoading] = useState(true)
@@ -71,15 +73,14 @@ export default function ModifyAddressPage() {
           })
         } else {
           setInfoMessage(
-            "Ce poste n'a pas encore d'adresse liée. Le backend actuel (PUT /Station/{code}) ne " +
-              "permet pas d'assigner une SaddressCode à un poste existant, donc une adresse créée " +
-              "ici ne pourra pas être automatiquement liée à ce poste tant que ce point n'est pas " +
-              "corrigé côté API.",
+            t(
+              "Ce poste n'a pas encore d'adresse liée. Le backend actuel (PUT /Station/{code}) ne permet pas d'assigner une SaddressCode à un poste existant, donc une adresse créée ici ne pourra pas être automatiquement liée à ce poste tant que ce point n'est pas corrigé côté API.",
+            ),
           )
         }
       } catch (err: any) {
         if (!cancelled) {
-          setApiError(err.response?.data?.message ?? "Erreur lors du chargement de l'adresse")
+          setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de l'adresse"))
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -145,13 +146,15 @@ export default function ModifyAddressPage() {
         })
         setAddressCode(created.addressCode)
         setInfoMessage(
-          `Adresse #${created.addressCode} créée, mais non liée au poste (limitation backend : ` +
-            "voir commentaire en haut du fichier).",
+          t(
+            "Adresse #{{code}} créée, mais non liée au poste (limitation backend : voir commentaire en haut du fichier).",
+            { code: created.addressCode },
+          ),
         )
       }
       setIsEditing(false)
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de l'enregistrement de l'adresse")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de l'enregistrement de l'adresse"))
     } finally {
       setSaving(false)
     }
@@ -171,13 +174,13 @@ export default function ModifyAddressPage() {
         <div className="bg-white rounded-lg shadow max-w-2xl">
           <div className="p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-semibold text-[#111827]">Modification d'Adresse</h2>
+              <h2 className="text-xl font-semibold text-[#111827]">{t("Modification d'Adresse")}</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
                 disabled={saving}
                 className={isEditing ? "bg-[#ff6600] hover:bg-[#e55a00] text-white" : "bg-gray-300 text-gray-700"}
               >
-                {saving ? "Sauvegarde..." : isEditing ? "Sauvegarde" : "Modifie"}
+                {saving ? t("Sauvegarde...") : isEditing ? t("Sauvegarde") : t("Modifie")}
               </Button>
             </div>
 
@@ -186,12 +189,12 @@ export default function ModifyAddressPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">Domicilié (Inactif)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">{t("Domicilié (Inactif)")}</label>
                 <Input value={stationName} disabled className="bg-gray-100" />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">Numéro (optionnel)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">{t("Numéro (optionnel)")}</label>
                 <Input
                   value={formData.number}
                   onChange={(e) => handleInputChange("number", e.target.value)}
@@ -201,7 +204,7 @@ export default function ModifyAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">Rue - Ligne 1 *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">{t("Rue - Ligne 1 *")}</label>
                 <Input
                   value={formData.street1}
                   onChange={(e) => handleInputChange("street1", e.target.value)}
@@ -212,7 +215,7 @@ export default function ModifyAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">Rue - Ligne 2 (optionnel)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">{t("Rue - Ligne 2 (optionnel)")}</label>
                 <Input
                   value={formData.street2}
                   onChange={(e) => handleInputChange("street2", e.target.value)}
@@ -223,7 +226,7 @@ export default function ModifyAddressPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Ville *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Ville *")}</label>
                   <Input
                     value={formData.city}
                     onChange={(e) => handleInputChange("city", e.target.value)}
@@ -233,7 +236,7 @@ export default function ModifyAddressPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Région *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Région *")}</label>
                   <Input
                     value={formData.state}
                     onChange={(e) => handleInputChange("state", e.target.value)}
@@ -245,14 +248,14 @@ export default function ModifyAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">Pays *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">{t("Pays *")}</label>
                 <Select
                   value={formData.country}
                   onValueChange={(value) => isEditing && handleInputChange("country", value)}
                   disabled={!isEditing}
                 >
                   <SelectTrigger disabled={!isEditing} className={errors.country ? "border-red-500" : ""}>
-                    <SelectValue placeholder="Sélectionner un pays" />
+                    <SelectValue placeholder={t("Sélectionner un pays")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Haiti">Haiti</SelectItem>
@@ -268,12 +271,12 @@ export default function ModifyAddressPage() {
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to={`/settings/workstations/modify/${stationId ?? ""}`}>
               <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-                Sortie
+                {t("Sortie")}
               </Button>
             </Link>
             {isEditing && (
               <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-                {saving ? "Sauvegarde..." : "Sauvegarde"}
+                {saving ? t("Sauvegarde...") : t("Sauvegarde")}
               </Button>
             )}
           </div>

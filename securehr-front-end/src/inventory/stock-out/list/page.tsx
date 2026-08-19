@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -37,6 +38,7 @@ const CATEGORIES = [
 ];
 
 export default function StockOutList() {
+  const { t } = useTranslation(["inventory", "common"]);
   const [stockOuts, setStockOuts] = useState<StockOut[]>([]);
   const [filteredStockOuts, setFilteredStockOuts] = useState<StockOut[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -187,11 +189,11 @@ export default function StockOutList() {
   return (
     <div className="space-y-6 p-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Sorties de Stock</h1>
+        <h1 className="text-2xl font-bold">{t("Sorties de Stock")}</h1>
         <Button asChild>
           <Link to="/inventory/stock-out/new">
             <Plus className="h-4 w-4 mr-2" />
-            Nouvelle Sortie
+            {t("Nouvelle Sortie")}
           </Link>
         </Button>
       </div>
@@ -200,7 +202,7 @@ export default function StockOutList() {
       <Card className="p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Date Début</label>
+            <label className="text-sm font-medium">{t("Date Début")}</label>
             <Input
               type="date"
               value={startDate}
@@ -209,7 +211,7 @@ export default function StockOutList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Date Fin</label>
+            <label className="text-sm font-medium">{t("Date Fin")}</label>
             <Input
               type="date"
               value={endDate}
@@ -218,19 +220,19 @@ export default function StockOutList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Catégorie</label>
+            <label className="text-sm font-medium">{t("Catégorie")}</label>
             <Select
               value={filterCategory || "all"}
               onValueChange={(v) => setFilterCategory(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Toutes les catégories" />
+                <SelectValue placeholder={t("Toutes les catégories")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les catégories</SelectItem>
+                <SelectItem value="all">{t("Toutes les catégories")}</SelectItem>
                 {CATEGORIES.map((cat) => (
                   <SelectItem key={cat} value={cat}>
-                    {cat}
+                    {t(cat)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -239,7 +241,7 @@ export default function StockOutList() {
 
           <div className="flex items-end gap-2">
             <Button onClick={applyFilters} className="flex-1">
-              Filtrer
+              {t("Filtrer")}
             </Button>
           </div>
         </div>
@@ -247,7 +249,7 @@ export default function StockOutList() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Par</label>
+              <label className="text-sm font-medium">{t("Par")}</label>
               <Select
                 value={searchField || "all"}
                 onValueChange={(v) => setSearchField(v === "all" ? "" : v)}
@@ -256,23 +258,23 @@ export default function StockOutList() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Date">Date</SelectItem>
-                  <SelectItem value="Catégorie">Catégorie</SelectItem>
-                  <SelectItem value="Description">Description</SelectItem>
-                  <SelectItem value="No. Série">No. Série</SelectItem>
-                  <SelectItem value="Condition">Condition</SelectItem>
-                  <SelectItem value="Raison">Raison</SelectItem>
-                  <SelectItem value="Quantité">Quantité</SelectItem>
-                  <SelectItem value="Bénéficiaire">Bénéficiaire</SelectItem>
+                  <SelectItem value="Date">{t("Date")}</SelectItem>
+                  <SelectItem value="Catégorie">{t("Catégorie")}</SelectItem>
+                  <SelectItem value="Description">{t("Description")}</SelectItem>
+                  <SelectItem value="No. Série">{t("No. Série")}</SelectItem>
+                  <SelectItem value="Condition">{t("Condition")}</SelectItem>
+                  <SelectItem value="Raison">{t("Raison")}</SelectItem>
+                  <SelectItem value="Quantité">{t("Quantité")}</SelectItem>
+                  <SelectItem value="Bénéficiaire">{t("Bénéficiaire")}</SelectItem>
                   <SelectItem value="Nom Bénéficiaire">
-                    Nom Bénéficiaire
+                    {t("Nom Bénéficiaire")}
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">Critère</label>
+              <label className="text-sm font-medium">{t("Critère")}</label>
               <Select
                 value={criteria1 || "all"}
                 onValueChange={(v) => setCriteria1(v === "all" ? "" : v)}
@@ -281,28 +283,28 @@ export default function StockOutList() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="égal à">égal à</SelectItem>
-                  <SelectItem value="contient">contient</SelectItem>
-                  <SelectItem value="plus grand que">plus grand que</SelectItem>
-                  <SelectItem value="plus petit que">plus petit que</SelectItem>
-                  <SelectItem value="entre">entre</SelectItem>
+                  <SelectItem value="égal à">{t("égal à")}</SelectItem>
+                  <SelectItem value="contient">{t("contient")}</SelectItem>
+                  <SelectItem value="plus grand que">{t("plus grand que")}</SelectItem>
+                  <SelectItem value="plus petit que">{t("plus petit que")}</SelectItem>
+                  <SelectItem value="entre">{t("entre")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">Recherche</label>
+              <label className="text-sm font-medium">{t("Recherche")}</label>
               <Input
                 value={search1}
                 onChange={(e) => setSearch1(e.target.value)}
-                placeholder="Recherche"
+                placeholder={t("Recherche")}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Opérateur</label>
+              <label className="text-sm font-medium">{t("Opérateur")}</label>
               <Select
                 value={operator}
                 onValueChange={(value) => setOperator(value as "ET" | "OU")}
@@ -311,14 +313,14 @@ export default function StockOutList() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ET">ET</SelectItem>
-                  <SelectItem value="OU">OU</SelectItem>
+                  <SelectItem value="ET">{t("ET")}</SelectItem>
+                  <SelectItem value="OU">{t("OU")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">Critère 2</label>
+              <label className="text-sm font-medium">{t("Critère 2")}</label>
               <Select
                 value={criteria2 || "all"}
                 onValueChange={(v) => setCriteria2(v === "all" ? "" : v)}
@@ -327,21 +329,21 @@ export default function StockOutList() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="égal à">égal à</SelectItem>
-                  <SelectItem value="contient">contient</SelectItem>
-                  <SelectItem value="plus grand que">plus grand que</SelectItem>
-                  <SelectItem value="plus petit que">plus petit que</SelectItem>
-                  <SelectItem value="entre">entre</SelectItem>
+                  <SelectItem value="égal à">{t("égal à")}</SelectItem>
+                  <SelectItem value="contient">{t("contient")}</SelectItem>
+                  <SelectItem value="plus grand que">{t("plus grand que")}</SelectItem>
+                  <SelectItem value="plus petit que">{t("plus petit que")}</SelectItem>
+                  <SelectItem value="entre">{t("entre")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">Recherche 2</label>
+              <label className="text-sm font-medium">{t("Recherche 2")}</label>
               <Input
                 value={search2}
                 onChange={(e) => setSearch2(e.target.value)}
-                placeholder="Recherche"
+                placeholder={t("Recherche")}
               />
             </div>
           </div>
@@ -349,7 +351,7 @@ export default function StockOutList() {
 
         <div className="flex flex-col sm:flex-row gap-2 justify-between items-center">
           <Button onClick={applyFilters} className="w-full sm:w-auto">
-            Rechercher
+            {t("Rechercher")}
           </Button>
           <Button
             variant="outline"
@@ -366,7 +368,7 @@ export default function StockOutList() {
               setFilteredStockOuts(stockOuts);
             }}
           >
-            Réinitialiser
+            {t("Réinitialiser")}
           </Button>
         </div>
       </Card>
@@ -375,7 +377,7 @@ export default function StockOutList() {
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={exportToCSV} disabled={isLoading}>
           <Download className="h-4 w-4 mr-2" />
-          Exporter CSV
+          {t("Exporter CSV")}
         </Button>
       </div>
 
@@ -389,12 +391,12 @@ export default function StockOutList() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Catégorie</TableHead>
-                <TableHead>Référence</TableHead>
-                <TableHead>Quantité</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("Code")}</TableHead>
+                <TableHead>{t("Date")}</TableHead>
+                <TableHead>{t("Catégorie")}</TableHead>
+                <TableHead>{t("Référence")}</TableHead>
+                <TableHead>{t("Quantité")}</TableHead>
+                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -433,7 +435,7 @@ export default function StockOutList() {
                             className="text-red-600"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Supprimer
+                            {t("Supprimer")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -446,7 +448,7 @@ export default function StockOutList() {
                     colSpan={6}
                     className="text-center py-8 text-gray-500"
                   >
-                    Aucune sortie de stock trouvée
+                    {t("Aucune sortie de stock trouvée")}
                   </TableCell>
                 </TableRow>
               )}
@@ -459,19 +461,19 @@ export default function StockOutList() {
       {showDeleteConfirm && selectedStockOut && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">Confirmer la suppression</h2>
+            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
             <p className="mb-6 text-gray-600">
-              Êtes-vous sûr de vouloir supprimer cette sortie de stock ?
+              {t("Êtes-vous sûr de vouloir supprimer cette sortie de stock ?")}
             </p>
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Annuler
+                {t("Annuler")}
               </Button>
               <Button variant="destructive" onClick={handleDeleteStockOut}>
-                Supprimer
+                {t("Supprimer")}
               </Button>
             </div>
           </Card>

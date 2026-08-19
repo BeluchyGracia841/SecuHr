@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -14,6 +15,7 @@ const CATEGORIES = ["Arme à feu", "Munition", "Équipement", "Véhicule", "Autr
 interface StockOutFormData extends Omit<StockOut, "sto_code" | "created_at" | "updated_at"> {}
 
 export default function StockOutForm() {
+  const { t } = useTranslation(["inventory", "common"])
   const navigate = useNavigate()
 
   const [isSaving, setIsSaving] = useState(false)
@@ -28,18 +30,18 @@ export default function StockOutForm() {
     const newErrors: Record<string, string> = {}
 
     if (!formData.sto_date) {
-      newErrors.sto_date = "La date est requise"
+      newErrors.sto_date = t("La date est requise")
     }
     if (!formData.sto_category) {
-      newErrors.sto_category = "La catégorie est requise"
+      newErrors.sto_category = t("La catégorie est requise")
     }
     if (formData.sto_qty <= 0) {
-      newErrors.sto_qty = "La quantité doit être supérieure à 0"
+      newErrors.sto_qty = t("La quantité doit être supérieure à 0")
     }
 
     // Check if at least one reference is provided
     if (!formData.wp_serie && !formData.eq_serie && !formData.vh_vin && !formData.mn_code && !formData.mat_code) {
-      newErrors.reference = "Vous devez fournir une référence d'article"
+      newErrors.reference = t("Vous devez fournir une référence d'article")
     }
 
     setErrors(newErrors)
@@ -59,7 +61,7 @@ export default function StockOutForm() {
       navigate("/inventory/stock-out/list")
     } catch (error) {
       console.error("Error saving stock-out:", error)
-      setErrors({ general: "Erreur lors de la sauvegarde de la sortie de stock" })
+      setErrors({ general: t("Erreur lors de la sauvegarde de la sortie de stock") })
     } finally {
       setIsSaving(false)
     }
@@ -82,8 +84,8 @@ export default function StockOutForm() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold">Enregistrer une Sortie de Stock</h1>
-        <p className="text-gray-600">Créez un nouvel enregistrement de sortie d'article du stock</p>
+        <h1 className="text-2xl font-bold">{t("Enregistrer une Sortie de Stock")}</h1>
+        <p className="text-gray-600">{t("Créez un nouvel enregistrement de sortie d'article du stock")}</p>
       </div>
 
       <Card className="p-8 max-w-2xl">
@@ -95,7 +97,7 @@ export default function StockOutForm() {
             {/* Date */}
             <div className="space-y-2">
               <Label htmlFor="sto_date" className="required">
-                Date *
+                {t("Date")} *
               </Label>
               <Input
                 id="sto_date"
@@ -110,7 +112,7 @@ export default function StockOutForm() {
             {/* Catégorie */}
             <div className="space-y-2">
               <Label htmlFor="sto_category" className="required">
-                Catégorie *
+                {t("Catégorie")} *
               </Label>
               <Select
                 value={formData.sto_category}
@@ -122,7 +124,7 @@ export default function StockOutForm() {
                 <SelectContent>
                   {CATEGORIES.map((cat) => (
                     <SelectItem key={cat} value={cat}>
-                      {cat}
+                      {t(cat)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -133,7 +135,7 @@ export default function StockOutForm() {
             {/* Quantité */}
             <div className="space-y-2">
               <Label htmlFor="sto_qty" className="required">
-                Quantité *
+                {t("Quantité")} *
               </Label>
               <Input
                 id="sto_qty"
@@ -148,13 +150,13 @@ export default function StockOutForm() {
           </div>
 
           <div className="border-t pt-6">
-            <h3 className="font-semibold mb-4">Références (Sélectionnez selon la catégorie)</h3>
+            <h3 className="font-semibold mb-4">{t("Références (Sélectionnez selon la catégorie)")}</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Numéro de Série Arme */}
               {formData.sto_category === "Arme à feu" && (
                 <div className="space-y-2">
-                  <Label htmlFor="wp_serie">Numéro de Série de l'Arme</Label>
+                  <Label htmlFor="wp_serie">{t("Numéro de Série de l'Arme")}</Label>
                   <Input
                     id="wp_serie"
                     value={formData.wp_serie || ""}
@@ -167,7 +169,7 @@ export default function StockOutForm() {
               {/* Série Équipement */}
               {formData.sto_category === "Équipement" && (
                 <div className="space-y-2">
-                  <Label htmlFor="eq_serie">Série de l'Équipement (IMEI)</Label>
+                  <Label htmlFor="eq_serie">{t("Série de l'Équipement (IMEI)")}</Label>
                   <Input
                     id="eq_serie"
                     value={formData.eq_serie || ""}
@@ -180,7 +182,7 @@ export default function StockOutForm() {
               {/* VIN Véhicule */}
               {formData.sto_category === "Véhicule" && (
                 <div className="space-y-2">
-                  <Label htmlFor="vh_vin">VIN du Véhicule</Label>
+                  <Label htmlFor="vh_vin">{t("VIN du Véhicule")}</Label>
                   <Input
                     id="vh_vin"
                     value={formData.vh_vin || ""}
@@ -193,7 +195,7 @@ export default function StockOutForm() {
               {/* Code Munition */}
               {formData.sto_category === "Munition" && (
                 <div className="space-y-2">
-                  <Label htmlFor="mn_code">Code Munition</Label>
+                  <Label htmlFor="mn_code">{t("Code Munition")}</Label>
                   <Input
                     id="mn_code"
                     type="number"
@@ -207,7 +209,7 @@ export default function StockOutForm() {
               {/* Code Matériel */}
               {formData.sto_category === "Autres matériels" && (
                 <div className="space-y-2">
-                  <Label htmlFor="mat_code">Code Matériel</Label>
+                  <Label htmlFor="mat_code">{t("Code Matériel")}</Label>
                   <Input
                     id="mat_code"
                     type="number"
@@ -226,14 +228,14 @@ export default function StockOutForm() {
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Sauvegarde en cours...
+                  {t("Sauvegarde en cours...")}
                 </>
               ) : (
-                <>Créer</>
+                <>{t("Créer")}</>
               )}
             </Button>
             <Button type="button" variant="outline" onClick={() => navigate("/inventory/stock-out/list")}>
-              Annuler
+              {t("Annuler")}
             </Button>
           </div>
         </form>

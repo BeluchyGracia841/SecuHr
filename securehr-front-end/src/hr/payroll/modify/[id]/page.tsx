@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -40,6 +41,7 @@ function buildLoansFromEmployeePayroll(emp: EmployeePayroll): Loan[] {
 }
 
 export default function PayrollEditPage() {
+  const { t } = useTranslation(["hrPayroll", "common"]);
   const navigate = useNavigate();
   const { id, empCode } = useParams<{ id: string; empCode: string }>();
 
@@ -62,7 +64,7 @@ export default function PayrollEditPage() {
       try {
         const emp = await payrollService.getEmployeePayroll(id, empCode);
         if (!emp) {
-          setFetchError("Employé introuvable dans cette paie.");
+          setFetchError(t("Employé introuvable dans cette paie."));
           return;
         }
         const loanList = buildLoansFromEmployeePayroll(emp);
@@ -77,7 +79,7 @@ export default function PayrollEditPage() {
         }));
       } catch (err) {
         console.error("Erreur de chargement:", err);
-        setFetchError("Impossible de charger cette fiche de paie.");
+        setFetchError(t("Impossible de charger cette fiche de paie."));
       } finally {
         setIsFetching(false);
       }
@@ -89,12 +91,12 @@ export default function PayrollEditPage() {
     const newErrors: { [key: string]: string } = {};
 
     if (state.backlog < 0) {
-      newErrors.backlog = "Les arriérés ne peuvent pas être négatifs";
+      newErrors.backlog = t("Les arriérés ne peuvent pas être négatifs");
     }
 
     Object.entries(state.loans).forEach(([key, value]) => {
       if (value < 0) {
-        newErrors[key] = "Le montant du prêt ne peut pas être négatif";
+        newErrors[key] = t("Le montant du prêt ne peut pas être négatif");
       }
     });
 
@@ -133,7 +135,7 @@ export default function PayrollEditPage() {
           ...prev.errors,
           global:
             (err as { response?: { data?: { message?: string } } })?.response
-              ?.data?.message || "Erreur lors de la sauvegarde.",
+              ?.data?.message || t("Erreur lors de la sauvegarde."),
         },
       }));
     }
@@ -142,7 +144,7 @@ export default function PayrollEditPage() {
   if (isFetching) {
     return (
       <div className="min-h-screen bg-[#f5f5f5] p-8">
-        <p className="text-gray-600">Chargement des données...</p>
+        <p className="text-gray-600">{t("Chargement des données...")}</p>
       </div>
     );
   }
@@ -150,10 +152,10 @@ export default function PayrollEditPage() {
   if (fetchError || !state.employeePayroll) {
     return (
       <div className="min-h-screen bg-[#f5f5f5] p-8">
-        <p className="text-red-600">{fetchError || "Données indisponibles."}</p>
+        <p className="text-red-600">{fetchError || t("Données indisponibles.")}</p>
         <Button onClick={() => navigate(-1)} variant="outline" className="mt-4">
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Retour
+          {t("Retour")}
         </Button>
       </div>
     );
@@ -174,14 +176,14 @@ export default function PayrollEditPage() {
             className="text-[#111827]"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour
+            {t("Retour")}
           </Button>
           <div>
             <h1 className="text-3xl font-bold text-[#111827]">
-              Modifier Fiche de Paie
+              {t("Modifier Fiche de Paie")}
             </h1>
             <p className="text-gray-600">
-              Employé: {state.employeePayroll.emp_code} | ID:{" "}
+              {t("Employé:")} {state.employeePayroll.emp_code} | {t("ID:")}{" "}
               {state.employeePayroll.emp_id}
             </p>
           </div>
@@ -191,7 +193,7 @@ export default function PayrollEditPage() {
           <Alert className="mb-6 bg-green-50 border-green-200">
             <AlertCircle className="h-4 w-4 text-green-600" />
             <AlertDescription className="text-green-700">
-              Les modifications ont été enregistrées avec succès.
+              {t("Les modifications ont été enregistrées avec succès.")}
             </AlertDescription>
           </Alert>
         )}

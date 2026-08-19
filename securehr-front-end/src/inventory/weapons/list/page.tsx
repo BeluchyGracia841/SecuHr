@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -47,6 +48,7 @@ const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"];
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"];
 
 export default function WeaponsList() {
+  const { t } = useTranslation(["inventory", "common"]);
   const navigate = useNavigate();
   const [weapons, setWeapons] = useState<Weapon[]>([]);
   const [filteredWeapons, setFilteredWeapons] = useState<Weapon[]>([]);
@@ -150,11 +152,11 @@ export default function WeaponsList() {
   return (
     <div className="space-y-6 p-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Gestion des Armes à Feu</h1>
+        <h1 className="text-2xl font-bold">{t("Gestion des Armes à Feu")}</h1>
         <Button asChild>
           <Link to="/inventory/weapons/new">
             <Plus className="h-4 w-4 mr-2" />
-            Ajouter une Arme
+            {t("Ajouter une Arme")}
           </Link>
         </Button>
       </div>
@@ -163,7 +165,7 @@ export default function WeaponsList() {
       <Card className="p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Rechercher par</label>
+            <label className="text-sm font-medium">{t("Rechercher par")}</label>
             <Select
               value={searchField}
               onValueChange={(value: any) => setSearchField(value)}
@@ -172,18 +174,18 @@ export default function WeaponsList() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="wp_serie">Numéro de Série</SelectItem>
-                <SelectItem value="wp_mark">Marque</SelectItem>
-                <SelectItem value="wp_model">Modèle</SelectItem>
-                <SelectItem value="wp_caliber">Calibre</SelectItem>
+                <SelectItem value="wp_serie">{t("Numéro de Série")}</SelectItem>
+                <SelectItem value="wp_mark">{t("Marque")}</SelectItem>
+                <SelectItem value="wp_model">{t("Modèle")}</SelectItem>
+                <SelectItem value="wp_caliber">{t("Calibre")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Valeur</label>
+            <label className="text-sm font-medium">{t("Valeur")}</label>
             <Input
-              placeholder="Entrez votre recherche"
+              placeholder={t("Entrez votre recherche")}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && applyFilters()}
@@ -192,7 +194,7 @@ export default function WeaponsList() {
 
           <div className="flex items-end gap-2">
             <Button onClick={applyFilters} className="flex-1">
-              Rechercher
+              {t("Rechercher")}
             </Button>
             <Button
               variant="outline"
@@ -204,26 +206,26 @@ export default function WeaponsList() {
                 setFilteredWeapons(weapons);
               }}
             >
-              Réinitialiser
+              {t("Réinitialiser")}
             </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Type</label>
+            <label className="text-sm font-medium">{t("Type")}</label>
             <Select
               value={filterType || "all"}
               onValueChange={(v) => setFilterType(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les types" />
+                <SelectValue placeholder={t("Tous les types")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les types</SelectItem>
+                <SelectItem value="all">{t("Tous les types")}</SelectItem>
                 {WEAPON_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {type}
+                    {t(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -231,19 +233,19 @@ export default function WeaponsList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Statut</label>
+            <label className="text-sm font-medium">{t("Statut")}</label>
             <Select
               value={filterStatus || "all"}
               onValueChange={(v) => setFilterStatus(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les statuts" />
+                <SelectValue placeholder={t("Tous les statuts")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
+                <SelectItem value="all">{t("Tous les statuts")}</SelectItem>
                 {STATUSES.map((status) => (
                   <SelectItem key={status} value={status}>
-                    {status}
+                    {t(status)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -251,19 +253,19 @@ export default function WeaponsList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">État</label>
+            <label className="text-sm font-medium">{t("État")}</label>
             <Select
               value={filterCondition || "all"}
               onValueChange={(v) => setFilterCondition(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les états" />
+                <SelectValue placeholder={t("Tous les états")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les états</SelectItem>
+                <SelectItem value="all">{t("Tous les états")}</SelectItem>
                 {CONDITIONS.map((cond) => (
                   <SelectItem key={cond} value={cond}>
-                    {cond}
+                    {t(cond)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -276,7 +278,7 @@ export default function WeaponsList() {
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={exportToCSV} disabled={isLoading}>
           <Download className="h-4 w-4 mr-2" />
-          Exporter CSV
+          {t("Exporter CSV")}
         </Button>
       </div>
 
@@ -290,14 +292,14 @@ export default function WeaponsList() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Numéro de Série</TableHead>
-                <TableHead>Marque</TableHead>
-                <TableHead>Modèle</TableHead>
-                <TableHead>Calibre</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>État</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("Numéro de Série")}</TableHead>
+                <TableHead>{t("Marque")}</TableHead>
+                <TableHead>{t("Modèle")}</TableHead>
+                <TableHead>{t("Calibre")}</TableHead>
+                <TableHead>{t("Type")}</TableHead>
+                <TableHead>{t("État")}</TableHead>
+                <TableHead>{t("Statut")}</TableHead>
+                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -313,7 +315,7 @@ export default function WeaponsList() {
                     <TableCell>{weapon.wp_type}</TableCell>
                     <TableCell>
                       <span className="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                        {weapon.wp_condition}
+                        {t(weapon.wp_condition)}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -326,7 +328,7 @@ export default function WeaponsList() {
                               : "bg-red-100 text-red-800"
                         }`}
                       >
-                        {weapon.wp_status}
+                        {t(weapon.wp_status)}
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
@@ -343,7 +345,7 @@ export default function WeaponsList() {
                               className="cursor-pointer"
                             >
                               <Edit2 className="h-4 w-4 mr-2" />
-                              Modifier
+                              {t("Modifier")}
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -354,7 +356,7 @@ export default function WeaponsList() {
                             className="text-red-600"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Supprimer
+                            {t("Supprimer")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -367,7 +369,7 @@ export default function WeaponsList() {
                     colSpan={8}
                     className="text-center py-8 text-gray-500"
                   >
-                    Aucune arme trouvée
+                    {t("Aucune arme trouvée")}
                   </TableCell>
                 </TableRow>
               )}
@@ -380,9 +382,9 @@ export default function WeaponsList() {
       {showDeleteConfirm && selectedWeapon && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">Confirmer la suppression</h2>
+            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
             <p className="mb-6 text-gray-600">
-              Êtes-vous sûr de vouloir supprimer l'arme{" "}
+              {t("Êtes-vous sûr de vouloir supprimer l'arme")}{" "}
               <strong>{selectedWeapon.wp_serie}</strong> ?
             </p>
             <div className="flex justify-end gap-2">
@@ -390,10 +392,10 @@ export default function WeaponsList() {
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Annuler
+                {t("Annuler")}
               </Button>
               <Button variant="destructive" onClick={handleDeleteWeapon}>
-                Supprimer
+                {t("Supprimer")}
               </Button>
             </div>
           </Card>

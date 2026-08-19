@@ -1,5 +1,6 @@
 "use client"
 import { useState, useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { getSanctions, type Sanction } from "@/service/sanction-service"
 
 export default function SanctionsListPage() {
+  const { t } = useTranslation(["settings", "common"]);
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("")
 
@@ -20,7 +22,7 @@ export default function SanctionsListPage() {
   useEffect(() => {
     getSanctions()
       .then(setSanctions)
-      .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des sanctions"))
+      .catch((err) => setError(err.response?.data?.message ?? t("Erreur lors du chargement des sanctions")))
       .finally(() => setLoading(false))
   }, [])
 
@@ -39,13 +41,13 @@ export default function SanctionsListPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-2xl font-bold text-[#111827]">
-                Sanctions ({filteredSanctions.length})
+                {t("Sanctions ({{count}})", { count: filteredSanctions.length })}
               </CardTitle>
               <div className="flex items-center gap-4">
                 <div className="relative w-64">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Rechercher..."
+                    placeholder={t("Rechercher...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
@@ -55,14 +57,14 @@ export default function SanctionsListPage() {
                   onClick={() => navigate("/settings/sanctions/new")}
                   className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
                 >
-                  Nouveau
+                  {t("Nouveau")}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => navigate("/")}
                   className="border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white"
                 >
-                  Sortie
+                  {t("Sortie")}
                 </Button>
               </div>
             </div>
@@ -72,23 +74,23 @@ export default function SanctionsListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="font-semibold text-[#111827]">Code</TableHead>
-                  <TableHead className="font-semibold text-[#111827]">Nom</TableHead>
-                  <TableHead className="font-semibold text-[#111827]">Description</TableHead>
-                  <TableHead className="font-semibold text-[#111827] text-right">Action</TableHead>
+                  <TableHead className="font-semibold text-[#111827]">{t("Code")}</TableHead>
+                  <TableHead className="font-semibold text-[#111827]">{t("Nom")}</TableHead>
+                  <TableHead className="font-semibold text-[#111827]">{t("Description")}</TableHead>
+                  <TableHead className="font-semibold text-[#111827] text-right">{t("Action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                      Chargement...
+                      {t("Chargement...")}
                     </TableCell>
                   </TableRow>
                 ) : filteredSanctions.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                      Aucune sanction trouvée
+                      {t("Aucune sanction trouvée")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -108,7 +110,7 @@ export default function SanctionsListPage() {
                             <DropdownMenuItem asChild>
                               <Link to={`/settings/sanctions/modify/${sanction.sancCode}`}>
                                 <Edit className="mr-2 h-4 w-4" />
-                                Edit
+                                {t("Edit")}
                               </Link>
                             </DropdownMenuItem>
                           </DropdownMenuContent>

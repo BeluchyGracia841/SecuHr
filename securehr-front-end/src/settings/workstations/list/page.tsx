@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,6 +12,7 @@ import { MoreVertical, MapPin, Download, Loader2 } from "lucide-react"
 import { getWorkStations, type WorkStation } from "@/service/workstation-service"
 
 export default function WorkStationListPage() {
+  const { t } = useTranslation(["settings", "common"])
   const [loading, setLoading] = useState(true)
   const [workStations, setWorkStations] = useState<WorkStation[]>([])
 
@@ -44,21 +46,21 @@ export default function WorkStationListPage() {
   }, [])
 
   const fieldLabels: Record<string, string> = {
-    sname: "Poste de travail",
-    scontactName: "Contact",
-    scontactPhone: "Téléphone",
-    scontactEmail: "Email contact",
-    saddress: "Adresse",
-    sopenDate: "Date d'ouverture",
-    closureDate: "Date de fermeture",
+    sname: t("Poste de travail"),
+    scontactName: t("Contact"),
+    scontactPhone: t("Téléphone"),
+    scontactEmail: t("Email contact"),
+    saddress: t("Adresse"),
+    sopenDate: t("Date d'ouverture"),
+    closureDate: t("Date de fermeture"),
   }
 
   const operators: Record<string, string> = {
-    contains: "contient",
-    equals: "égal à",
-    before: "avant",
-    after: "après",
-    between: "entre",
+    contains: t("contient"),
+    equals: t("égal à"),
+    before: t("avant"),
+    after: t("après"),
+    between: t("entre"),
   }
 
   const fieldOperators: Record<string, string[]> = {
@@ -106,7 +108,7 @@ export default function WorkStationListPage() {
   }
 
   const downloadExcel = () => {
-    const headers = ["Code", "Nom", "Contact", "Titre", "Téléphone", "Email", "Adresse", "Statut"]
+    const headers = [t("Code"), t("Nom"), t("Contact"), t("Titre"), t("Téléphone"), t("Email"), t("Adresse"), t("Statut")]
     const rows = filteredStations.map((s) => [
       s.scode,
       s.sname,
@@ -138,22 +140,22 @@ export default function WorkStationListPage() {
           <div className="p-6 border-b border-gray-200">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-lg font-semibold text-[#111827]">
-                Liste des Postes de Travail ({filteredStations.length})
+                {t("Liste des Postes de Travail ({{count}})", { count: filteredStations.length })}
               </h2>
               <Link to="/settings/workstations/new">
                 <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
                   <MapPin className="w-4 h-4 mr-2" />
-                  Nouveau
+                  {t("Nouveau")}
                 </Button>
               </Link>
             </div>
 
             <div className="space-y-4 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-              <h3 className="text-sm font-semibold text-[#111827]">Recherche Avancée</h3>
+              <h3 className="text-sm font-semibold text-[#111827]">{t("Recherche Avancée")}</h3>
 
               {/* Criteria 1 */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#111827]">Critère 1</label>
+                <label className="text-xs font-medium text-[#111827]">{t("Critère 1")}</label>
                 <div className="grid grid-cols-4 gap-2">
                   <select
                     value={criteria1.field}
@@ -180,7 +182,7 @@ export default function WorkStationListPage() {
                   </select>
 
                   <Input
-                    placeholder="Valeur de recherche"
+                    placeholder={t("Valeur de recherche")}
                     value={criteria1.value}
                     onChange={(e) => setCriteria1({ ...criteria1, value: e.target.value })}
                     className="text-sm"
@@ -195,14 +197,14 @@ export default function WorkStationListPage() {
                   onChange={(e) => setLogicalOperator(e.target.value as "and" | "or")}
                   className="px-2 py-1 border border-gray-300 rounded text-sm font-medium"
                 >
-                  <option value="and">Et</option>
-                  <option value="or">Ou</option>
+                  <option value="and">{t("Et")}</option>
+                  <option value="or">{t("Ou")}</option>
                 </select>
               </div>
 
               {/* Criteria 2 */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-[#111827]">Critère 2</label>
+                <label className="text-xs font-medium text-[#111827]">{t("Critère 2")}</label>
                 <div className="grid grid-cols-4 gap-2">
                   <select
                     value={criteria2.field}
@@ -229,7 +231,7 @@ export default function WorkStationListPage() {
                   </select>
 
                   <Input
-                    placeholder="Valeur de recherche"
+                    placeholder={t("Valeur de recherche")}
                     value={criteria2.value}
                     onChange={(e) => setCriteria2({ ...criteria2, value: e.target.value })}
                     className="text-sm"
@@ -239,7 +241,7 @@ export default function WorkStationListPage() {
 
               <div className="flex gap-2 pt-2">
                 <Button onClick={handleSearch} className="bg-[#111827] hover:bg-[#001a2f] text-white text-sm">
-                  Recherche
+                  {t("Recherche")}
                 </Button>
                 <Button
                   onClick={downloadExcel}
@@ -247,7 +249,7 @@ export default function WorkStationListPage() {
                   className="text-[#111827] border-[#111827] text-sm bg-transparent"
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  Téléchargement
+                  {t("Téléchargement")}
                 </Button>
               </div>
             </div>
@@ -257,14 +259,14 @@ export default function WorkStationListPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-gray-100">
-                  <TableHead className="text-[#111827] font-semibold">Code</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Nom du Poste</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Contact</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Titre</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Téléphone</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Adresse</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Statut</TableHead>
-                  <TableHead className="text-[#111827] font-semibold">Actions</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Code")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Nom du Poste")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Contact")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Titre")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Téléphone")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Adresse")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Statut")}</TableHead>
+                  <TableHead className="text-[#111827] font-semibold">{t("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -272,13 +274,13 @@ export default function WorkStationListPage() {
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-8">
                       <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#111827]" />
-                      <p className="mt-2 text-sm text-gray-500">Chargement des postes de travail...</p>
+                      <p className="mt-2 text-sm text-gray-500">{t("Chargement des postes de travail...")}</p>
                     </TableCell>
                   </TableRow>
                 ) : filteredStations.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-8 text-gray-500">
-                      Aucun poste de travail trouvé
+                      {t("Aucun poste de travail trouvé")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -295,7 +297,7 @@ export default function WorkStationListPage() {
                           className={`px-2 py-1 rounded text-xs font-medium ${station.status === "Actif" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
                             }`}
                         >
-                          {station.status}
+                          {t(station.status)}
                         </span>
                       </TableCell>
                       <TableCell>
@@ -307,10 +309,10 @@ export default function WorkStationListPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
-                              <Link to={`/settings/workstations/modify/${station.scode}`}>Modifie</Link>
+                              <Link to={`/settings/workstations/modify/${station.scode}`}>{t("Modifie")}</Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
-                              <Link to={`/settings/workstations/modify/${station.scode}/adddress`}>Adresse</Link>
+                              <Link to={`/settings/workstations/modify/${station.scode}/adddress`}>{t("Adresse")}</Link>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -325,10 +327,10 @@ export default function WorkStationListPage() {
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to="/dashboard">
               <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-                Sortie
+                {t("Sortie")}
               </Button>
             </Link>
-            <span className="text-sm text-gray-600">{filteredStations.length} poste(s) trouvé(s)</span>
+            <span className="text-sm text-gray-600">{t("{{count}} poste(s) trouvé(s)", { count: filteredStations.length })}</span>
           </div>
         </div>
       </main>

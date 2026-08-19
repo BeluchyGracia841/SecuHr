@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -10,6 +11,7 @@ import { createAddress } from "@/service/address-service"
 const ADDRESS_CODE_KEY = "workstationAddressCode"
 
 export default function AddAddressPage() {
+  const { t } = useTranslation(["settings", "common"])
   const navigate = useNavigate()
   const [errors, setErrors] = useState<Record<string, boolean>>({})
   const [saving, setSaving] = useState(false)
@@ -66,7 +68,7 @@ export default function AddAddressPage() {
       sessionStorage.setItem(ADDRESS_CODE_KEY, String(address.addressCode))
       navigate("/settings/workstations/new")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la création de l'adresse")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la création de l'adresse"))
     } finally {
       setSaving(false)
     }
@@ -78,16 +80,16 @@ export default function AddAddressPage() {
       <main className="container mx-auto px-6 py-8">
         <div className="bg-white rounded-lg shadow max-w-2xl">
           <div className="p-6">
-            <h2 className="text-xl font-semibold text-[#111827] mb-6">Ajout d'Adresse</h2>
+            <h2 className="text-xl font-semibold text-[#111827] mb-6">{t("Ajout d'Adresse")}</h2>
             {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-1">
-                  Numéro (optionnel, 20 caractères max)
+                  {t("Numéro (optionnel, 20 caractères max)")}
                 </label>
                 <Input
-                  placeholder="Ex: 123"
+                  placeholder={t("Ex: 123")}
                   maxLength={20}
                   value={formData.number}
                   onChange={(e) => handleInputChange("number", e.target.value)}
@@ -96,10 +98,10 @@ export default function AddAddressPage() {
 
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-1">
-                  Rue - Ligne 1 * (80 caractères max)
+                  {t("Rue - Ligne 1 * (80 caractères max)")}
                 </label>
                 <Input
-                  placeholder="Adresse principale"
+                  placeholder={t("Adresse principale")}
                   maxLength={80}
                   value={formData.street1}
                   onChange={(e) => handleInputChange("street1", e.target.value)}
@@ -109,10 +111,10 @@ export default function AddAddressPage() {
 
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-1">
-                  Rue - Ligne 2 (optionnel, 80 caractères max)
+                  {t("Rue - Ligne 2 (optionnel, 80 caractères max)")}
                 </label>
                 <Input
-                  placeholder="Adresse secondaire"
+                  placeholder={t("Adresse secondaire")}
                   maxLength={80}
                   value={formData.street2}
                   onChange={(e) => handleInputChange("street2", e.target.value)}
@@ -121,7 +123,7 @@ export default function AddAddressPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Ville * (40 caractères max)</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Ville * (40 caractères max)")}</label>
                   <Input
                     placeholder="Port-au-Prince"
                     maxLength={40}
@@ -131,7 +133,7 @@ export default function AddAddressPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Région * (16 caractères max)</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Région * (16 caractères max)")}</label>
                   <Input
                     placeholder="Ouest"
                     maxLength={16}
@@ -143,7 +145,7 @@ export default function AddAddressPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-1">Pays * (50 caractères max)</label>
+                <label className="block text-sm font-medium text-[#111827] mb-1">{t("Pays * (50 caractères max)")}</label>
                 <Select value={formData.country} onValueChange={(value) => handleInputChange("country", value)}>
                   <SelectTrigger className={errors.country ? "border-red-500" : ""}>
                     <SelectValue />
@@ -162,11 +164,11 @@ export default function AddAddressPage() {
           <div className="p-6 border-t border-gray-200 flex justify-between">
             <Link to="/settings/workstations/new">
               <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-                Sortie
+                {t("Sortie")}
               </Button>
             </Link>
             <Button onClick={handleSave} disabled={saving} className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-              {saving ? "Sauvegarde..." : "Sauvegarde"}
+              {saving ? t("Sauvegarde...") : t("Sauvegarde")}
             </Button>
           </div>
         </div>

@@ -265,7 +265,7 @@ export default function EquipmentList() {
                     <TableCell>{eq.eq_ref || "-"}</TableCell>
                     <TableCell>
                       <span className="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                        {eq.ep_condition}
+                        {t(eq.ep_condition)}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -295,7 +295,7 @@ export default function EquipmentList() {
                               className="cursor-pointer"
                             >
                               <Edit2 className="h-4 w-4 mr-2" />
-                              Modifier
+                              {t("Modifier")}
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -306,7 +306,7 @@ export default function EquipmentList() {
                             className="text-red-600"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Supprimer
+                            {t("Supprimer")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -319,7 +319,7 @@ export default function EquipmentList() {
                     colSpan={8}
                     className="text-center py-8 text-gray-500"
                   >
-                    Aucun équipement trouvé
+                    {t("Aucun équipement trouvé")}
                   </TableCell>
                 </TableRow>
               )}
@@ -332,9 +332,9 @@ export default function EquipmentList() {
       {showDeleteConfirm && selectedEquip && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">Confirmer la suppression</h2>
+            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
             <p className="mb-6 text-gray-600">
-              Êtes-vous sûr de vouloir supprimer l'équipement{" "}
+              {t("Êtes-vous sûr de vouloir supprimer l'équipement")}{" "}
               <strong>{selectedEquip.eq_série}</strong> ?
             </p>
             <div className="flex justify-end gap-2">
@@ -342,10 +342,10 @@ export default function EquipmentList() {
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Annuler
+                {t("Annuler")}
               </Button>
               <Button variant="destructive" onClick={handleDeleteEquipment}>
-                Supprimer
+                {t("Supprimer")}
               </Button>
             </div>
           </Card>

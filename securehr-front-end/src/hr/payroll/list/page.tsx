@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -68,6 +69,7 @@ const OPERATORS = {
 };
 
 export default function PayrollListPage() {
+  const { t } = useTranslation(["hrPayroll", "common"]);
   const navigate = useNavigate();
   const [state, setState] = useState<PayrollListState>({
     payrolls: [],
@@ -101,7 +103,7 @@ export default function PayrollListPage() {
         }));
       } catch (err) {
         console.error("Erreur de chargement des paies:", err);
-        setLoadError("Impossible de charger les paies depuis le serveur.");
+        setLoadError(t("Impossible de charger les paies depuis le serveur."));
         setState((prev) => ({ ...prev, isLoading: false }));
       }
     };
@@ -183,15 +185,15 @@ export default function PayrollListPage() {
 
   const downloadAsExcel = () => {
     const headers = [
-      "Code",
-      "Nom",
-      "Date",
-      "Début Période",
-      "Fin Période",
-      "Salaire Brut",
-      "Prélèvement",
-      "Salaire Net",
-      "Statut",
+      t("Code"),
+      t("Nom"),
+      t("Date"),
+      t("Début Période"),
+      t("Fin Période"),
+      t("Salaire Brut"),
+      t("Prélèvement"),
+      t("Salaire Net"),
+      t("Statut"),
     ];
     const rows = state.filteredPayrolls.map((payroll) => [
       payroll.pyr_code,
@@ -236,16 +238,22 @@ export default function PayrollListPage() {
         showPostConfirm: false,
         selectedPayroll: null,
       }));
-      alert("Paie postée avec succès!");
+      alert(t("Paie postée avec succès!"));
     } catch (err) {
       console.error("Erreur lors du posting:", err);
       setState((prev) => ({ ...prev, isLoading: false }));
-      alert("Erreur lors du posting de la paie.");
+      alert(t("Erreur lors du posting de la paie."));
     }
   };
 
   const handleDeletePayroll = async (pyrCode: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer la paie ${pyrCode} ?`))
+    if (
+      !confirm(
+        t("Êtes-vous sûr de vouloir supprimer la paie {{code}} ?", {
+          code: pyrCode,
+        }),
+      )
+    )
       return;
     try {
       await payrollService.deletePayroll(pyrCode);
@@ -261,7 +269,7 @@ export default function PayrollListPage() {
       }));
     } catch (err) {
       console.error("Erreur lors de la suppression:", err);
-      alert("Erreur lors de la suppression de la paie.");
+      alert(t("Erreur lors de la suppression de la paie."));
     }
   };
 
@@ -270,14 +278,14 @@ export default function PayrollListPage() {
       <div className="max-w-full">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-[#111827] mb-2">
-            Liste des Paies
+            {t("Liste des Paies")}
           </h1>
           <p className="text-gray-600">
-            Gérez toutes les feuilles de paie générées
+            {t("Gérez toutes les feuilles de paie générées")}
           </p>
           {loadError && <p className="text-red-600 mt-2">{loadError}</p>}
           {state.isLoading && (
-            <p className="text-gray-500 mt-2">Chargement...</p>
+            <p className="text-gray-500 mt-2">{t("Chargement...")}</p>
           )}
         </div>
 
@@ -298,7 +306,7 @@ export default function PayrollListPage() {
                 <SelectContent>
                   {SEARCH_FIELDS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {t(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -316,7 +324,7 @@ export default function PayrollListPage() {
                 <SelectContent>
                   {getOperatorsForField(state.searchField).map((op) => (
                     <SelectItem key={op} value={op}>
-                      {op}
+                      {t(op)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -330,7 +338,7 @@ export default function PayrollListPage() {
                     searchValue1: e.target.value,
                   }))
                 }
-                placeholder="Recherche 1"
+                placeholder={t("Recherche 1")}
               />
 
               <div className="flex items-center gap-4">
@@ -342,7 +350,7 @@ export default function PayrollListPage() {
                       setState((prev) => ({ ...prev, logic1: "et" }))
                     }
                   />
-                  Et
+                  {t("Et")}
                 </label>
                 <label className="flex items-center gap-1">
                   <input
@@ -352,7 +360,7 @@ export default function PayrollListPage() {
                       setState((prev) => ({ ...prev, logic1: "ou" }))
                     }
                   />
-                  Ou
+                  {t("Ou")}
                 </label>
               </div>
 
@@ -364,7 +372,7 @@ export default function PayrollListPage() {
                     searchValue2: e.target.value,
                   }))
                 }
-                placeholder="Recherche 2"
+                placeholder={t("Recherche 2")}
               />
             </div>
 
@@ -378,7 +386,7 @@ export default function PayrollListPage() {
                     setState((prev) => ({ ...prev, groupLogic: "et" }))
                   }
                 />
-                Et
+                {t("Et")}
               </label>
               <label className="flex items-center gap-2 ml-6">
                 <input
@@ -388,7 +396,7 @@ export default function PayrollListPage() {
                     setState((prev) => ({ ...prev, groupLogic: "ou" }))
                   }
                 />
-                Ou
+                {t("Ou")}
               </label>
             </div>
 
@@ -406,7 +414,7 @@ export default function PayrollListPage() {
                 <SelectContent>
                   {SEARCH_FIELDS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {t(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -424,7 +432,7 @@ export default function PayrollListPage() {
                 <SelectContent>
                   {getOperatorsForField(state.searchField).map((op) => (
                     <SelectItem key={op} value={op}>
-                      {op}
+                      {t(op)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -438,7 +446,7 @@ export default function PayrollListPage() {
                     searchValue3: e.target.value,
                   }))
                 }
-                placeholder="Recherche 3"
+                placeholder={t("Recherche 3")}
               />
 
               <div className="flex items-center gap-4">
@@ -450,7 +458,7 @@ export default function PayrollListPage() {
                       setState((prev) => ({ ...prev, logic2: "et" }))
                     }
                   />
-                  Et
+                  {t("Et")}
                 </label>
                 <label className="flex items-center gap-1">
                   <input
@@ -460,7 +468,7 @@ export default function PayrollListPage() {
                       setState((prev) => ({ ...prev, logic2: "ou" }))
                     }
                   />
-                  Ou
+                  {t("Ou")}
                 </label>
               </div>
 
@@ -472,7 +480,7 @@ export default function PayrollListPage() {
                     searchValue4: e.target.value,
                   }))
                 }
-                placeholder="Recherche 4"
+                placeholder={t("Recherche 4")}
               />
             </div>
 
@@ -481,7 +489,7 @@ export default function PayrollListPage() {
                 onClick={performSearch}
                 className="bg-[#ff6600] hover:bg-[#e55a00] text-white"
               >
-                Recherche
+                {t("Recherche")}
               </Button>
             </div>
           </div>
@@ -492,7 +500,9 @@ export default function PayrollListPage() {
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-[#111827]">
-                Paies trouvées: {state.filteredPayrolls.length}
+                {t("Paies trouvées: {{count}}", {
+                  count: state.filteredPayrolls.length,
+                })}
               </h2>
               <div className="flex gap-2">
                 <Button
@@ -501,12 +511,12 @@ export default function PayrollListPage() {
                   className="bg-green-600 hover:bg-green-700 text-white"
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  Téléchargement
+                  {t("Téléchargement")}
                 </Button>
                 <Link to="/hr/payroll/new">
                   <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
                     <Plus className="w-4 h-4 mr-2" />
-                    Nouveau
+                    {t("Nouveau")}
                   </Button>
                 </Link>
                 <Button
@@ -514,7 +524,7 @@ export default function PayrollListPage() {
                   variant="outline"
                   className="text-[#111827]"
                 >
-                  Sortie
+                  {t("Sortie")}
                 </Button>
               </div>
             </div>
@@ -524,31 +534,31 @@ export default function PayrollListPage() {
                 <TableHeader>
                   <TableRow className="bg-[#f0f0f0]">
                     <TableHead className="text-[#111827] font-semibold">
-                      Code
+                      {t("Code")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Nom
+                      {t("Nom")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Date
+                      {t("Date")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Période
+                      {t("Période")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Salaire Brut
+                      {t("Salaire Brut")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Prélèvement
+                      {t("Prélèvement")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Salaire Net
+                      {t("Salaire Net")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Statut
+                      {t("Statut")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Actions
+                      {t("Actions")}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -606,12 +616,12 @@ export default function PayrollListPage() {
                               <DropdownMenuItem
                                 onClick={() => handlePostPayroll(payroll)}
                               >
-                                Poste
+                                {t("Poste")}
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuItem asChild>
                               <Link to={`/hr/payroll/${payroll.pyr_code}`}>
-                                Affiche
+                                {t("Affiche")}
                               </Link>
                             </DropdownMenuItem>
                             {payroll.pyr_status === "En cours" && (
@@ -621,14 +631,14 @@ export default function PayrollListPage() {
                                   handleDeletePayroll(payroll.pyr_code)
                                 }
                               >
-                                Efface
+                                {t("Efface")}
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuItem asChild>
                               <Link
                                 to={`/hr/payroll/print/${payroll.pyr_code}`}
                               >
-                                Imprime
+                                {t("Imprime")}
                               </Link>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -647,14 +657,13 @@ export default function PayrollListPage() {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <Card className="p-6 max-w-md">
               <h3 className="text-lg font-semibold text-[#111827] mb-4">
-                Confirmation de posting
+                {t("Confirmation de posting")}
               </h3>
               <p className="text-gray-700 mb-6">
-                Êtes-vous sûr de vouloir poster la paie{" "}
+                {t("Êtes-vous sûr de vouloir poster la paie")}{" "}
                 <strong>{state.selectedPayroll?.pyr_name}</strong> ?
                 <br />
-                Cette action finalisera la paie et rendra les données
-                immutables.
+                {t("Cette action finalisera la paie et rendra les données immutables.")}
               </p>
               <div className="flex gap-3 justify-end">
                 <Button
@@ -667,7 +676,7 @@ export default function PayrollListPage() {
                     }))
                   }
                 >
-                  Annuler
+                  {t("Annuler")}
                 </Button>
                 <Button
                   onClick={confirmPost}
@@ -677,7 +686,7 @@ export default function PayrollListPage() {
                   {state.isLoading && (
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   )}
-                  Oui, Poster
+                  {t("Oui, Poster")}
                 </Button>
               </div>
             </Card>

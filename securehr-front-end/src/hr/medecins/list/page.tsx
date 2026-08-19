@@ -6,16 +6,18 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Download, Plus, Eye, Edit3 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { getDoctors, type Doctor } from "@/service/medecin-service"
-
-const generateCSV = (doctors: Doctor[]): string => {
-  const headers = ["Code", "Employé", "Médecin", "Téléphone"]
-  const rows = doctors.map((d) => [String(d.docCode), d.empCode, d.docName, d.docPhone])
-  return [headers, ...rows].map((r) => r.join(",")).join("\n")
-}
 
 export default function DoctorListPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation(["hrPeople", "common"])
+
+  const generateCSV = (doctors: Doctor[]): string => {
+    const headers = [t("Code"), t("Employé"), t("Médecin"), t("Téléphone")]
+    const rows = doctors.map((d) => [String(d.docCode), d.empCode, d.docName, d.docPhone])
+    return [headers, ...rows].map((r) => r.join(",")).join("\n")
+  }
 
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [loading, setLoading] = useState(true)
@@ -25,7 +27,7 @@ export default function DoctorListPage() {
   useEffect(() => {
     getDoctors()
       .then(setDoctors)
-      .catch(() => setError("Erreur lors du chargement des médecins"))
+      .catch(() => setError(t("Erreur lors du chargement des médecins")))
       .finally(() => setLoading(false))
   }, [])
 
@@ -59,48 +61,48 @@ export default function DoctorListPage() {
       <div className="max-w-7xl mx-auto p-6">
         <div className="bg-white rounded-lg shadow border p-6">
           <div className="flex justify-between mb-6">
-            <h1 className="text-2xl font-bold text-[#111827]">Médecins de Famille</h1>
+            <h1 className="text-2xl font-bold text-[#111827]">{t("Médecins de Famille")}</h1>
 
             <div className="flex gap-2">
               <Button onClick={downloadCSV} variant="outline">
                 <Download className="w-4 h-4 mr-2" />
-                Téléchargement
+                {t("Téléchargement")}
               </Button>
 
               <Button onClick={() => navigate("/hr/medecins/new")} className="bg-[#ff6600]">
                 <Plus className="w-4 h-4 mr-2" />
-                Nouveau
+                {t("Nouveau")}
               </Button>
 
               <Button variant="outline" onClick={() => navigate(-1)}>
-                Sortie
+                {t("Sortie")}
               </Button>
             </div>
           </div>
 
           <div className="mb-6">
             <Input
-              placeholder="Rechercher un médecin, un téléphone ou un code employé..."
+              placeholder={t("Rechercher un médecin, un téléphone ou un code employé...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
           {loading ? (
-            <div className="text-center py-8">Chargement...</div>
+            <div className="text-center py-8">{t("Chargement...")}</div>
           ) : error ? (
             <div className="text-center py-8 text-red-500">{error}</div>
           ) : filteredDoctors.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">Aucun médecin trouvé</div>
+            <div className="text-center py-8 text-gray-500">{t("Aucun médecin trouvé")}</div>
           ) : (
             <Table>
               <TableHeader className="bg-[#111827]">
                 <TableRow>
-                  <TableHead className="text-white">Médecin</TableHead>
-                  <TableHead className="text-white">Employé</TableHead>
-                  <TableHead className="text-white">Téléphone</TableHead>
-                  <TableHead className="text-white">Adresse</TableHead>
-                  <TableHead className="text-white text-right">Actions</TableHead>
+                  <TableHead className="text-white">{t("Médecin")}</TableHead>
+                  <TableHead className="text-white">{t("Employé")}</TableHead>
+                  <TableHead className="text-white">{t("Téléphone")}</TableHead>
+                  <TableHead className="text-white">{t("Adresse")}</TableHead>
+                  <TableHead className="text-white text-right">{t("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -125,7 +127,7 @@ export default function DoctorListPage() {
             </Table>
           )}
 
-          <div className="mt-4 text-sm text-gray-600">{filteredDoctors.length} médecin(s) trouvé(s)</div>
+          <div className="mt-4 text-sm text-gray-600">{t("{{count}} médecin(s) trouvé(s)", { count: filteredDoctors.length })}</div>
         </div>
       </div>
     </div>

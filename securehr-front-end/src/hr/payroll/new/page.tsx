@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -18,6 +19,7 @@ interface NewPayrollState {
 }
 
 export default function NewPayrollPage() {
+  const { t } = useTranslation(["hrPayroll", "common"]);
   const navigate = useNavigate();
   const [state, setState] = useState<NewPayrollState>({
     payrollName: "",
@@ -32,15 +34,15 @@ export default function NewPayrollPage() {
     const newErrors: { [key: string]: string } = {};
 
     if (!state.payrollName.trim()) {
-      newErrors.payrollName = "Le nom de la paie est requis";
+      newErrors.payrollName = t("Le nom de la paie est requis");
     }
 
     if (!state.startDate) {
-      newErrors.startDate = "La date de début est requise";
+      newErrors.startDate = t("La date de début est requise");
     }
 
     if (!state.endDate) {
-      newErrors.endDate = "La date de fin est requise";
+      newErrors.endDate = t("La date de fin est requise");
     }
 
     if (
@@ -48,15 +50,15 @@ export default function NewPayrollPage() {
       state.endDate &&
       new Date(state.startDate) >= new Date(state.endDate)
     ) {
-      newErrors.endDate = "La date de fin doit être après la date de début";
+      newErrors.endDate = t("La date de fin doit être après la date de début");
     }
 
     const today = new Date().toISOString().split("T")[0];
     if (state.startDate && state.startDate > today) {
-      newErrors.startDate = "La date de début ne peut pas être dans le futur";
+      newErrors.startDate = t("La date de début ne peut pas être dans le futur");
     }
     if (state.endDate && state.endDate > today) {
-      newErrors.endDate = "La date de fin ne peut pas être dans le futur";
+      newErrors.endDate = t("La date de fin ne peut pas être dans le futur");
     }
 
     setState((prev) => ({ ...prev, errors: newErrors }));
@@ -118,7 +120,7 @@ export default function NewPayrollPage() {
         isLoading: false,
         errors: {
           ...prev.errors,
-          global: message || "Erreur lors de la création de la paie.",
+          global: message || t("Erreur lors de la création de la paie."),
         },
       }));
     }
@@ -136,14 +138,14 @@ export default function NewPayrollPage() {
             className="text-[#111827]"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour
+            {t("Retour")}
           </Button>
           <div>
             <h1 className="text-3xl font-bold text-[#111827]">
-              Créer Nouvelle Paie
+              {t("Créer Nouvelle Paie")}
             </h1>
             <p className="text-gray-600">
-              Générer une nouvelle feuille de paie
+              {t("Générer une nouvelle feuille de paie")}
             </p>
           </div>
         </div>
@@ -153,7 +155,7 @@ export default function NewPayrollPage() {
           <Alert className="mb-6 bg-green-50 border-green-200">
             <AlertCircle className="h-4 w-4 text-green-600" />
             <AlertDescription className="text-green-700">
-              La paie a été créée avec succès. Redirection en cours...
+              {t("La paie a été créée avec succès. Redirection en cours...")}
             </AlertDescription>
           </Alert>
         )}
@@ -164,7 +166,7 @@ export default function NewPayrollPage() {
             {/* Payroll Name */}
             <div className="space-y-2">
               <Label htmlFor="name" className="text-[#111827] font-semibold">
-                Nom de la Paie
+                {t("Nom de la Paie")}
               </Label>
               <Input
                 id="name"
@@ -177,7 +179,7 @@ export default function NewPayrollPage() {
                     errors: { ...prev.errors, payrollName: "" },
                   }));
                 }}
-                placeholder="Ex: Paie Avril 2026"
+                placeholder={t("Ex: Paie Avril 2026")}
                 className={state.errors.payrollName ? "border-red-500" : ""}
               />
               {state.errors.payrollName && (
@@ -186,7 +188,7 @@ export default function NewPayrollPage() {
                 </p>
               )}
               <p className="text-gray-500 text-sm">
-                Donnez un nom significatif à la feuille de paie
+                {t("Donnez un nom significatif à la feuille de paie")}
               </p>
             </div>
 
@@ -196,13 +198,13 @@ export default function NewPayrollPage() {
             {/* Dates Section */}
             <div>
               <h3 className="font-semibold text-[#111827] mb-4">
-                Période de la Paie
+                {t("Période de la Paie")}
               </h3>
               <div className="grid grid-cols-2 gap-6">
                 {/* Start Date */}
                 <div className="space-y-2">
                   <Label htmlFor="startDate" className="text-[#111827]">
-                    Date de Début
+                    {t("Date de Début")}
                   </Label>
                   <Input
                     id="startDate"
@@ -228,7 +230,7 @@ export default function NewPayrollPage() {
                 {/* End Date */}
                 <div className="space-y-2">
                   <Label htmlFor="endDate" className="text-[#111827]">
-                    Date de Fin
+                    {t("Date de Fin")}
                   </Label>
                   <Input
                     id="endDate"
@@ -258,8 +260,9 @@ export default function NewPayrollPage() {
             <Alert className="bg-amber-50 border-amber-200">
               <AlertCircle className="h-4 w-4 text-amber-600" />
               <AlertDescription className="text-amber-700">
-                Une fois créée, la paie sera initialisée avec le statut "En
-                cours". Les instances liées seront automatiquement créées.
+                {t(
+                  'Une fois créée, la paie sera initialisée avec le statut "En cours". Les instances liées seront automatiquement créées.',
+                )}
               </AlertDescription>
             </Alert>
 
@@ -279,7 +282,7 @@ export default function NewPayrollPage() {
                 variant="outline"
                 className="text-[#111827]"
               >
-                Annuler
+                {t("Annuler")}
               </Button>
               <Button
                 onClick={handleCreate}
@@ -289,7 +292,7 @@ export default function NewPayrollPage() {
                 {state.isLoading && (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 )}
-                {state.isLoading ? "Création en cours..." : "Créer Paie"}
+                {state.isLoading ? t("Création en cours...") : t("Créer Paie")}
               </Button>
             </div>
           </div>
@@ -298,17 +301,17 @@ export default function NewPayrollPage() {
         {/* Notes */}
         <Card className="mt-6 p-4 bg-gray-50 border-gray-200">
           <h4 className="font-semibold text-[#111827] mb-2">
-            Règles de Création
+            {t("Règles de Création")}
           </h4>
           <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-            <li>Chaque période ne peut être assignée qu'à une seule paie</li>
-            <li>La date de début doit être avant la date de fin</li>
+            <li>{t("Chaque période ne peut être assignée qu'à une seule paie")}</li>
+            <li>{t("La date de début doit être avant la date de fin")}</li>
             <li>
-              La période doit correspondre à du temps déjà travaillé (pas de
-              date future) : les heures/jours ne peuvent être calculés que
-              pour une période écoulée
+              {t(
+                "La période doit correspondre à du temps déjà travaillé (pas de date future) : les heures/jours ne peuvent être calculés que pour une période écoulée",
+              )}
             </li>
-            <li>Tous les champs sont obligatoires</li>
+            <li>{t("Tous les champs sont obligatoires")}</li>
           </ul>
         </Card>
       </div>

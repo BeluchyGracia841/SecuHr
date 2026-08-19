@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { getSanctionById, updateSanction } from "@/service/sanction-service"
 
 export default function ModifySanctionPage() {
+  const { t } = useTranslation(["settings", "common"]);
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const sancCode = id as string
@@ -32,7 +34,7 @@ export default function ModifySanctionPage() {
           sancValue: sanction.sancValue,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement de la sanction"))
+      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de la sanction")))
       .finally(() => setLoading(false))
   }, [sancCode])
 
@@ -52,7 +54,7 @@ export default function ModifySanctionPage() {
       setIsEditing(false)
       navigate("/settings/sanctions/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour de la sanction")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour de la sanction"))
     } finally {
       setSaving(false)
     }
@@ -68,28 +70,28 @@ export default function ModifySanctionPage() {
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-[#111827]">
-              Modifier la Sanction
+              {t("Modifier la Sanction")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {apiError && <p className="text-sm text-red-500">{apiError}</p>}
             {loading ? (
-              <p className="text-sm text-muted-foreground">Chargement...</p>
+              <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
             ) : (
             <>
             <div className="space-y-2">
               <Label htmlFor="code" className="text-[#111827] font-semibold">
-                Code <span className="text-red-500">*</span>
+                {t("Code")} <span className="text-red-500">*</span>
               </Label>
               <Input id="code" value={sancCode} disabled className="bg-gray-100" />
               <p className="text-xs text-muted-foreground">
-                Le code ne peut pas être modifié
+                {t("Le code ne peut pas être modifié")}
               </p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="sancName" className="text-[#111827] font-semibold">
-                Nom <span className="text-red-500">*</span>
+                {t("Nom")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="sancName"
@@ -103,7 +105,7 @@ export default function ModifySanctionPage() {
 
             <div className="space-y-2">
               <Label htmlFor="sancDescrip" className="text-[#111827] font-semibold">
-                Description <span className="text-red-500">*</span>
+                {t("Description")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="sancDescrip"
@@ -116,7 +118,7 @@ export default function ModifySanctionPage() {
               />
               {isEditing && (
                 <p className="text-xs text-muted-foreground">
-                  {formData.sancDescrip.length}/120 caractères
+                  {t("{{n}}/120 caractères", { n: formData.sancDescrip.length })}
                 </p>
               )}
             </div>
@@ -127,14 +129,14 @@ export default function ModifySanctionPage() {
                 onClick={handleClose}
                 className="border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white bg-transparent"
               >
-                Fermer
+                {t("Fermer")}
               </Button>
               {!isEditing ? (
                 <Button
                   onClick={handleModify}
                   className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
                 >
-                  Modifier
+                  {t("Modifier")}
                 </Button>
               ) : (
                 <Button
@@ -142,7 +144,7 @@ export default function ModifySanctionPage() {
                   disabled={saving}
                   className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
                 >
-                  {saving ? "Sauvegarde..." : "Sauvegarder"}
+                  {saving ? t("Sauvegarde...") : t("Sauvegarder")}
                 </Button>
               )}
             </div>

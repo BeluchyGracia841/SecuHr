@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -47,6 +48,7 @@ const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"];
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"];
 
 export default function VehiclesList() {
+  const { t } = useTranslation(["inventory", "common"]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [filteredVehicles, setFilteredVehicles] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -145,11 +147,11 @@ export default function VehiclesList() {
   return (
     <div className="space-y-6 p-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Gestion des Véhicules</h1>
+        <h1 className="text-2xl font-bold">{t("Gestion des Véhicules")}</h1>
         <Button asChild>
           <Link to="/inventory/vehicles/new">
             <Plus className="h-4 w-4 mr-2" />
-            Ajouter un Véhicule
+            {t("Ajouter un Véhicule")}
           </Link>
         </Button>
       </div>
@@ -158,28 +160,28 @@ export default function VehiclesList() {
       <Card className="p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Recherche</label>
+            <label className="text-sm font-medium">{t("Recherche")}</label>
             <Input
-              placeholder="Entrez votre recherche"
+              placeholder={t("Entrez votre recherche")}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Type</label>
+            <label className="text-sm font-medium">{t("Type")}</label>
             <Select
               value={filterType || "all"}
               onValueChange={(v) => setFilterType(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les types" />
+                <SelectValue placeholder={t("Tous les types")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les types</SelectItem>
+                <SelectItem value="all">{t("Tous les types")}</SelectItem>
                 {VEHICLE_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {type}
+                    {t(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -187,19 +189,19 @@ export default function VehiclesList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Statut</label>
+            <label className="text-sm font-medium">{t("Statut")}</label>
             <Select
               value={filterStatus || "all"}
               onValueChange={(v) => setFilterStatus(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les statuts" />
+                <SelectValue placeholder={t("Tous les statuts")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
+                <SelectItem value="all">{t("Tous les statuts")}</SelectItem>
                 {STATUSES.map((status) => (
                   <SelectItem key={status} value={status}>
-                    {status}
+                    {t(status)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -209,7 +211,7 @@ export default function VehiclesList() {
 
         <div className="flex gap-2">
           <Button onClick={applyFilters} className="flex-1">
-            Filtrer
+            {t("Filtrer")}
           </Button>
           <Button
             variant="outline"
@@ -220,7 +222,7 @@ export default function VehiclesList() {
               setFilteredVehicles(vehicles);
             }}
           >
-            Réinitialiser
+            {t("Réinitialiser")}
           </Button>
         </div>
       </Card>
@@ -229,7 +231,7 @@ export default function VehiclesList() {
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={exportToCSV} disabled={isLoading}>
           <Download className="h-4 w-4 mr-2" />
-          Exporter CSV
+          {t("Exporter CSV")}
         </Button>
       </div>
 
@@ -244,14 +246,14 @@ export default function VehiclesList() {
             <TableHeader>
               <TableRow>
                 <TableHead>VIN</TableHead>
-                <TableHead>Marque</TableHead>
-                <TableHead>Modèle</TableHead>
-                <TableHead>Année</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Couleur</TableHead>
-                <TableHead>État</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("Marque")}</TableHead>
+                <TableHead>{t("Modèle")}</TableHead>
+                <TableHead>{t("Année")}</TableHead>
+                <TableHead>{t("Type")}</TableHead>
+                <TableHead>{t("Couleur")}</TableHead>
+                <TableHead>{t("État")}</TableHead>
+                <TableHead>{t("Statut")}</TableHead>
+                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -268,7 +270,7 @@ export default function VehiclesList() {
                     <TableCell>{vehicle.vh_color}</TableCell>
                     <TableCell>
                       <span className="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                        {vehicle.vh_condition}
+                        {t(vehicle.vh_condition)}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -281,7 +283,7 @@ export default function VehiclesList() {
                               : "bg-red-100 text-red-800"
                         }`}
                       >
-                        {vehicle.vh_status}
+                        {t(vehicle.vh_status)}
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
@@ -298,7 +300,7 @@ export default function VehiclesList() {
                               className="cursor-pointer"
                             >
                               <Edit2 className="h-4 w-4 mr-2" />
-                              Modifier
+                              {t("Modifier")}
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -309,7 +311,7 @@ export default function VehiclesList() {
                             className="text-red-600"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Supprimer
+                            {t("Supprimer")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -322,7 +324,7 @@ export default function VehiclesList() {
                     colSpan={9}
                     className="text-center py-8 text-gray-500"
                   >
-                    Aucun véhicule trouvé
+                    {t("Aucun véhicule trouvé")}
                   </TableCell>
                 </TableRow>
               )}
@@ -335,9 +337,9 @@ export default function VehiclesList() {
       {showDeleteConfirm && selectedVehicle && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">Confirmer la suppression</h2>
+            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
             <p className="mb-6 text-gray-600">
-              Êtes-vous sûr de vouloir supprimer le véhicule{" "}
+              {t("Êtes-vous sûr de vouloir supprimer le véhicule")}{" "}
               <strong>{selectedVehicle.vh_vin}</strong> ?
             </p>
             <div className="flex justify-end gap-2">
@@ -345,10 +347,10 @@ export default function VehiclesList() {
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Annuler
+                {t("Annuler")}
               </Button>
               <Button variant="destructive" onClick={handleDeleteVehicle}>
-                Supprimer
+                {t("Supprimer")}
               </Button>
             </div>
           </Card>

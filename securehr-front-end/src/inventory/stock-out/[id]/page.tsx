@@ -1,38 +1,36 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
-import type { StatusSummary } from "@/types/inventory";
-import { statusSummaryService } from "@/service/inventory-service";
+import type { StockOut } from "@/types/inventory";
+import { stockOutService } from "@/service/inventory-service";
 
-export default function StatusSummaryDetailsPage() {
+export default function StockOutDetailsPage() {
+  const { t } = useTranslation(["inventory", "common"]);
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [statusSummary, setStatusSummary] = useState<StatusSummary | null>(
-    null,
-  );
+  const [stockOut, setStockOut] = useState<StockOut | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) {
-      loadStatusSummary(id);
+      loadStockOut(id);
     }
   }, [id]);
 
-  const loadStatusSummary = async (statusId: string) => {
+  const loadStockOut = async (stockOutId: string) => {
     try {
       setIsLoading(true);
       setLoadError(null);
-      const data = await statusSummaryService.getStatusSummary(
-        Number(statusId),
-      );
-      setStatusSummary(data);
+      const data = await stockOutService.getStockOut(Number(stockOutId));
+      setStockOut(data);
     } catch (error) {
-      console.error("Error loading status summary:", error);
-      setLoadError("Erreur lors du chargement du statut");
+      console.error("Error loading stock-out:", error);
+      setLoadError(t("Erreur lors du chargement de la sortie de stock"));
     } finally {
       setIsLoading(false);
     }
@@ -41,10 +39,9 @@ export default function StatusSummaryDetailsPage() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold">Détails du statut</h1>
+        <h1 className="text-3xl font-bold">{t("Détails de la sortie")}</h1>
         <p className="text-gray-600 max-w-2xl">
-          Affichez les données de mise à jour de statut pour l'entrée
-          sélectionnée dans le journal.
+          {t("Visualisez les informations de la sortie de stock sélectionnée.")}
         </p>
       </div>
 
@@ -55,49 +52,81 @@ export default function StatusSummaryDetailsPage() {
           </div>
         ) : loadError ? (
           <div className="text-red-600">{loadError}</div>
-        ) : statusSummary ? (
-          <div className="grid gap-4 text-sm text-slate-700">
+        ) : stockOut ? (
+          <div className="grid gap-4 text-sm text-slate-700 md:grid-cols-2">
             <div className="space-y-1">
               <p className="text-xs uppercase tracking-wide text-slate-500">
-                Identifiant de statut
+                {t("Référence de sortie")}
               </p>
-              <p className="font-medium">{statusSummary.ss_code}</p>
+              <p className="font-medium">{stockOut.sto_code}</p>
             </div>
             <div className="space-y-1">
               <p className="text-xs uppercase tracking-wide text-slate-500">
-                Date
+                {t("Date")}
               </p>
               <p className="font-medium">
-                {statusSummary.ss_date
-                  ? new Date(statusSummary.ss_date).toLocaleDateString("fr-FR")
+                {stockOut.sto_date
+                  ? new Date(stockOut.sto_date).toLocaleDateString("fr-FR")
                   : "-"}
               </p>
             </div>
             <div className="space-y-1">
               <p className="text-xs uppercase tracking-wide text-slate-500">
-                État actuel
+                {t("Catégorie")}
               </p>
-              <p className="font-medium">{statusSummary.ss_current_state}</p>
+              <p className="font-medium">{stockOut.sto_category}</p>
             </div>
             <div className="space-y-1">
               <p className="text-xs uppercase tracking-wide text-slate-500">
-                Catégorie
-              </p>
-              <p className="font-medium">{statusSummary.ss_category}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs uppercase tracking-wide text-slate-500">
-                Description
+                {t("No. Série")}
               </p>
               <p className="font-medium">
-                {statusSummary.ss_description || "-"}
+                {stockOut.sto_serie ||
+                  stockOut.wp_serie ||
+                  stockOut.eq_serie ||
+                  stockOut.vh_vin ||
+                  stockOut.mn_code ||
+                  stockOut.mat_code ||
+                  "-"}
               </p>
             </div>
             <div className="space-y-1">
               <p className="text-xs uppercase tracking-wide text-slate-500">
-                Quantité
+                {t("Description")}
               </p>
-              <p className="font-medium">{statusSummary.ss_qty}</p>
+              <p className="font-medium">{stockOut.sto_description || "-"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-slate-500">
+                {t("Condition")}
+              </p>
+              <p className="font-medium">{stockOut.sto_condition || "-"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-slate-500">
+                {t("Raison")}
+              </p>
+              <p className="font-medium">{stockOut.sto_reason || "-"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-slate-500">
+                {t("Quantité")}
+              </p>
+              <p className="font-medium">
+                {stockOut.sto_quantity ?? stockOut.sto_qty}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-slate-500">
+                {t("Bénéficiaire")}
+              </p>
+              <p className="font-medium">{stockOut.cons_type || "-"}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-slate-500">
+                {t("Nom Bénéficiaire")}
+              </p>
+              <p className="font-medium">{stockOut.cons_name || "-"}</p>
             </div>
           </div>
         ) : null}
@@ -105,10 +134,10 @@ export default function StatusSummaryDetailsPage() {
 
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => navigate(-1)}>
-          Retour
+          {t("Retour")}
         </Button>
         <Button asChild>
-          <a href="/inventory/status-sum/list">Retour au log des statuts</a>
+          <a href="/inventory/stock-out/list">{t("Retour au log des sorties")}</a>
         </Button>
       </div>
     </div>

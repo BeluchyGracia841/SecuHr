@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button"
 
 export default function NewSchedulePage() {
     const navigate = useNavigate()
+    const { t } = useTranslation(["settings", "common"])
     const [formData, setFormData] = useState({
         name: "",
         abbreviation: "",
@@ -71,32 +73,32 @@ export default function NewSchedulePage() {
             <main className="container mx-auto px-6 py-8">
                 <Card className="max-w-3xl mx-auto">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-[#111827]">Créer un Nouvel Horaire</CardTitle>
+                        <CardTitle className="text-2xl font-bold text-[#111827]">{t("Créer un Nouvel Horaire")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <Label htmlFor="name" className="text-[#111827] font-semibold">
-                                    Nom de l'horaire <span className="text-red-500">*</span>
+                                    {t("Nom de l'horaire")} <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
                                     id="name"
                                     value={formData.name}
                                     onChange={(e) => handleChange("name", e.target.value)}
-                                    placeholder="Ex: Horaire de Jour Standard"
+                                    placeholder={t("Ex: Horaire de Jour Standard")}
                                     className={errors.name ? "border-red-500" : ""}
                                 />
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="abbreviation" className="text-[#111827] font-semibold">
-                                    Code (max 4 caractères) <span className="text-red-500">*</span>
+                                    {t("Code (max 4 caractères)")} <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
                                     id="abbreviation"
                                     value={formData.abbreviation}
                                     onChange={(e) => handleChange("abbreviation", e.target.value.toUpperCase())}
-                                    placeholder="Ex: JR01"
+                                    placeholder={t("Ex: JR01")}
                                     maxLength={4}
                                     className={errors.abbreviation ? "border-red-500" : ""}
                                 />
@@ -105,39 +107,39 @@ export default function NewSchedulePage() {
 
                         <div className="space-y-2">
                             <Label htmlFor="description" className="text-[#111827] font-semibold">
-                                Description
+                                {t("Description")}
                             </Label>
                             <Textarea
                                 id="description"
                                 value={formData.description}
                                 onChange={(e) => handleChange("description", e.target.value)}
-                                placeholder="Description de l'horaire et population cible..."
+                                placeholder={t("Description de l'horaire et population cible...")}
                                 rows={3}
                                 maxLength={120}
                             />
-                            <p className="text-xs text-muted-foreground">{formData.description.length}/120 caractères</p>
+                            <p className="text-xs text-muted-foreground">{t("{{n}}/120 caractères", { n: formData.description.length })}</p>
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Horaire de Travail</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">{t("Horaire de Travail")}</h3>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <Label htmlFor="startDay" className="text-[#111827] font-semibold">
-                                        Jour Initial <span className="text-red-500">*</span>
+                                        {t("Jour Initial")} <span className="text-red-500">*</span>
                                     </Label>
                                     <Select value={formData.startDay} onValueChange={(value) => handleChange("startDay", value)}>
                                         <SelectTrigger>
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="0">Jour 0</SelectItem>
+                                            <SelectItem value="0">{t("Jour 0")}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="startTime" className="text-[#111827] font-semibold">
-                                        Heure de Début <span className="text-red-500">*</span>
+                                        {t("Heure de Début")} <span className="text-red-500">*</span>
                                     </Label>
                                     <Input
                                         id="startTime"
@@ -150,22 +152,22 @@ export default function NewSchedulePage() {
 
                                 <div className="space-y-2">
                                     <Label htmlFor="endDay" className="text-[#111827] font-semibold">
-                                        Jour Final <span className="text-red-500">*</span>
+                                        {t("Jour Final")} <span className="text-red-500">*</span>
                                     </Label>
                                     <Select value={formData.endDay} onValueChange={(value) => handleChange("endDay", value)}>
                                         <SelectTrigger>
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="0">Jour 0</SelectItem>
-                                            <SelectItem value="1">Jour 1</SelectItem>
+                                            <SelectItem value="0">{t("Jour 0")}</SelectItem>
+                                            <SelectItem value="1">{t("Jour 1")}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="endTime" className="text-[#111827] font-semibold">
-                                        Heure de Fin <span className="text-red-500">*</span>
+                                        {t("Heure de Fin")} <span className="text-red-500">*</span>
                                     </Label>
                                     <Input
                                         id="endTime"
@@ -179,11 +181,11 @@ export default function NewSchedulePage() {
                         </div>
 
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-semibold text-[#111827] mb-4">Heures Supplémentaires</h3>
+                            <h3 className="text-lg font-semibold text-[#111827] mb-4">{t("Heures Supplémentaires")}</h3>
                             <div className="grid grid-cols-3 gap-6">
                                 <div className="space-y-2">
                                     <Label htmlFor="overtimeStatus" className="text-[#111827] font-semibold">
-                                        Statut <span className="text-red-500">*</span>
+                                        {t("Statut")} <span className="text-red-500">*</span>
                                     </Label>
                                     <Select
                                         value={formData.overtimeStatus}
@@ -193,15 +195,15 @@ export default function NewSchedulePage() {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="Applicable">Applicable</SelectItem>
-                                            <SelectItem value="Non-applicable">Non-applicable</SelectItem>
+                                            <SelectItem value="Applicable">{t("Applicable")}</SelectItem>
+                                            <SelectItem value="Non-applicable">{t("Non-applicable")}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="overtimeMethod" className="text-[#111827] font-semibold">
-                                        Méthode <span className="text-red-500">*</span>
+                                        {t("Méthode")} <span className="text-red-500">*</span>
                                     </Label>
                                     <Select
                                         value={formData.overtimeMethod}
@@ -211,15 +213,15 @@ export default function NewSchedulePage() {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="Journalier">Journalier</SelectItem>
-                                            <SelectItem value="Hebdomadaire">Hebdomadaire</SelectItem>
+                                            <SelectItem value="Journalier">{t("Journalier")}</SelectItem>
+                                            <SelectItem value="Hebdomadaire">{t("Hebdomadaire")}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="overtimeStartHour" className="text-[#111827] font-semibold">
-                                        Début après (heures) <span className="text-red-500">*</span>
+                                        {t("Début après (heures)")} <span className="text-red-500">*</span>
                                     </Label>
                                     <Input
                                         id="overtimeStartHour"
@@ -227,7 +229,7 @@ export default function NewSchedulePage() {
                                         min="1"
                                         value={formData.overtimeStartHour}
                                         onChange={(e) => handleChange("overtimeStartHour", e.target.value)}
-                                        placeholder="Ex: 8"
+                                        placeholder={t("Ex: 8")}
                                         className={errors.overtimeStartHour ? "border-red-500" : ""}
                                     />
                                 </div>
@@ -237,7 +239,7 @@ export default function NewSchedulePage() {
                         <div className="flex justify-end gap-4 pt-6 border-t">
                             <Button onClick={handleCancel} variant="outline" className="text-[#111827] bg-transparent">
                                 <X className="w-4 h-4 mr-2" />
-                                Ignore
+                                {t("Ignore")}
                             </Button>
                             <Button
                                 onClick={handleSave}
@@ -245,7 +247,7 @@ export default function NewSchedulePage() {
                                 className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white disabled:opacity-50"
                             >
                                 <Save className="w-4 h-4 mr-2" />
-                                Sauvegarde
+                                {t("Sauvegarde")}
                             </Button>
                         </div>
                     </CardContent>

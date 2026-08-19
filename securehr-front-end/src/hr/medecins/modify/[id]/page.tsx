@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { AlertCircle, Edit3, Save } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { getDoctorById, updateDoctor } from "@/service/medecin-service"
@@ -17,6 +18,7 @@ export default function ModifyDoctorPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const docCode = Number(id)
+  const { t } = useTranslation(["hrPeople", "common"])
 
   const [form, setForm] = useState<DoctorForm>({ empCode: "", docName: "", docPhone: "" })
   const [errors, setErrors] = useState<Record<string, boolean>>({})
@@ -35,7 +37,7 @@ export default function ModifyDoctorPage() {
           docPhone: doc.docPhone,
         }),
       )
-      .catch(() => setApiError("Médecin introuvable"))
+      .catch(() => setApiError(t("Médecin introuvable")))
       .finally(() => setLoading(false))
   }, [docCode])
 
@@ -62,7 +64,7 @@ export default function ModifyDoctorPage() {
       setSaved(true)
       setEditable(false)
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la sauvegarde")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la sauvegarde"))
     } finally {
       setSaving(false)
     }
@@ -76,7 +78,7 @@ export default function ModifyDoctorPage() {
   }, [saved])
 
   if (loading) {
-    return <div className="min-h-screen p-8">Chargement...</div>
+    return <div className="min-h-screen p-8">{t("Chargement...")}</div>
   }
 
   if (apiError && !form.docName) {
@@ -84,13 +86,13 @@ export default function ModifyDoctorPage() {
       <div className="min-h-screen bg-background">
         <div className="max-w-4xl mx-auto p-6">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h1 className="text-2xl font-bold text-[#111827] mb-6">Révision de Médecin de Famille</h1>
+            <h1 className="text-2xl font-bold text-[#111827] mb-6">{t("Révision de Médecin de Famille")}</h1>
             <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <p className="font-medium text-yellow-800">Médecin introuvable</p>
+              <p className="font-medium text-yellow-800">{t("Médecin introuvable")}</p>
               <p className="text-sm text-yellow-700">{apiError}</p>
             </div>
             <Button onClick={() => navigate(-1)} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-              Sortie
+              {t("Sortie")}
             </Button>
           </div>
         </div>
@@ -102,7 +104,7 @@ export default function ModifyDoctorPage() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h1 className="text-2xl font-bold text-[#111827] mb-6">Révision de Médecin de Famille</h1>
+          <h1 className="text-2xl font-bold text-[#111827] mb-6">{t("Révision de Médecin de Famille")}</h1>
 
           {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
 
@@ -110,26 +112,26 @@ export default function ModifyDoctorPage() {
             <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-red-800">Champ vide ou saisie invalide</p>
-                <p className="text-sm text-red-700">Veuillez corriger les champs en surbrillance.</p>
+                <p className="font-medium text-red-800">{t("Champ vide ou saisie invalide")}</p>
+                <p className="text-sm text-red-700">{t("Veuillez corriger les champs en surbrillance.")}</p>
               </div>
             </div>
           )}
 
           {saved && (
             <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-              <p className="font-medium text-green-800">Modifications enregistrées avec succès !</p>
+              <p className="font-medium text-green-800">{t("Modifications enregistrées avec succès !")}</p>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Code Employé</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Code Employé")}</label>
               <Input value={form.empCode} disabled className="bg-gray-100 border-[#111827]" />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Médecin</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Médecin")}</label>
               <Input
                 value={form.docName}
                 onChange={(e) => handleChange("docName", e.target.value)}
@@ -139,7 +141,7 @@ export default function ModifyDoctorPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone")}</label>
               <Input
                 value={form.docPhone}
                 onChange={(e) => handleChange("docPhone", e.target.value)}
@@ -153,17 +155,17 @@ export default function ModifyDoctorPage() {
             {!editable ? (
               <Button onClick={() => setEditable(true)} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
                 <Edit3 className="w-4 h-4 mr-2" />
-                Modifie
+                {t("Modifie")}
               </Button>
             ) : (
               <Button onClick={save} disabled={saving} className="bg-[#ff6600] hover:bg-[#ff5500] text-white">
                 <Save className="w-4 h-4 mr-2" />
-                {saving ? "Sauvegarde..." : "Sauvegarde"}
+                {saving ? t("Sauvegarde...") : t("Sauvegarde")}
               </Button>
             )}
 
             <Button onClick={() => navigate(-1)} variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
-              Sortie
+              {t("Sortie")}
             </Button>
           </div>
         </div>

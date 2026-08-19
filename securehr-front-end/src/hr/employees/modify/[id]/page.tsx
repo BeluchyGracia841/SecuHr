@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -256,6 +257,7 @@ function getErrorMessage(err: unknown, fallback: string): string {
 }
 
 export default function ModifyEmployeePage() {
+  const { t } = useTranslation(["hrEmployees", "common"])
   const params = useParams<{ id: string }>()
   const navigate = useNavigate()
   const empCode = params.id || ""
@@ -553,7 +555,7 @@ export default function ModifyEmployeePage() {
 
   useEffect(() => {
     if (!empCode) {
-      setLoadError("Aucun code employé fourni.")
+      setLoadError(t("Aucun code employé fourni."))
       setLoading(false)
       return
     }
@@ -590,17 +592,17 @@ export default function ModifyEmployeePage() {
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {}
-    if (!formData.emp_code.trim()) newErrors.emp_code = "Code requis"
-    if (!formData.emp_firstname.trim()) newErrors.emp_firstname = "Prénom requis"
-    if (!formData.emp_lastname.trim()) newErrors.emp_lastname = "Nom requis"
-    if (!formData.emp_phone1.trim()) newErrors.emp_phone1 = "Téléphone requis"
-    if (!formData.emp_bloodg) newErrors.emp_bloodg = "Groupe sanguin requis"
-    if (!formData.emp_mstatus) newErrors.emp_mstatus = "Statut matrimonial requis"
-    if (!formData.emp_id.trim()) newErrors.emp_id = "ID requis"
-    if (!formData.emp_id_type) newErrors.emp_id_type = "Type ID requis"
-    if (!formData.emp_sex) newErrors.emp_sex = "Sexe requis"
-    if (!formData.emp_hiring_date) newErrors.emp_hiring_date = "Date d'emploi requise"
-    if (!formData.emp_birth_date) newErrors.emp_birth_date = "Date de naissance requise"
+    if (!formData.emp_code.trim()) newErrors.emp_code = t("Code requis")
+    if (!formData.emp_firstname.trim()) newErrors.emp_firstname = t("Prénom requis")
+    if (!formData.emp_lastname.trim()) newErrors.emp_lastname = t("Nom requis")
+    if (!formData.emp_phone1.trim()) newErrors.emp_phone1 = t("Téléphone requis")
+    if (!formData.emp_bloodg) newErrors.emp_bloodg = t("Groupe sanguin requis")
+    if (!formData.emp_mstatus) newErrors.emp_mstatus = t("Statut matrimonial requis")
+    if (!formData.emp_id.trim()) newErrors.emp_id = t("ID requis")
+    if (!formData.emp_id_type) newErrors.emp_id_type = t("Type ID requis")
+    if (!formData.emp_sex) newErrors.emp_sex = t("Sexe requis")
+    if (!formData.emp_hiring_date) newErrors.emp_hiring_date = t("Date d'emploi requise")
+    if (!formData.emp_birth_date) newErrors.emp_birth_date = t("Date de naissance requise")
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -1148,7 +1150,7 @@ export default function ModifyEmployeePage() {
       <div className="min-h-screen bg-[#f5f5f5] p-8 flex items-center justify-center">
         <div className="flex items-center gap-3 text-gray-600">
           <Loader2 className="w-6 h-6 animate-spin" />
-          Chargement de l'employé...
+          {t("Chargement de l'employé...")}
         </div>
       </div>
     )
@@ -1162,7 +1164,7 @@ export default function ModifyEmployeePage() {
             <AlertCircle className="h-4 w-4 text-red-600" />
             <AlertDescription className="text-red-700">{loadError}</AlertDescription>
           </Alert>
-          <Button className="mt-4" variant="outline" onClick={handleClose}>Retour à la liste</Button>
+          <Button className="mt-4" variant="outline" onClick={handleClose}>{t("Retour à la liste")}</Button>
         </div>
       </div>
     )
@@ -1172,85 +1174,85 @@ export default function ModifyEmployeePage() {
     <div className="min-h-screen bg-[#f5f5f5] p-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#111827] mb-2">Modification Employé - {formData.emp_firstname} {formData.emp_lastname}</h1>
-          <p className="text-gray-600">Code: {formData.emp_code} | Statut: <span className={formData.emp_status === "Actif" ? "text-green-600" : "text-red-600"}>{formData.emp_status}</span></p>
+          <h1 className="text-3xl font-bold text-[#111827] mb-2">{t("Modification Employé")} - {formData.emp_firstname} {formData.emp_lastname}</h1>
+          <p className="text-gray-600">{t("Code")}: {formData.emp_code} | {t("Statut")}: <span className={formData.emp_status === "Actif" ? "text-green-600" : "text-red-600"}>{formData.emp_status}</span></p>
         </div>
         <Card className="p-6 border-gray-300">
           <Tabs className="w-full max-w-6xl mx-auto" defaultValue="personalInformation">
             <TabsList>
-              <TabsTrigger value="personalInformation">Informations personnelles</TabsTrigger>
-              <TabsTrigger value="carreer">Carrière</TabsTrigger>
-              <TabsTrigger value="work">Travail & Rémunération</TabsTrigger>
-              <TabsTrigger value="autres">Autres</TabsTrigger>
+              <TabsTrigger value="personalInformation">{t("Informations personnelles")}</TabsTrigger>
+              <TabsTrigger value="carreer">{t("Carrière")}</TabsTrigger>
+              <TabsTrigger value="work">{t("Travail & Rémunération")}</TabsTrigger>
+              <TabsTrigger value="autres">{t("Autres")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="personalInformation">
               <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
                 <Tabs defaultValue="personal">
                   <TabsList>
-                    <TabsTrigger value="personal">Personal Info</TabsTrigger>
-                    <TabsTrigger value="contact">Urgence</TabsTrigger>
-                    <TabsTrigger value="address">Adresse</TabsTrigger>
-                    <TabsTrigger value="health">Santé</TabsTrigger>
-                    <TabsTrigger value="family">Dépendants</TabsTrigger>
+                    <TabsTrigger value="personal">{t("Personal Info")}</TabsTrigger>
+                    <TabsTrigger value="contact">{t("Urgence")}</TabsTrigger>
+                    <TabsTrigger value="address">{t("Adresse")}</TabsTrigger>
+                    <TabsTrigger value="health">{t("Santé")}</TabsTrigger>
+                    <TabsTrigger value="family">{t("Dépendants")}</TabsTrigger>
                   </TabsList>
                   {/* Personal Information Tab */}
                   <TabsContent value="personal">
                     <div className="space-y-6">
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Code Employé</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Code Employé")}</label>
                           <Input value={formData.emp_code} disabled className="bg-gray-100 text-gray-600" />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Prénom")}</label>
                           <Input
                             value={formData.emp_firstname}
                             onChange={(e) => handleInputChange("emp_firstname", e.target.value)}
                             disabled={!isEditing}
                             className={`${errors.emp_firstname ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                           />
-                          {errors.emp_firstname && isEditing && (<p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>)}
+                          {errors.emp_firstname && isEditing && (<p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>)}
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Nom")}</label>
                           <Input
                             value={formData.emp_lastname}
                             onChange={(e) => handleInputChange("emp_lastname", e.target.value)}
                             disabled={!isEditing}
                             className={`${errors.emp_lastname ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                           />
-                          {errors.emp_lastname && isEditing && (<p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>)}
+                          {errors.emp_lastname && isEditing && (<p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>)}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 1</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone 1")}</label>
                           <Input
                             value={formData.emp_phone1}
                             onChange={(e) => handleInputChange("emp_phone1", e.target.value)}
                             disabled={!isEditing}
                             className={`${errors.emp_phone1 ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                           />
-                          {errors.emp_phone1 && isEditing && (<p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>)}
+                          {errors.emp_phone1 && isEditing && (<p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>)}
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 2</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone 2")}</label>
                           <Input value={formData.emp_phone2 || ""} onChange={(e) => handleInputChange("emp_phone2", e.target.value)} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Email</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Email")}</label>
                           <Input value={formData.emp_email || ""} onChange={(e) => handleInputChange("emp_email", e.target.value)} disabled={!isEditing} type="email" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Groupe Sanguin</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Groupe Sanguin")}</label>
                           <Select value={formData.emp_bloodg} onValueChange={(value) => isEditing && handleInputChange("emp_bloodg", value)} disabled={!isEditing}>
                             <SelectTrigger disabled={!isEditing} className={`${errors.emp_bloodg ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}>
                               <SelectValue />
@@ -1259,58 +1261,58 @@ export default function ModifyEmployeePage() {
                               {["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"].map((bg) => (<SelectItem key={bg} value={bg}>{bg}</SelectItem>))}
                             </SelectContent>
                           </Select>
-                          {errors.emp_bloodg && isEditing && (<p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>)}
+                          {errors.emp_bloodg && isEditing && (<p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>)}
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Statut Matrimonial</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Statut Matrimonial")}</label>
                           <Select value={formData.emp_mstatus} onValueChange={(value) => isEditing && handleInputChange("emp_mstatus", value)} disabled={!isEditing}>
                             <SelectTrigger disabled={!isEditing} className={`${errors.emp_mstatus ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {["Marié(e)", "Célibataire", "Veuf(ve)", "Union Libre", "Divorcé(e)", "Séparé(e)"].map((s) => (<SelectItem key={s} value={s}>{s}</SelectItem>))}
+                              {["Marié(e)", "Célibataire", "Veuf(ve)", "Union Libre", "Divorcé(e)", "Séparé(e)"].map((s) => (<SelectItem key={s} value={s}>{t(s)}</SelectItem>))}
                             </SelectContent>
                           </Select>
-                          {errors.emp_mstatus && isEditing && (<p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>)}
+                          {errors.emp_mstatus && isEditing && (<p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>)}
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Numéro d'identité</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Numéro d'identité")}</label>
                           <Input value={formData.emp_id} disabled className="bg-gray-100 text-gray-600" />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Type d'identité</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Type d'identité")}</label>
                           <Input value={formData.emp_id_type} disabled className="bg-gray-100 text-gray-600" />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Sexe</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Sexe")}</label>
                           <Input value={formData.emp_sex} disabled className="bg-gray-100 text-gray-600" />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Date d'embauche</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Date d'embauche")}</label>
                           <Input value={formData.emp_hiring_date} disabled type="date" className="bg-gray-100 text-gray-600" />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-[#111827] mb-2">Date de naissance</label>
+                        <label className="block text-sm font-medium text-[#111827] mb-2">{t("Date de naissance")}</label>
                         <Input value={formData.emp_birth_date} disabled type="date" className="bg-gray-100 text-gray-600" />
                       </div>
                       <p className="text-xs text-gray-500">
-                        Le code employé, l'identité, le sexe et les dates d'embauche/naissance ne sont pas modifiables (non pris en charge par l'API de mise à jour).
+                        {t("Le code employé, l'identité, le sexe et les dates d'embauche/naissance ne sont pas modifiables (non pris en charge par l'API de mise à jour).")}
                       </p>
 
-                      {saved && (<div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">Employé modifié avec succès!</div>)}
+                      {saved && (<div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">{t("Employé modifié avec succès!")}</div>)}
 
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1318,44 +1320,44 @@ export default function ModifyEmployeePage() {
                   {/* Emergency Contact Tab */}
                   <TabsContent value="contact">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Contact d'Urgence</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Contact d'Urgence")}</h3>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
                         <AlertDescription className="text-yellow-700">
-                          Le backend n'expose pas de route de mise à jour pour le contact d'urgence : chaque sauvegarde crée un nouvel enregistrement plutôt que de modifier l'existant.
+                          {t("Le backend n'expose pas de route de mise à jour pour le contact d'urgence : chaque sauvegarde crée un nouvel enregistrement plutôt que de modifier l'existant.")}
                         </AlertDescription>
                       </Alert>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Prénom")}</label>
                           <Input value={emergencyContact.contact_fname} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setEmergencyContact({ ...emergencyContact, contact_fname: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Nom")}</label>
                           <Input value={emergencyContact.contact_lname} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setEmergencyContact({ ...emergencyContact, contact_lname: e.target.value })} />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone")}</label>
                           <Input value={emergencyContact.contact_number} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setEmergencyContact({ ...emergencyContact, contact_number: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Lien de Parenté</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Lien de Parenté")}</label>
                           <Select value={emergencyContact.contact_link} onValueChange={(value) => isEditing && setEmergencyContact({ ...emergencyContact, contact_link: value })} disabled={!isEditing}>
                             <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {["Père", "Mère", "Epoux(se)", "Fils", "Fille", "Oncle", "Tante", "Cousin(e)", "Grand Parent", "Autre"].map(link => (
-                                <SelectItem key={link} value={link}>{link}</SelectItem>
+                                <SelectItem key={link} value={link}>{t(link)}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
                         </div>
                       </div>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1363,44 +1365,44 @@ export default function ModifyEmployeePage() {
                   {/* Address Tab */}
                   <TabsContent value="address">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Adresse de Résidence</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Adresse de Résidence")}</h3>
                       {!addressCode ? (
                         <Alert className="bg-yellow-50 border-yellow-200">
                           <AlertCircle className="h-4 w-4 text-yellow-600" />
                           <AlertDescription className="text-yellow-700">
-                            Cet employé n'a aucune adresse liée, et le backend n'expose pas de route permettant d'en lier une nouvelle depuis cette page (la création d'employé n'envoie pas d'AddressCode).
+                            {t("Cet employé n'a aucune adresse liée, et le backend n'expose pas de route permettant d'en lier une nouvelle depuis cette page (la création d'employé n'envoie pas d'AddressCode).")}
                           </AlertDescription>
                         </Alert>
                       ) : (
                         <>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 1 *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-2">{t("Adresse Ligne 1 *")}</label>
                             <Input value={address.add_street1} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_street1: e.target.value })} />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 2</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-2">{t("Adresse Ligne 2")}</label>
                             <Input value={address.add_street2 || ""} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_street2: e.target.value })} />
                           </div>
                           <div className="grid grid-cols-2 gap-6">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-2">Ville *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Ville *")}</label>
                               <Input value={address.add_city} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_city: e.target.value })} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-2">État/Province *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-2">{t("État/Province *")}</label>
                               <Input value={address.add_state} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_state: e.target.value })} />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-2">Pays *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-2">{t("Pays *")}</label>
                             <Input value={address.add_country} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setAddress({ ...address, add_country: e.target.value })} />
                           </div>
                         </>
                       )}
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1408,19 +1410,19 @@ export default function ModifyEmployeePage() {
                   {/* Health Tab */}
                   <TabsContent value="health">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">État de Santé</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("État de Santé")}</h3>
                       <div className="flex items-center gap-3">
                         <Checkbox checked={healthStatus.allergy} onCheckedChange={(checked) => isEditing && setHealthStatus({ ...healthStatus, allergy: checked as boolean })} disabled={!isEditing} />
-                        <label className="text-sm font-medium text-[#111827]">A des allergies</label>
+                        <label className="text-sm font-medium text-[#111827]">{t("A des allergies")}</label>
                       </div>
                       {healthStatus.allergy && (
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Liste des Allergies</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Liste des Allergies")}</label>
                           <Textarea value={healthStatus.allergy_list} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setHealthStatus({ ...healthStatus, allergy_list: e.target.value })} />
                         </div>
                       )}
                       <div>
-                        <label className="block text-sm font-medium text-[#111827] mb-2">Sous médication pour (optionnel)</label>
+                        <label className="block text-sm font-medium text-[#111827] mb-2">{t("Sous médication pour (optionnel)")}</label>
                         <div className="grid grid-cols-2 gap-3 mt-2">
                           {["Cholestérol", "Hypertension", "Diabète", "Coeur"].map((med) => (
                             <div key={med} className="flex items-center gap-2">
@@ -1434,26 +1436,26 @@ export default function ModifyEmployeePage() {
                                 }}
                                 disabled={!isEditing}
                               />
-                              <label className="text-sm text-[#111827]">{med}</label>
+                              <label className="text-sm text-[#111827]">{t(med)}</label>
                             </div>
                           ))}
                         </div>
                       </div>
-                      <h3 className="text-lg font-semibold text-[#111827] pt-4">Médecin Traitant</h3>
+                      <h3 className="text-lg font-semibold text-[#111827] pt-4">{t("Médecin Traitant")}</h3>
                       <div className="grid grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Nom du Médecin</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Nom du Médecin")}</label>
                           <Input value={doctorInfo.doc_name} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setDoctorInfo({ ...doctorInfo, doc_name: e.target.value })} />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
+                          <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone")}</label>
                           <Input value={doctorInfo.doc_phone} disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} onChange={(e) => setDoctorInfo({ ...doctorInfo, doc_phone: e.target.value })} />
                         </div>
                       </div>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1462,73 +1464,73 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="family">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#111827]">Dépendants ({dependents.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">{t("Dépendants")} ({dependents.length})</h3>
                       </div>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
                         <AlertDescription className="text-yellow-700">
-                          Le backend ne permet que l'ajout de dépendants : la modification et la suppression ne sont pas disponibles (aucune route correspondante).
+                          {t("Le backend ne permet que l'ajout de dépendants : la modification et la suppression ne sont pas disponibles (aucune route correspondante).")}
                         </AlertDescription>
                       </Alert>
 
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">Ajouter Dépendant</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{t("Ajouter Dépendant")}</h4>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Prénom *</label>
-                            <Input disabled={!isEditing} value={dependentFormData.dep_fname || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_fname: e.target.value })} placeholder="Prénom" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Prénom *")}</label>
+                            <Input disabled={!isEditing} value={dependentFormData.dep_fname || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_fname: e.target.value })} placeholder={t("Prénom")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Nom *</label>
-                            <Input disabled={!isEditing} value={dependentFormData.dep_lname || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_lname: e.target.value })} placeholder="Nom" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Nom *")}</label>
+                            <Input disabled={!isEditing} value={dependentFormData.dep_lname || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_lname: e.target.value })} placeholder={t("Nom")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Sexe *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Sexe *")}</label>
                             <Select value={dependentFormData.dep_sex || "Homme"} onValueChange={(value) => isEditing && setDependentFormData({ ...dependentFormData, dep_sex: value })} disabled={!isEditing}>
                               <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Homme">Homme</SelectItem>
-                                <SelectItem value="Femme">Femme</SelectItem>
+                                <SelectItem value="Homme">{t("Homme")}</SelectItem>
+                                <SelectItem value="Femme">{t("Femme")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Date Naissance *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Naissance *")}</label>
                             <Input disabled={!isEditing} type="date" value={dependentFormData.dep_birthdate || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_birthdate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Lien de Parenté *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Lien de Parenté *")}</label>
                             <Select value={dependentFormData.dep_link || ""} onValueChange={(value) => isEditing && setDependentFormData({ ...dependentFormData, dep_link: value })} disabled={!isEditing}>
                               <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                               <SelectContent>
-                                {["Père", "Mère", "Epoux(se)", "Fils", "Fille", "Oncle", "Tante", "Cousin(e)", "Grand Parent", "Autre"].map(link => (<SelectItem key={link} value={link}>{link}</SelectItem>))}
+                                {["Père", "Mère", "Epoux(se)", "Fils", "Fille", "Oncle", "Tante", "Cousin(e)", "Grand Parent", "Autre"].map(link => (<SelectItem key={link} value={link}>{t(link)}</SelectItem>))}
                               </SelectContent>
                             </Select>
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Téléphone</label>
-                            <Input disabled={!isEditing} value={dependentFormData.dep_phone || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_phone: e.target.value })} placeholder="Téléphone (optionnel)" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Téléphone")}</label>
+                            <Input disabled={!isEditing} value={dependentFormData.dep_phone || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_phone: e.target.value })} placeholder={t("Téléphone (optionnel)")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Email</label>
-                            <Input disabled={!isEditing} type="email" value={dependentFormData.dep_email || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_email: e.target.value })} placeholder="Email (optionnel)" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Email")}</label>
+                            <Input disabled={!isEditing} type="email" value={dependentFormData.dep_email || ""} onChange={(e) => setDependentFormData({ ...dependentFormData, dep_email: e.target.value })} placeholder={t("Email (optionnel)")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveDependent} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Ajouter</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveDependent} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Ajouter")}</Button>
                         </div>
                       </Card>
 
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Prénom</TableHead><TableHead>Nom</TableHead><TableHead>Sexe</TableHead><TableHead>Date Naissance</TableHead><TableHead>Lien</TableHead><TableHead>Actions</TableHead>
+                            <TableHead>{t("Prénom")}</TableHead><TableHead>{t("Nom")}</TableHead><TableHead>{t("Sexe")}</TableHead><TableHead>{t("Date Naissance")}</TableHead><TableHead>{t("Lien")}</TableHead><TableHead>{t("Actions")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1541,8 +1543,8 @@ export default function ModifyEmployeePage() {
                               <TableCell>{dep.dep_link}</TableCell>
                               <TableCell>
                                 <div className="flex gap-2">
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible"><Edit className="w-4 h-4" /></Button>
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible" className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")}><Edit className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")} className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -1551,9 +1553,9 @@ export default function ModifyEmployeePage() {
                       </Table>
 
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1565,64 +1567,64 @@ export default function ModifyEmployeePage() {
               <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
                 <Tabs defaultValue="qualifications">
                   <TabsList>
-                    <TabsTrigger value="qualifications">Formation</TabsTrigger>
-                    <TabsTrigger value="experiences">Expériences</TabsTrigger>
-                    <TabsTrigger value="onboarding">Intégration</TabsTrigger>
-                    <TabsTrigger value="promotions">Promotions</TabsTrigger>
+                    <TabsTrigger value="qualifications">{t("Formation")}</TabsTrigger>
+                    <TabsTrigger value="experiences">{t("Expériences")}</TabsTrigger>
+                    <TabsTrigger value="onboarding">{t("Intégration")}</TabsTrigger>
+                    <TabsTrigger value="promotions">{t("Promotions")}</TabsTrigger>
                   </TabsList>
                   {/* Qualifications Tab */}
                   <TabsContent value="qualifications">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Qualifications ({qualifications.length})</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Qualifications")} ({qualifications.length})</h3>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
-                        <AlertDescription className="text-yellow-700">Le backend ne permet que l'ajout de qualifications : la modification et la suppression ne sont pas disponibles.</AlertDescription>
+                        <AlertDescription className="text-yellow-700">{t("Le backend ne permet que l'ajout de qualifications : la modification et la suppression ne sont pas disponibles.")}</AlertDescription>
                       </Alert>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">Ajouter Qualification</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{t("Ajouter Qualification")}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Étude *</label>
-                            <Input disabled={!isEditing} value={qualificationFormData.emp_study || ""} onChange={(e) => setQualificationFormData({ ...qualificationFormData, emp_study: e.target.value })} placeholder="Domaine d'étude" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Étude *")}</label>
+                            <Input disabled={!isEditing} value={qualificationFormData.emp_study || ""} onChange={(e) => setQualificationFormData({ ...qualificationFormData, emp_study: e.target.value })} placeholder={t("Domaine d'étude")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Début *")}</label>
                               <Input disabled={!isEditing} type="month" value={qualificationFormData.study_sdate || ""} onChange={(e) => setQualificationFormData({ ...qualificationFormData, study_sdate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Fin *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Fin *")}</label>
                               <Input disabled={!isEditing} type="month" value={qualificationFormData.study_edate || ""} onChange={(e) => setQualificationFormData({ ...qualificationFormData, study_edate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Durée *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Durée *")}</label>
                               <Select value={qualificationFormData.study_duration || ""} onValueChange={(value) => isEditing && setQualificationFormData({ ...qualificationFormData, study_duration: value })} disabled={!isEditing}>
                                 <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  {["Moins d'un an", "1-2 ans", "2-3 ans", "3-5 ans", "Plus de 5 ans"].map((d) => (<SelectItem key={d} value={d}>{d}</SelectItem>))}
+                                  {["Moins d'un an", "1-2 ans", "2-3 ans", "3-5 ans", "Plus de 5 ans"].map((d) => (<SelectItem key={d} value={d}>{t(d)}</SelectItem>))}
                                 </SelectContent>
                               </Select>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Diplôme *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Diplôme *")}</label>
                               <Select value={qualificationFormData.study_grade || ""} onValueChange={(value) => isEditing && setQualificationFormData({ ...qualificationFormData, study_grade: value })} disabled={!isEditing}>
                                 <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  {["Certificat", "Diplôme", "Licence", "Master", "Doctorat"].map((g) => (<SelectItem key={g} value={g}>{g}</SelectItem>))}
+                                  {["Certificat", "Diplôme", "Licence", "Master", "Doctorat"].map((g) => (<SelectItem key={g} value={g}>{t(g)}</SelectItem>))}
                                 </SelectContent>
                               </Select>
                             </div>
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveQualification} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Ajouter</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveQualification} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Ajouter")}</Button>
                         </div>
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Étude</TableHead><TableHead>Début</TableHead><TableHead>Fin</TableHead><TableHead>Durée</TableHead><TableHead>Diplôme</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Étude")}</TableHead><TableHead>{t("Début")}</TableHead><TableHead>{t("Fin")}</TableHead><TableHead>{t("Durée")}</TableHead><TableHead>{t("Diplôme")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {qualifications.map((qual) => (
@@ -1634,8 +1636,8 @@ export default function ModifyEmployeePage() {
                               <TableCell>{qual.study_grade}</TableCell>
                               <TableCell>
                                 <div className="flex gap-2">
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible"><Edit className="w-4 h-4" /></Button>
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible" className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")}><Edit className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")} className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -1643,9 +1645,9 @@ export default function ModifyEmployeePage() {
                         </TableBody>
                       </Table>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1653,50 +1655,50 @@ export default function ModifyEmployeePage() {
                   {/* Experiences Tab */}
                   <TabsContent value="experiences">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Expériences ({experiences.length})</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Expériences")} ({experiences.length})</h3>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
-                        <AlertDescription className="text-yellow-700">Le backend ne permet que l'ajout d'expériences : la modification et la suppression ne sont pas disponibles.</AlertDescription>
+                        <AlertDescription className="text-yellow-700">{t("Le backend ne permet que l'ajout d'expériences : la modification et la suppression ne sont pas disponibles.")}</AlertDescription>
                       </Alert>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">Ajouter Expérience</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{t("Ajouter Expérience")}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Début *")}</label>
                               <Input disabled={!isEditing} type="month" value={experienceFormData.exp_sdate || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, exp_sdate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Fin *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Fin *")}</label>
                               <Input disabled={!isEditing} type="month" value={experienceFormData.exp_edate || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, exp_edate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Poste / Titre *</label>
-                            <Input disabled={!isEditing} value={experienceFormData.exp_title || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, exp_title: e.target.value })} placeholder="Titre du poste" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Poste / Titre *")}</label>
+                            <Input disabled={!isEditing} value={experienceFormData.exp_title || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, exp_title: e.target.value })} placeholder={t("Titre du poste")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Employeur *</label>
-                            <Input disabled={!isEditing} value={experienceFormData.employer_name || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, employer_name: e.target.value })} placeholder="Nom de l'employeur" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Employeur *")}</label>
+                            <Input disabled={!isEditing} value={experienceFormData.employer_name || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, employer_name: e.target.value })} placeholder={t("Nom de l'employeur")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Région / Ville *</label>
-                              <Input disabled={!isEditing} value={experienceFormData.employer_area || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, employer_area: e.target.value })} placeholder="Région" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Région / Ville *")}</label>
+                              <Input disabled={!isEditing} value={experienceFormData.employer_area || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, employer_area: e.target.value })} placeholder={t("Région")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Pays *</label>
-                              <Input disabled={!isEditing} value={experienceFormData.employer_country || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, employer_country: e.target.value })} placeholder="Pays" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Pays *")}</label>
+                              <Input disabled={!isEditing} value={experienceFormData.employer_country || ""} onChange={(e) => setExperienceFormData({ ...experienceFormData, employer_country: e.target.value })} placeholder={t("Pays")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveExperience} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Ajouter</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveExperience} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Ajouter")}</Button>
                         </div>
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Début</TableHead><TableHead>Fin</TableHead><TableHead>Poste</TableHead><TableHead>Employeur</TableHead><TableHead>Région</TableHead><TableHead>Pays</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Début")}</TableHead><TableHead>{t("Fin")}</TableHead><TableHead>{t("Poste")}</TableHead><TableHead>{t("Employeur")}</TableHead><TableHead>{t("Région")}</TableHead><TableHead>{t("Pays")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {experiences.map((exp) => (
@@ -1709,8 +1711,8 @@ export default function ModifyEmployeePage() {
                               <TableCell>{exp.employer_country}</TableCell>
                               <TableCell>
                                 <div className="flex gap-2">
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible"><Edit className="w-4 h-4" /></Button>
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible" className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")}><Edit className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")} className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -1718,9 +1720,9 @@ export default function ModifyEmployeePage() {
                         </TableBody>
                       </Table>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1728,53 +1730,53 @@ export default function ModifyEmployeePage() {
                   {/* Onboarding Tab */}
                   <TabsContent value="onboarding">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Intégration</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Intégration")}</h3>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">{editingOnboarding ? "Modifier Intégration" : "Enregistrer Intégration"}</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingOnboarding ? t("Modifier Intégration") : t("Enregistrer Intégration")}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Date d'Intégration *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date d'Intégration *")}</label>
                             <Input type="date" disabled={!isEditing || formData.emp_status === "Actif"} value={onboardingFormData.emp_onb_date || ""} onChange={(e) => setOnboardingFormData({ ...onboardingFormData, emp_onb_date: e.target.value })} className={`${!isEditing || formData.emp_status === "Actif" ? "bg-gray-100 text-gray-600" : ""}`} />
-                            <p className="text-xs text-gray-500 mt-1">Disponible uniquement si le statut est "Inactif"</p>
+                            <p className="text-xs text-gray-500 mt-1">{t("Disponible uniquement si le statut est \"Inactif\"")}</p>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Salaire associé *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Salaire associé *")}</label>
                             <Select value={onboardingFormData.emp_sal_code ? String(onboardingFormData.emp_sal_code) : ""} onValueChange={(value) => isEditing && setOnboardingFormData({ ...onboardingFormData, emp_sal_code: parseInt(value) })} disabled={!isEditing || formData.emp_status === "Actif"}>
-                              <SelectTrigger disabled={!isEditing || formData.emp_status === "Actif"} className={`${!isEditing || formData.emp_status === "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner un salaire..." /></SelectTrigger>
+                              <SelectTrigger disabled={!isEditing || formData.emp_status === "Actif"} className={`${!isEditing || formData.emp_status === "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner un salaire...")} /></SelectTrigger>
                               <SelectContent>
                                 {salaries.map((s) => (<SelectItem key={s.emp_sal_code} value={String(s.emp_sal_code)}>{s.emp_sal_sdate} - {s.emp_sal_amount.toLocaleString()} ({s.emp_sal_type})</SelectItem>))}
                               </SelectContent>
                             </Select>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Commentaire")}</label>
                             <Textarea disabled={!isEditing || formData.emp_status === "Actif"} value={onboardingFormData.emp_onb_comment || ""} onChange={(e) => setOnboardingFormData({ ...onboardingFormData, emp_onb_comment: e.target.value })} className={`${!isEditing || formData.emp_status === "Actif" ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || formData.emp_status === "Actif" || busy} onClick={handleSaveOnboarding} className={`${!isEditing || formData.emp_status === "Actif" ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
+                          <Button disabled={!isEditing || formData.emp_status === "Actif" || busy} onClick={handleSaveOnboarding} className={`${!isEditing || formData.emp_status === "Actif" ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
                         </div>
                       </Card>
 
                       {onboarding && (
                         <Card className="p-4 border-green-200">
-                          <h4 className="font-semibold text-[#111827] mb-3">Entrée en Fonction Enregistrée</h4>
+                          <h4 className="font-semibold text-[#111827] mb-3">{t("Entrée en Fonction Enregistrée")}</h4>
                           <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div><span className="text-gray-600">Date:</span> <strong>{onboarding.emp_onb_date}</strong></div>
-                            <div><span className="text-gray-600">Statut:</span> <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Actif</span></div>
-                            {onboarding.emp_onb_comment && <div className="col-span-2"><span className="text-gray-600">Commentaire:</span> {onboarding.emp_onb_comment}</div>}
+                            <div><span className="text-gray-600">{t("Date")}:</span> <strong>{onboarding.emp_onb_date}</strong></div>
+                            <div><span className="text-gray-600">{t("Statut")}:</span> <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">{t("Actif")}</span></div>
+                            {onboarding.emp_onb_comment && <div className="col-span-2"><span className="text-gray-600">{t("Commentaire")}:</span> {onboarding.emp_onb_comment}</div>}
                           </div>
                           <div className="flex gap-2 mt-4">
                             <Button variant="ghost" size="sm" disabled={!isEditing} onClick={() => handleDisplayOnboarding(onboarding)}><Edit className="w-4 h-4" /></Button>
-                            <Button variant="ghost" size="sm" disabled title="Suppression non disponible (pas de route backend)" className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
+                            <Button variant="ghost" size="sm" disabled title={t("Suppression non disponible (pas de route backend)")} className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
                           </div>
                         </Card>
                       )}
 
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1782,50 +1784,50 @@ export default function ModifyEmployeePage() {
                   {/* Promotions Tab */}
                   <TabsContent value="promotions">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Promotions ({promotions.length})</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Promotions")} ({promotions.length})</h3>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
-                        <AlertDescription className="text-yellow-700">Le backend ne permet que l'ajout de promotions : la modification et la suppression ne sont pas disponibles.</AlertDescription>
+                        <AlertDescription className="text-yellow-700">{t("Le backend ne permet que l'ajout de promotions : la modification et la suppression ne sont pas disponibles.")}</AlertDescription>
                       </Alert>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">Ajouter Promotion</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{t("Ajouter Promotion")}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Fonction *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Fonction *")}</label>
                             <Select value={promotionFormData.funct_code ? String(promotionFormData.funct_code) : ""} onValueChange={(value) => isEditing && setPromotionFormData({ ...promotionFormData, funct_code: parseInt(value) })} disabled={!isEditing || formData.emp_status !== "Actif"}>
-                              <SelectTrigger disabled={!isEditing || formData.emp_status !== "Actif"} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner une fonction..." /></SelectTrigger>
+                              <SelectTrigger disabled={!isEditing || formData.emp_status !== "Actif"} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner une fonction...")} /></SelectTrigger>
                               <SelectContent>
                                 {functions.map((f) => (<SelectItem key={f.funcCode} value={String(f.funcCode)}>{f.funcName}</SelectItem>))}
                               </SelectContent>
                             </Select>
-                            <p className="text-xs text-gray-500 mt-1">Disponible uniquement si le statut est "Actif"</p>
+                            <p className="text-xs text-gray-500 mt-1">{t("Disponible uniquement si le statut est \"Actif\"")}</p>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Salaire associé *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Salaire associé *")}</label>
                             <Select value={promotionFormData.emp_sal_code ? String(promotionFormData.emp_sal_code) : ""} onValueChange={(value) => isEditing && setPromotionFormData({ ...promotionFormData, emp_sal_code: parseInt(value) })} disabled={!isEditing || formData.emp_status !== "Actif"}>
-                              <SelectTrigger disabled={!isEditing || formData.emp_status !== "Actif"} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner un salaire..." /></SelectTrigger>
+                              <SelectTrigger disabled={!isEditing || formData.emp_status !== "Actif"} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner un salaire...")} /></SelectTrigger>
                               <SelectContent>
                                 {salaries.map((s) => (<SelectItem key={s.emp_sal_code} value={String(s.emp_sal_code)}>{s.emp_sal_sdate} - {s.emp_sal_amount.toLocaleString()} ({s.emp_sal_type})</SelectItem>))}
                               </SelectContent>
                             </Select>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Début *")}</label>
                             <Input type="date" disabled={!isEditing || formData.emp_status !== "Actif"} value={promotionFormData.emp_prom_sdate || ""} onChange={(e) => setPromotionFormData({ ...promotionFormData, emp_prom_sdate: e.target.value })} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Commentaire")}</label>
                             <Textarea disabled={!isEditing || formData.emp_status !== "Actif"} value={promotionFormData.emp_prom_comment || ""} onChange={(e) => setPromotionFormData({ ...promotionFormData, emp_prom_comment: e.target.value })} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || formData.emp_status !== "Actif" || busy} onClick={handleSavePromotion} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Ajouter</Button>
+                          <Button disabled={!isEditing || formData.emp_status !== "Actif" || busy} onClick={handleSavePromotion} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Ajouter")}</Button>
                         </div>
                       </Card>
 
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Fonction</TableHead><TableHead>Date Début</TableHead><TableHead>Commentaire</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Fonction")}</TableHead><TableHead>{t("Date Début")}</TableHead><TableHead>{t("Commentaire")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {promotions.map((prom) => (
@@ -1835,8 +1837,8 @@ export default function ModifyEmployeePage() {
                               <TableCell>{prom.emp_prom_comment}</TableCell>
                               <TableCell>
                                 <div className="flex gap-2">
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible"><Edit className="w-4 h-4" /></Button>
-                                  <Button variant="ghost" size="sm" disabled title="Non disponible" className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")}><Edit className="w-4 h-4" /></Button>
+                                  <Button variant="ghost" size="sm" disabled title={t("Non disponible")} className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -1845,9 +1847,9 @@ export default function ModifyEmployeePage() {
                       </Table>
 
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1859,27 +1861,27 @@ export default function ModifyEmployeePage() {
               <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
                 <Tabs defaultValue="assignments">
                   <TabsList>
-                    <TabsTrigger value="assignments">Affectations</TabsTrigger>
-                    <TabsTrigger value="schedule">Horaire</TabsTrigger>
-                    <TabsTrigger value="salary">Historique Salarial </TabsTrigger>
-                    <TabsTrigger value="loans">Prêts et Avances</TabsTrigger>
-                    <TabsTrigger value="benefits">Bénéfices et Avantages</TabsTrigger>
-                    <TabsTrigger value="deductions">Déductions</TabsTrigger>
+                    <TabsTrigger value="assignments">{t("Affectations")}</TabsTrigger>
+                    <TabsTrigger value="schedule">{t("Horaire")}</TabsTrigger>
+                    <TabsTrigger value="salary">{t("Historique Salarial")} </TabsTrigger>
+                    <TabsTrigger value="loans">{t("Prêts et Avances")}</TabsTrigger>
+                    <TabsTrigger value="benefits">{t("Bénéfices et Avantages")}</TabsTrigger>
+                    <TabsTrigger value="deductions">{t("Déductions")}</TabsTrigger>
                   </TabsList>
 
                   {/* Assignments Tab */}
                   <TabsContent value="assignments">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#111827]">Affectations ({assignments.length})</h3>
+                        <h3 className="text-lg font-semibold text-[#111827]">{t("Affectations")} ({assignments.length})</h3>
                       </div>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">{editingAssignmentCode ? "Modifier Affectation" : "Ajouter Affectation"}</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingAssignmentCode ? t("Modifier Affectation") : t("Ajouter Affectation")}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Poste *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Poste *")}</label>
                             <Select value={assignmentFormData.station_code || ""} onValueChange={(value) => isEditing && setAssignmentFormData({ ...assignmentFormData, station_code: value, station_name: stations.find((s) => s.scode === value)?.sname || "" })} disabled={!isEditing || !!editingAssignmentCode}>
-                              <SelectTrigger disabled={!isEditing || !!editingAssignmentCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner un poste..." /></SelectTrigger>
+                              <SelectTrigger disabled={!isEditing || !!editingAssignmentCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner un poste...")} /></SelectTrigger>
                               <SelectContent>
                                 {stations.map((s) => (<SelectItem key={s.scode} value={s.scode}>{s.sname} ({s.scode})</SelectItem>))}
                               </SelectContent>
@@ -1887,34 +1889,34 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Affectation *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Affectation *")}</label>
                               <Input disabled={!isEditing} type="date" value={assignmentFormData.ass_date || ""} onChange={(e) => setAssignmentFormData({ ...assignmentFormData, ass_date: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Statut *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Statut *")}</label>
                               <Select value={assignmentFormData.ass_status || "Actif"} onValueChange={(value) => isEditing && setAssignmentFormData({ ...assignmentFormData, ass_status: value })} disabled={!isEditing}>
                                 <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="Actif">Actif</SelectItem>
-                                  <SelectItem value="Inactif">Inactif</SelectItem>
+                                  <SelectItem value="Actif">{t("Actif")}</SelectItem>
+                                  <SelectItem value="Inactif">{t("Inactif")}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
-                            <Textarea disabled={!isEditing} value={assignmentFormData.ass_comment || ""} onChange={(e) => setAssignmentFormData({ ...assignmentFormData, ass_comment: e.target.value })} placeholder="Commentaire (optionnel)" className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Commentaire")}</label>
+                            <Textarea disabled={!isEditing} value={assignmentFormData.ass_comment || ""} onChange={(e) => setAssignmentFormData({ ...assignmentFormData, ass_comment: e.target.value })} placeholder={t("Commentaire (optionnel)")} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
-                        <p className="text-xs text-gray-500 mt-2">Le backend refuse une nouvelle affectation si l'employé en a déjà une active.</p>
+                        <p className="text-xs text-gray-500 mt-2">{t("Le backend refuse une nouvelle affectation si l'employé en a déjà une active.")}</p>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveAssignment} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
-                          <Button disabled={!isEditing || !editingAssignmentCode} onClick={handleClearAssignmentForm} variant="outline" className={`${!isEditing || !editingAssignmentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>Efface</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveAssignment} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
+                          <Button disabled={!isEditing || !editingAssignmentCode} onClick={handleClearAssignmentForm} variant="outline" className={`${!isEditing || !editingAssignmentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>{t("Efface")}</Button>
                         </div>
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Code Poste</TableHead><TableHead>Nom du Poste</TableHead><TableHead>Date Affectation</TableHead><TableHead>Statut</TableHead><TableHead>Commentaire</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Code Poste")}</TableHead><TableHead>{t("Nom du Poste")}</TableHead><TableHead>{t("Date Affectation")}</TableHead><TableHead>{t("Statut")}</TableHead><TableHead>{t("Commentaire")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {assignments.map((ass) => (
@@ -1922,7 +1924,7 @@ export default function ModifyEmployeePage() {
                               <TableCell>{ass.station_code}</TableCell>
                               <TableCell>{ass.station_name}</TableCell>
                               <TableCell>{ass.ass_date}</TableCell>
-                              <TableCell><span className={`px-2 py-1 rounded text-xs ${ass.ass_status === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{ass.ass_status}</span></TableCell>
+                              <TableCell><span className={`px-2 py-1 rounded text-xs ${ass.ass_status === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{t(ass.ass_status)}</span></TableCell>
                               <TableCell>{ass.ass_comment}</TableCell>
                               <TableCell>
                                 <div className="flex gap-2">
@@ -1935,9 +1937,9 @@ export default function ModifyEmployeePage() {
                         </TableBody>
                       </Table>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1946,53 +1948,53 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="schedule">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#111827]">Horaire de Travail ({schedules.length})</h3>
-                        <Button aria-label="Ajouter horaire" disabled={!isEditing} onClick={() => setEditingScheduleCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
+                        <h3 className="text-lg font-semibold text-[#111827]">{t("Horaire de Travail")} ({schedules.length})</h3>
+                        <Button aria-label={t("Ajouter horaire")} disabled={!isEditing} onClick={() => setEditingScheduleCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
-                        <AlertDescription className="text-yellow-700">La suppression d'un horaire n'est pas disponible (aucune route backend correspondante).</AlertDescription>
+                        <AlertDescription className="text-yellow-700">{t("La suppression d'un horaire n'est pas disponible (aucune route backend correspondante).")}</AlertDescription>
                       </Alert>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">{editingScheduleCode && editingScheduleCode !== -1 ? "Modifier Planning" : "Ajouter Planning"}</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingScheduleCode && editingScheduleCode !== -1 ? t("Modifier Planning") : t("Ajouter Planning")}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Type Horaire *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Type Horaire *")}</label>
                               <Select value={scheduleFormData.sched_name || ""} onValueChange={(value) => isEditing && setScheduleFormData({ ...scheduleFormData, sched_name: value })} disabled={!isEditing}>
-                                <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                                <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner...")} /></SelectTrigger>
                                 <SelectContent>
                                   {scheduleTypes.map((st) => (<SelectItem key={st.schedName} value={st.schedName}>{st.schedName}</SelectItem>))}
                                 </SelectContent>
                               </Select>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date *")}</label>
                               <Input disabled={!isEditing} type="date" value={scheduleFormData.sched_date || ""} onChange={(e) => setScheduleFormData({ ...scheduleFormData, sched_date: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Remarque</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Remarque")}</label>
                             <Select value={scheduleFormData.sched_remark || "NONE"} onValueChange={(value) => isEditing && setScheduleFormData({ ...scheduleFormData, sched_remark: value === "NONE" ? "" : value })} disabled={!isEditing}>
-                              <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner une remarque" /></SelectTrigger>
+                              <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner une remarque")} /></SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="NONE">Aucune</SelectItem>
-                                <SelectItem value="AMO">Absence Motivée</SelectItem>
-                                <SelectItem value="DSO">Double Service</SelectItem>
-                                <SelectItem value="Off">Off d'Office</SelectItem>
-                                <SelectItem value="TJO">Travail Jour Off</SelectItem>
+                                <SelectItem value="NONE">{t("Aucune")}</SelectItem>
+                                <SelectItem value="AMO">{t("Absence Motivée")}</SelectItem>
+                                <SelectItem value="DSO">{t("Double Service")}</SelectItem>
+                                <SelectItem value="Off">{t("Off d'Office")}</SelectItem>
+                                <SelectItem value="TJO">{t("Travail Jour Off")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveSchedule} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
-                          <Button disabled={!isEditing || !editingScheduleCode || editingScheduleCode === -1} onClick={handleClearScheduleForm} variant="outline" className={`${!isEditing || !editingScheduleCode || editingScheduleCode === -1 ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>Efface</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveSchedule} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
+                          <Button disabled={!isEditing || !editingScheduleCode || editingScheduleCode === -1} onClick={handleClearScheduleForm} variant="outline" className={`${!isEditing || !editingScheduleCode || editingScheduleCode === -1 ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>{t("Efface")}</Button>
                         </div>
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Type Horaire</TableHead><TableHead>Date</TableHead><TableHead>Remarque</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Type Horaire")}</TableHead><TableHead>{t("Date")}</TableHead><TableHead>{t("Remarque")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {schedules.map((sched) => (
@@ -2002,14 +2004,14 @@ export default function ModifyEmployeePage() {
                               <TableCell>
                                 {sched.sched_remark && (
                                   <span className={`px-2 py-1 rounded text-xs ${sched.sched_remark === "Off" ? "bg-gray-100 text-gray-700" : sched.sched_remark === "TJO" ? "bg-amber-100 text-amber-700" : sched.sched_remark === "AMO" ? "bg-yellow-100 text-yellow-700" : sched.sched_remark === "DSO" ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-700"}`}>
-                                    {sched.sched_remark === "AMO" ? "Absence Motivée" : sched.sched_remark === "DSO" ? "Double Service" : sched.sched_remark === "Off" ? "Off d'Office" : sched.sched_remark === "TJO" ? "Travail Jour Off" : sched.sched_remark}
+                                    {sched.sched_remark === "AMO" ? t("Absence Motivée") : sched.sched_remark === "DSO" ? t("Double Service") : sched.sched_remark === "Off" ? t("Off d'Office") : sched.sched_remark === "TJO" ? t("Travail Jour Off") : sched.sched_remark}
                                   </span>
                                 )}
                               </TableCell>
                               <TableCell>
                                 <div className="flex gap-2">
-                                  <Button aria-label={`Modifier horaire ${sched.emp_sched}`} variant="ghost" size="sm" disabled={!isEditing} onClick={() => handleDisplaySchedule(sched)}><Edit className="w-4 h-4" /></Button>
-                                  <Button aria-label={`Supprimer horaire ${sched.emp_sched}`} variant="ghost" size="sm" disabled title="Non disponible" className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
+                                  <Button aria-label={t("Modifier horaire {{code}}", { code: sched.emp_sched })} variant="ghost" size="sm" disabled={!isEditing} onClick={() => handleDisplaySchedule(sched)}><Edit className="w-4 h-4" /></Button>
+                                  <Button aria-label={t("Supprimer horaire {{code}}", { code: sched.emp_sched })} variant="ghost" size="sm" disabled title={t("Non disponible")} className="text-red-600"><Trash2 className="w-4 h-4" /></Button>
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -2017,9 +2019,9 @@ export default function ModifyEmployeePage() {
                         </TableBody>
                       </Table>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2028,42 +2030,42 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="salary">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#111827]">Historique Salarial ({salaries.length})</h3>
-                        <Button disabled={!isEditing} onClick={() => setEditingSalaryCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
+                        <h3 className="text-lg font-semibold text-[#111827]">{t("Historique Salarial")} ({salaries.length})</h3>
+                        <Button disabled={!isEditing} onClick={() => setEditingSalaryCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">{editingSalaryCode ? "Modifier Salaire" : "Ajouter Salaire"}</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingSalaryCode ? t("Modifier Salaire") : t("Ajouter Salaire")}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Octroi *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Octroi *")}</label>
                               <Input disabled={!isEditing} type="date" value={salaryFormData.emp_sal_sdate || ""} onChange={(e) => setSalaryFormData({ ...salaryFormData, emp_sal_sdate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Type *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Type *")}</label>
                               <Select value={salaryFormData.emp_sal_type || "Mois"} onValueChange={(value) => isEditing && setSalaryFormData({ ...salaryFormData, emp_sal_type: value })} disabled={!isEditing}>
                                 <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="Mois">Mois</SelectItem>
-                                  <SelectItem value="Heure">Heure</SelectItem>
-                                  <SelectItem value="Jour">Jour</SelectItem>
+                                  <SelectItem value="Mois">{t("Mois")}</SelectItem>
+                                  <SelectItem value="Heure">{t("Heure")}</SelectItem>
+                                  <SelectItem value="Jour">{t("Jour")}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Montant *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Montant *")}</label>
                             <Input disabled={!isEditing} type="number" value={salaryFormData.emp_sal_amount || ""} onChange={(e) => setSalaryFormData({ ...salaryFormData, emp_sal_amount: parseFloat(e.target.value) || 0 })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveSalary} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
-                          <Button disabled={!isEditing || !editingSalaryCode} onClick={handleClearSalaryForm} variant="outline" className={`${!isEditing || !editingSalaryCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>Efface</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveSalary} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
+                          <Button disabled={!isEditing || !editingSalaryCode} onClick={handleClearSalaryForm} variant="outline" className={`${!isEditing || !editingSalaryCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>{t("Efface")}</Button>
                         </div>
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Date Octroi</TableHead><TableHead>Type</TableHead><TableHead>Montant</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Date Octroi")}</TableHead><TableHead>{t("Type")}</TableHead><TableHead>{t("Montant")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {salaries.map((sal) => (
@@ -2082,9 +2084,9 @@ export default function ModifyEmployeePage() {
                         </TableBody>
                       </Table>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2093,63 +2095,63 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="loans">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#111827]">Prêts et Avances ({loans.length})</h3>
-                        <Button disabled={!isEditing} onClick={() => setEditingLoanCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
+                        <h3 className="text-lg font-semibold text-[#111827]">{t("Prêts et Avances")} ({loans.length})</h3>
+                        <Button disabled={!isEditing} onClick={() => setEditingLoanCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">{editingLoanCode ? "Modifier Prêt" : "Ajouter Prêt"}</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingLoanCode ? t("Modifier Prêt") : t("Ajouter Prêt")}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Type *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Type *")}</label>
                               <Select value={loanFormData.sl_code ? String(loanFormData.sl_code) : ""} onValueChange={(value) => isEditing && setLoanFormData({ ...loanFormData, sl_code: parseInt(value) })} disabled={!isEditing || !!editingLoanCode}>
-                                <SelectTrigger disabled={!isEditing || !!editingLoanCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                                <SelectTrigger disabled={!isEditing || !!editingLoanCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner...")} /></SelectTrigger>
                                 <SelectContent>
                                   {loanTypes.map((lt) => (<SelectItem key={lt.slCode} value={String(lt.slCode)}>{lt.slName}</SelectItem>))}
                                 </SelectContent>
                               </Select>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date *")}</label>
                               <Input disabled={!isEditing || !!editingLoanCode} type="date" value={loanFormData.emp_ln_date || ""} onChange={(e) => setLoanFormData({ ...loanFormData, emp_ln_date: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Montant *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Montant *")}</label>
                               <Input disabled={!isEditing || !!editingLoanCode} type="number" value={loanFormData.emp_ln_grant || ""} onChange={(e) => setLoanFormData({ ...loanFormData, emp_ln_grant: parseFloat(e.target.value) || 0 })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Intérêt</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Intérêt")}</label>
                               <Input disabled={!isEditing || !!editingLoanCode} type="number" value={loanFormData.emp_ln_interest || ""} onChange={(e) => setLoanFormData({ ...loanFormData, emp_ln_interest: parseFloat(e.target.value) || 0 })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Termes</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Termes")}</label>
                               <Input disabled={!isEditing || !!editingLoanCode} type="number" value={loanFormData.emp_ln_term || ""} onChange={(e) => setLoanFormData({ ...loanFormData, emp_ln_term: parseInt(e.target.value) || 0 })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Statut")}</label>
                               <Select value={loanFormData.emp_ln_status || "Actif"} onValueChange={(value) => isEditing && setLoanFormData({ ...loanFormData, emp_ln_status: value })} disabled={!isEditing}>
                                 <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="Actif">Actif</SelectItem>
-                                  <SelectItem value="Fermé">Fermé</SelectItem>
+                                  <SelectItem value="Actif">{t("Actif")}</SelectItem>
+                                  <SelectItem value="Fermé">{t("Fermé")}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
                           </div>
                         </div>
-                        <p className="text-xs text-gray-500 mt-2">La dette totale et le prélèvement par période sont calculés automatiquement par le serveur. Après création, seul le statut peut être modifié.</p>
+                        <p className="text-xs text-gray-500 mt-2">{t("La dette totale et le prélèvement par période sont calculés automatiquement par le serveur. Après création, seul le statut peut être modifié.")}</p>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveLoan} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
-                          <Button disabled={!isEditing || !editingLoanCode} onClick={handleClearLoanForm} variant="outline" className={`${!isEditing || !editingLoanCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>Efface</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveLoan} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
+                          <Button disabled={!isEditing || !editingLoanCode} onClick={handleClearLoanForm} variant="outline" className={`${!isEditing || !editingLoanCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>{t("Efface")}</Button>
                         </div>
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Type</TableHead><TableHead>Date</TableHead><TableHead>Montant</TableHead><TableHead>Intérêt</TableHead><TableHead>Dette</TableHead><TableHead>Termes</TableHead><TableHead>Prélèvement</TableHead><TableHead>Statut</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Type")}</TableHead><TableHead>{t("Date")}</TableHead><TableHead>{t("Montant")}</TableHead><TableHead>{t("Intérêt")}</TableHead><TableHead>{t("Dette")}</TableHead><TableHead>{t("Termes")}</TableHead><TableHead>{t("Prélèvement")}</TableHead><TableHead>{t("Statut")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {loans.map((loan) => (
@@ -2161,7 +2163,7 @@ export default function ModifyEmployeePage() {
                               <TableCell>{loan.emp_ln_debt.toLocaleString()}</TableCell>
                               <TableCell>{loan.emp_ln_term}</TableCell>
                               <TableCell>{loan.emp_ln_levy.toLocaleString()}</TableCell>
-                              <TableCell><span className={`px-2 py-1 rounded text-xs ${loan.emp_ln_status === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{loan.emp_ln_status}</span></TableCell>
+                              <TableCell><span className={`px-2 py-1 rounded text-xs ${loan.emp_ln_status === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{t(loan.emp_ln_status)}</span></TableCell>
                               <TableCell>
                                 <div className="flex gap-2">
                                   <Button variant="ghost" size="sm" disabled={!isEditing} onClick={() => handleDisplayLoan(loan)}><Edit className="w-4 h-4" /></Button>
@@ -2173,9 +2175,9 @@ export default function ModifyEmployeePage() {
                         </TableBody>
                       </Table>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sauvegarde"}</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleSave} disabled={!isEditing || busy} className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Sauvegarde")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2183,15 +2185,15 @@ export default function ModifyEmployeePage() {
                   {/* Benefits Tab - non disponible côté backend */}
                   <TabsContent value="benefits">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Bénéfices et Avantages</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Bénéfices et Avantages")}</h3>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
                         <AlertDescription className="text-yellow-700">
-                          Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore. Le backend ne gère qu'un catalogue de types de bénéfices (BenefitController), pas l'attribution d'un bénéfice à un employé spécifique.
+                          {t("Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore. Le backend ne gère qu'un catalogue de types de bénéfices (BenefitController), pas l'attribution d'un bénéfice à un employé spécifique.")}
                         </AlertDescription>
                       </Alert>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleClose} variant="outline" className="text-[#111827] border-gray-300 bg-transparent">Ferme</Button>
+                        <Button onClick={handleClose} variant="outline" className="text-[#111827] border-gray-300 bg-transparent">{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2199,15 +2201,15 @@ export default function ModifyEmployeePage() {
                   {/* Deductions Tab - non disponible côté backend */}
                   <TabsContent value="deductions">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Déductions et Taxes</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Déductions et Taxes")}</h3>
                       <Alert className="bg-yellow-50 border-yellow-200">
                         <AlertCircle className="h-4 w-4 text-yellow-600" />
                         <AlertDescription className="text-yellow-700">
-                          Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore. Le backend ne gère qu'un catalogue de types de déductibles (DeductibleController), pas l'attribution d'un déductible à un employé spécifique.
+                          {t("Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore. Le backend ne gère qu'un catalogue de types de déductibles (DeductibleController), pas l'attribution d'un déductible à un employé spécifique.")}
                         </AlertDescription>
                       </Alert>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleClose} variant="outline" className="text-[#111827] border-gray-300 bg-transparent">Ferme</Button>
+                        <Button onClick={handleClose} variant="outline" className="text-[#111827] border-gray-300 bg-transparent">{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2219,21 +2221,21 @@ export default function ModifyEmployeePage() {
               <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
                 <Tabs defaultValue="offboarding">
                   <TabsList>
-                    <TabsTrigger value="offboarding">Départ</TabsTrigger>
-                    <TabsTrigger value="sanctions">Sanctions</TabsTrigger>
-                    <TabsTrigger value="leave">Congés</TabsTrigger>
+                    <TabsTrigger value="offboarding">{t("Départ")}</TabsTrigger>
+                    <TabsTrigger value="sanctions">{t("Sanctions")}</TabsTrigger>
+                    <TabsTrigger value="leave">{t("Congés")}</TabsTrigger>
                   </TabsList>
 
                   {/* Offboarding Tab */}
                   <TabsContent value="offboarding">
                     <div className="space-y-6">
-                      <h3 className="text-lg font-semibold text-[#111827]">Départ / Cessation</h3>
+                      <h3 className="text-lg font-semibold text-[#111827]">{t("Départ / Cessation")}</h3>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">Enregistrer Fin de Service</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{t("Enregistrer Fin de Service")}</h4>
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date de Cessation *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date de Cessation *")}</label>
                               <Input
                                 type="date"
                                 disabled={!isEditing || formData.emp_status !== "Actif"}
@@ -2241,24 +2243,24 @@ export default function ModifyEmployeePage() {
                                 onChange={(e) => setOffboarding(offboarding ? { ...offboarding, emp_off_date: e.target.value } : { emp_off_date: e.target.value, emp_off_reason: "", emp_off_comment: "" })}
                                 className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`}
                               />
-                              <p className="text-xs text-gray-500 mt-1">Disponible uniquement si le statut est "Actif"</p>
+                              <p className="text-xs text-gray-500 mt-1">{t("Disponible uniquement si le statut est \"Actif\"")}</p>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Raison *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Raison *")}</label>
                               <Select
                                 value={offboarding?.emp_off_reason || ""}
                                 onValueChange={(value) => isEditing && formData.emp_status === "Actif" && setOffboarding(offboarding ? { ...offboarding, emp_off_reason: value } : { emp_off_date: "", emp_off_reason: value, emp_off_comment: "" })}
                                 disabled={!isEditing || formData.emp_status !== "Actif"}
                               >
-                                <SelectTrigger disabled={!isEditing || formData.emp_status !== "Actif"} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                                <SelectTrigger disabled={!isEditing || formData.emp_status !== "Actif"} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner...")} /></SelectTrigger>
                                 <SelectContent>
-                                  {["Abandon", "Démission", "Décès", "Invalidité", "Révocation"].map(reason => (<SelectItem key={reason} value={reason}>{reason}</SelectItem>))}
+                                  {["Abandon", "Démission", "Décès", "Invalidité", "Révocation"].map(reason => (<SelectItem key={reason} value={reason}>{t(reason)}</SelectItem>))}
                                 </SelectContent>
                               </Select>
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Commentaire")}</label>
                             <Textarea
                               disabled={!isEditing || formData.emp_status !== "Actif"}
                               value={offboarding?.emp_off_comment || ""}
@@ -2268,25 +2270,25 @@ export default function ModifyEmployeePage() {
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || formData.emp_status !== "Actif" || busy} onClick={handleSaveOffboarding} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
+                          <Button disabled={!isEditing || formData.emp_status !== "Actif" || busy} onClick={handleSaveOffboarding} className={`${!isEditing || formData.emp_status !== "Actif" ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
                         </div>
                       </Card>
 
                       {offboarding && (
                         <Card className="p-4 border-red-200">
-                          <h4 className="font-semibold text-[#111827] mb-3">Fin de Service Enregistrée</h4>
+                          <h4 className="font-semibold text-[#111827] mb-3">{t("Fin de Service Enregistrée")}</h4>
                           <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div><span className="text-gray-600">Date:</span> <strong>{offboarding.emp_off_date}</strong></div>
-                            <div><span className="text-gray-600">Raison:</span> <strong>{offboarding.emp_off_reason}</strong></div>
-                            {offboarding.emp_off_comment && <div className="col-span-2"><span className="text-gray-600">Commentaire:</span> {offboarding.emp_off_comment}</div>}
-                            <div className="col-span-2"><span className="text-gray-600">Statut de l'Employé:</span> <span className={`px-2 py-1 rounded text-xs ${formData.emp_status === "Actif" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{formData.emp_status}</span></div>
+                            <div><span className="text-gray-600">{t("Date")}:</span> <strong>{offboarding.emp_off_date}</strong></div>
+                            <div><span className="text-gray-600">{t("Raison")}:</span> <strong>{offboarding.emp_off_reason}</strong></div>
+                            {offboarding.emp_off_comment && <div className="col-span-2"><span className="text-gray-600">{t("Commentaire")}:</span> {offboarding.emp_off_comment}</div>}
+                            <div className="col-span-2"><span className="text-gray-600">{t("Statut de l'Employé")}:</span> <span className={`px-2 py-1 rounded text-xs ${formData.emp_status === "Actif" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{t(formData.emp_status)}</span></div>
                           </div>
                         </Card>
                       )}
 
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2295,16 +2297,16 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="sanctions">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#111827]">Sanctions ({sanctions.length})</h3>
-                        <Button disabled={!isEditing} onClick={() => setEditingSanctionCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Ajouter</Button>
+                        <h3 className="text-lg font-semibold text-[#111827]">{t("Sanctions")} ({sanctions.length})</h3>
+                        <Button disabled={!isEditing} onClick={() => setEditingSanctionCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">{editingSanctionCode ? "Modifier Sanction" : "Ajouter Sanction"}</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingSanctionCode ? t("Modifier Sanction") : t("Ajouter Sanction")}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Type Sanction *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Type Sanction *")}</label>
                             <Select value={sanctionFormData.sanc_code || ""} onValueChange={(value) => isEditing && setSanctionFormData({ ...sanctionFormData, sanc_code: value, sanc_name: sanctionTypes.find((s) => s.sancCode === value)?.sancName || "" })} disabled={!isEditing || !!editingSanctionCode}>
-                              <SelectTrigger disabled={!isEditing || !!editingSanctionCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                              <SelectTrigger disabled={!isEditing || !!editingSanctionCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner...")} /></SelectTrigger>
                               <SelectContent>
                                 {sanctionTypes.map((s) => (<SelectItem key={s.sancCode} value={s.sancCode}>{s.sancName}</SelectItem>))}
                               </SelectContent>
@@ -2312,26 +2314,26 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date *")}</label>
                               <Input disabled={!isEditing} type="date" value={sanctionFormData.emp_sanc_date || ""} onChange={(e) => setSanctionFormData({ ...sanctionFormData, emp_sanc_date: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Commentaire</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Commentaire")}</label>
                             <Textarea disabled={!isEditing} value={sanctionFormData.sanc_comment || ""} onChange={(e) => setSanctionFormData({ ...sanctionFormData, sanc_comment: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                           </div>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveSanction} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
-                          <Button disabled={!isEditing || !editingSanctionCode} onClick={handleClearSanctionForm} variant="outline" className={`${!isEditing || !editingSanctionCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>Efface</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveSanction} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
+                          <Button disabled={!isEditing || !editingSanctionCode} onClick={handleClearSanctionForm} variant="outline" className={`${!isEditing || !editingSanctionCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>{t("Efface")}</Button>
                         </div>
                       </Card>
                       {sanctions.length === 0 ? (
-                        <div className="text-center py-8 text-gray-500"><p>Aucune sanction enregistrée pour cet employé.</p></div>
+                        <div className="text-center py-8 text-gray-500"><p>{t("Aucune sanction enregistrée pour cet employé.")}</p></div>
                       ) : (
                         <Table>
                           <TableHeader>
-                            <TableRow><TableHead>Code</TableHead><TableHead>Type Sanction</TableHead><TableHead>Date</TableHead><TableHead>Commentaire</TableHead><TableHead>Actions</TableHead></TableRow>
+                            <TableRow><TableHead>{t("Code")}</TableHead><TableHead>{t("Type Sanction")}</TableHead><TableHead>{t("Date")}</TableHead><TableHead>{t("Commentaire")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                           </TableHeader>
                           <TableBody>
                             {sanctions.map((sanc) => (
@@ -2352,8 +2354,8 @@ export default function ModifyEmployeePage() {
                         </Table>
                       )}
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -2362,26 +2364,26 @@ export default function ModifyEmployeePage() {
                   <TabsContent value="leave">
                     <div className="space-y-6">
                       <div className="flex justify-between items-center">
-                        <h3 className="text-lg font-semibold text-[#111827]">Gestion des Congés</h3>
-                        <Button disabled={!isEditing} onClick={() => setEditingLeaveCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />Nouvelle Demande</Button>
+                        <h3 className="text-lg font-semibold text-[#111827]">{t("Gestion des Congés")}</h3>
+                        <Button disabled={!isEditing} onClick={() => setEditingLeaveCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Nouvelle Demande")}</Button>
                       </div>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-3">Balance des Congés</h4>
+                        <h4 className="font-semibold text-[#111827] mb-3">{t("Balance des Congés")}</h4>
                         <div className="grid grid-cols-5 gap-4 text-sm">
-                          <div><span className="text-gray-600">Alloués:</span> <strong>{leaveBalance.emp_lv_alloc}</strong> jours</div>
-                          <div><span className="text-gray-600">Consommés:</span> <strong>{leaveBalance.emp_lv_cons}</strong> jours</div>
-                          <div><span className="text-gray-600">Balance:</span> <strong className="text-green-600">{leaveBalance.emp_lv_bal}</strong> jours</div>
-                          <div><span className="text-gray-600">Période:</span> <span className={`px-2 py-1 rounded text-xs ${leaveBalance.emp_effec_lv === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{leaveBalance.emp_effec_lv}</span></div>
-                          <div><span className="text-gray-600">Statut:</span> <span className={`px-2 py-1 rounded text-xs ${leaveBalance.emp_leave_status === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{leaveBalance.emp_leave_status}</span></div>
+                          <div><span className="text-gray-600">{t("Alloués")}:</span> <strong>{leaveBalance.emp_lv_alloc}</strong> {t("jours")}</div>
+                          <div><span className="text-gray-600">{t("Consommés")}:</span> <strong>{leaveBalance.emp_lv_cons}</strong> {t("jours")}</div>
+                          <div><span className="text-gray-600">{t("Balance")}:</span> <strong className="text-green-600">{leaveBalance.emp_lv_bal}</strong> {t("jours")}</div>
+                          <div><span className="text-gray-600">{t("Période")}:</span> <span className={`px-2 py-1 rounded text-xs ${leaveBalance.emp_effec_lv === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{t(leaveBalance.emp_effec_lv)}</span></div>
+                          <div><span className="text-gray-600">{t("Statut")}:</span> <span className={`px-2 py-1 rounded text-xs ${leaveBalance.emp_leave_status === "Actif" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>{t(leaveBalance.emp_leave_status)}</span></div>
                         </div>
                       </Card>
                       <Card className="p-4 bg-amber-50 border-amber-200">
-                        <h4 className="font-semibold text-[#111827] mb-4">{editingLeaveCode ? "Modifier Demande de Congé" : "Nouvelle Demande de Congé"}</h4>
+                        <h4 className="font-semibold text-[#111827] mb-4">{editingLeaveCode ? t("Modifier Demande de Congé") : t("Nouvelle Demande de Congé")}</h4>
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Type Congé *</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Type Congé *")}</label>
                             <Select value={leaveFormData.leave_code || ""} onValueChange={(value) => isEditing && setLeaveFormData({ ...leaveFormData, leave_code: value, leave_name: leaveTypes.find((l) => l.lvCode === value)?.lvName || "" })} disabled={!isEditing || !!editingLeaveCode}>
-                              <SelectTrigger disabled={!isEditing || !!editingLeaveCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                              <SelectTrigger disabled={!isEditing || !!editingLeaveCode} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue placeholder={t("Sélectionner...")} /></SelectTrigger>
                               <SelectContent>
                                 {leaveTypes.map((l) => (<SelectItem key={l.lvCode} value={l.lvCode}>{l.lvName}</SelectItem>))}
                               </SelectContent>
@@ -2389,36 +2391,36 @@ export default function ModifyEmployeePage() {
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Début *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Début *")}</label>
                               <Input disabled={!isEditing} type="date" value={leaveFormData.emp_lv_sdate || ""} onChange={(e) => setLeaveFormData({ ...leaveFormData, emp_lv_sdate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-[#111827] mb-1">Date Fin *</label>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Fin *")}</label>
                               <Input disabled={!isEditing} type="date" value={leaveFormData.emp_lv_edate || ""} onChange={(e) => setLeaveFormData({ ...leaveFormData, emp_lv_edate: e.target.value })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">Statut</label>
+                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Statut")}</label>
                             <Select value={leaveFormData.status || "Soumis"} onValueChange={(value) => isEditing && setLeaveFormData({ ...leaveFormData, status: value })} disabled={!isEditing}>
                               <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Soumis">Soumis</SelectItem>
-                                <SelectItem value="Approuvé">Approuvé</SelectItem>
-                                <SelectItem value="Rejeté">Rejeté</SelectItem>
-                                <SelectItem value="Pris">Pris</SelectItem>
+                                <SelectItem value="Soumis">{t("Soumis")}</SelectItem>
+                                <SelectItem value="Approuvé">{t("Approuvé")}</SelectItem>
+                                <SelectItem value="Rejeté">{t("Rejeté")}</SelectItem>
+                                <SelectItem value="Pris">{t("Pris")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
-                          <p className="text-xs text-gray-500">La durée (en jours) est calculée automatiquement par le serveur à partir des dates.</p>
+                          <p className="text-xs text-gray-500">{t("La durée (en jours) est calculée automatiquement par le serveur à partir des dates.")}</p>
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
-                          <Button disabled={!isEditing || busy} onClick={handleSaveLeave} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>Sauvegarde</Button>
-                          <Button disabled={!isEditing || !editingLeaveCode} onClick={handleClearLeaveForm} variant="outline" className={`${!isEditing || !editingLeaveCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>Efface</Button>
+                          <Button disabled={!isEditing || busy} onClick={handleSaveLeave} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
+                          <Button disabled={!isEditing || !editingLeaveCode} onClick={handleClearLeaveForm} variant="outline" className={`${!isEditing || !editingLeaveCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"}`}>{t("Efface")}</Button>
                         </div>
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>Type</TableHead><TableHead>Date Début</TableHead><TableHead>Date Fin</TableHead><TableHead>Durée</TableHead><TableHead>Statut</TableHead><TableHead>Actions</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Type")}</TableHead><TableHead>{t("Date Début")}</TableHead><TableHead>{t("Date Fin")}</TableHead><TableHead>{t("Durée")}</TableHead><TableHead>{t("Statut")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {leaveRequests.map((leave) => (
@@ -2426,8 +2428,8 @@ export default function ModifyEmployeePage() {
                               <TableCell>{leave.leave_name}</TableCell>
                               <TableCell>{leave.emp_lv_sdate}</TableCell>
                               <TableCell>{leave.emp_lv_edate}</TableCell>
-                              <TableCell>{leave.emp_lv_duration} jours</TableCell>
-                              <TableCell><span className={`px-2 py-1 rounded text-xs ${leave.status === "Approuvé" ? "bg-green-100 text-green-700" : leave.status === "Rejeté" ? "bg-red-100 text-red-700" : leave.status === "Pris" ? "bg-amber-100 text-amber-700" : "bg-yellow-100 text-yellow-700"}`}>{leave.status}</span></TableCell>
+                              <TableCell>{leave.emp_lv_duration} {t("jours")}</TableCell>
+                              <TableCell><span className={`px-2 py-1 rounded text-xs ${leave.status === "Approuvé" ? "bg-green-100 text-green-700" : leave.status === "Rejeté" ? "bg-red-100 text-red-700" : leave.status === "Pris" ? "bg-amber-100 text-amber-700" : "bg-yellow-100 text-yellow-700"}`}>{t(leave.status)}</span></TableCell>
                               <TableCell><div className="flex gap-2">
                                   <Button variant="ghost" size="sm" disabled={!isEditing} onClick={() => handleDisplayLeave(leave)}><Edit className="w-4 h-4" /></Button>
                                   <Button variant="ghost" size="sm" disabled={!isEditing} className="text-red-600" onClick={() => handleDeleteLeave(leave.emp_lv_code)}><Trash2 className="w-4 h-4" /></Button>
@@ -2437,8 +2439,8 @@ export default function ModifyEmployeePage() {
                         </TableBody>
                       </Table>
                       <div className="flex gap-4 justify-end pt-6">
-                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>Modifie</Button>
-                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>Ferme</Button>
+                        <Button onClick={handleModifie} disabled={isEditing} className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}>{t("Modifie")}</Button>
+                        <Button onClick={handleClose} disabled={isEditing} variant="outline" className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}>{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>

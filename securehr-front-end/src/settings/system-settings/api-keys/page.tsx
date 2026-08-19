@@ -52,7 +52,7 @@ export default function APIKeysPage() {
       setApiKeys(keys)
       setError(null)
     } catch (err) {
-      setError("Erreur lors du chargement des clés API")
+      setError(t("Erreur lors du chargement des clés API"))
       console.error("API keys load error:", err)
     } finally {
       setLoading(false)
@@ -61,7 +61,7 @@ export default function APIKeysPage() {
 
   const handleCreateKey = async () => {
     if (!newKeyForm.name.trim()) {
-      setError("Veuillez entrer un nom pour la clé API")
+      setError(t("Veuillez entrer un nom pour la clé API"))
       return
     }
 
@@ -76,7 +76,7 @@ export default function APIKeysPage() {
       setTimeout(() => setSuccess(false), 3000)
       setShowKey(newKey.id)
     } catch (err) {
-      setError("Erreur lors de la création de la clé API")
+      setError(t("Erreur lors de la création de la clé API"))
       console.error("Create key error:", err)
     } finally {
       setSaving(false)
@@ -84,7 +84,7 @@ export default function APIKeysPage() {
   }
 
   const handleRevokeKey = async (keyId: number) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir révoquer cette clé API?")) {
+    if (!window.confirm(t("Êtes-vous sûr de vouloir révoquer cette clé API?"))) {
       return
     }
 
@@ -96,7 +96,7 @@ export default function APIKeysPage() {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
     } catch (err) {
-      setError("Erreur lors de la révocation de la clé API")
+      setError(t("Erreur lors de la révocation de la clé API"))
       console.error("Revoke key error:", err)
     } finally {
       setSaving(false)
@@ -122,42 +122,42 @@ export default function APIKeysPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Clés API</h1>
-            <p className="text-gray-600 mt-1">Gérer les clés API pour les intégrations externes</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t("Clés API")}</h1>
+            <p className="text-gray-600 mt-1">{t("Gérer les clés API pour les intégrations externes")}</p>
           </div>
         </div>
         <Dialog open={showNewKeyDialog} onOpenChange={setShowNewKeyDialog}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              Nouvelle Clé
+              {t("Nouvelle Clé")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Créer une Nouvelle Clé API</DialogTitle>
+              <DialogTitle>{t("Créer une Nouvelle Clé API")}</DialogTitle>
               <DialogDescription>
-                Entrez les détails de la nouvelle clé API
+                {t("Entrez les détails de la nouvelle clé API")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <Label htmlFor="key-name">Nom de la Clé</Label>
+                <Label htmlFor="key-name">{t("Nom de la Clé")}</Label>
                 <Input
                   id="key-name"
                   value={newKeyForm.name}
                   onChange={(e) => setNewKeyForm({ ...newKeyForm, name: e.target.value })}
-                  placeholder="Ex: Integration Paie"
+                  placeholder={t("Ex: Integration Paie")}
                   className="mt-2"
                 />
               </div>
               <div>
-                <Label htmlFor="key-description">Description</Label>
+                <Label htmlFor="key-description">{t("Description")}</Label>
                 <Textarea
                   id="key-description"
                   value={newKeyForm.description}
                   onChange={(e) => setNewKeyForm({ ...newKeyForm, description: e.target.value })}
-                  placeholder="Ex: Clé pour l'intégration du système de paie"
+                  placeholder={t("Ex: Clé pour l'intégration du système de paie")}
                   className="mt-2"
                 />
               </div>
@@ -166,14 +166,14 @@ export default function APIKeysPage() {
                   variant="outline"
                   onClick={() => setShowNewKeyDialog(false)}
                 >
-                  Annuler
+                  {t("Annuler")}
                 </Button>
                 <Button
                   onClick={handleCreateKey}
                   disabled={saving}
                 >
                   {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  Créer
+                  {t("Créer")}
                 </Button>
               </div>
             </div>
@@ -186,7 +186,7 @@ export default function APIKeysPage() {
         <Card className="border-green-200 bg-green-50">
           <CardContent className="pt-6 flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-600" />
-            <span className="text-green-800">Opération réussie</span>
+            <span className="text-green-800">{t("Opération réussie")}</span>
           </CardContent>
         </Card>
       )}
@@ -203,8 +203,8 @@ export default function APIKeysPage() {
       {/* API Keys Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Clés API Actives</CardTitle>
-          <CardDescription>Liste de toutes les clés API configurées</CardDescription>
+          <CardTitle>{t("Clés API Actives")}</CardTitle>
+          <CardDescription>{t("Liste de toutes les clés API configurées")}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -213,13 +213,13 @@ export default function APIKeysPage() {
             </div>
           ) : apiKeys.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p>Aucune clé API créée</p>
+              <p>{t("Aucune clé API créée")}</p>
               <Button
                 variant="link"
                 onClick={() => setShowNewKeyDialog(true)}
                 className="mt-2"
               >
-                Créer votre première clé
+                {t("Créer votre première clé")}
               </Button>
             </div>
           ) : (
@@ -227,13 +227,13 @@ export default function APIKeysPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Clé</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Créée</TableHead>
-                    <TableHead>Dernière utilisation</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead>{t("Nom")}</TableHead>
+                    <TableHead>{t("Clé")}</TableHead>
+                    <TableHead>{t("Description")}</TableHead>
+                    <TableHead>{t("Créée")}</TableHead>
+                    <TableHead>{t("Dernière utilisation")}</TableHead>
+                    <TableHead>{t("Statut")}</TableHead>
+                    <TableHead>{t("Actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -282,16 +282,16 @@ export default function APIKeysPage() {
                         {new Date(key.createdAt).toLocaleDateString()}
                       </TableCell>
                       <TableCell className="text-sm">
-                        {key.lastUsed ? new Date(key.lastUsed).toLocaleDateString() : "Jamais"}
+                        {key.lastUsed ? new Date(key.lastUsed).toLocaleDateString() : t("Jamais")}
                       </TableCell>
                       <TableCell>
                         {key.isActive ? (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            Actif
+                            {t("Actif")}
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            Inactif
+                            {t("Inactif")}
                           </span>
                         )}
                       </TableCell>
@@ -305,10 +305,10 @@ export default function APIKeysPage() {
                             className="text-red-600 hover:text-red-700"
                           >
                             <Trash2 className="w-4 h-4 mr-1" />
-                            Révoquer
+                            {t("Révoquer")}
                           </Button>
                         ) : (
-                          <span className="text-xs text-gray-400">Super admin requis</span>
+                          <span className="text-xs text-gray-400">{t("Super admin requis")}</span>
                         )}
                       </TableCell>
                     </TableRow>
@@ -323,13 +323,13 @@ export default function APIKeysPage() {
       {/* Important Info */}
       <Card className="border-amber-200 bg-amber-50">
         <CardHeader>
-          <CardTitle className="text-amber-900">Important</CardTitle>
+          <CardTitle className="text-amber-900">{t("Important")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-amber-800">
-          <p>• Gardez vos clés API secrètes et sécurisées</p>
-          <p>• Révoquez les clés inutilisées</p>
-          <p>• Régénérez régulièrement vos clés pour la sécurité</p>
-          <p>• Utilisez les clés API uniquement depuis le backend, jamais depuis le client</p>
+          <p>{t("• Gardez vos clés API secrètes et sécurisées")}</p>
+          <p>{t("• Révoquez les clés inutilisées")}</p>
+          <p>{t("• Régénérez régulièrement vos clés pour la sécurité")}</p>
+          <p>{t("• Utilisez les clés API uniquement depuis le backend, jamais depuis le client")}</p>
         </CardContent>
       </Card>
     </div>

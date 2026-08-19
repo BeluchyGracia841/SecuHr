@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -9,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { getBenefitById, updateBenefit } from "@/service/benefit-service"
 
 export default function ModifyBenefitPage() {
+  const { t } = useTranslation(["settings", "common"])
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const benefitCode = Number(id)
@@ -33,7 +35,7 @@ export default function ModifyBenefitPage() {
           benefitEligibility: benefit.benefitEligibility,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? "Erreur lors du chargement du bénéfice"))
+      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du bénéfice")))
       .finally(() => setLoading(false))
   }, [benefitCode])
 
@@ -70,7 +72,7 @@ export default function ModifyBenefitPage() {
       setIsEditing(false)
       navigate("/settings/benefits/list")
     } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la mise à jour du bénéfice")
+      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du bénéfice"))
     } finally {
       setSaving(false)
     }
@@ -88,17 +90,17 @@ export default function ModifyBenefitPage() {
         <div className="max-w-2xl mx-auto bg-white rounded-lg shadow-sm border p-6">
           {apiError && <p className="text-sm text-red-500 mb-4">{apiError}</p>}
           {loading ? (
-            <p className="text-sm text-muted-foreground">Chargement...</p>
+            <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
           ) : (
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="benefitCode">Code</Label>
+              <Label htmlFor="benefitCode">{t("Code")}</Label>
               <Input id="benefitCode" value={id} disabled className="bg-gray-50" />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="benefitName">
-                Nom du Bénéfice <span className="text-red-500">*</span>
+                {t("Nom du Bénéfice")} <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="benefitName"
@@ -108,12 +110,12 @@ export default function ModifyBenefitPage() {
                 maxLength={20}
                 className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefitName ? "border-red-500" : ""}`}
               />
-              {errors.benefitName && <p className="text-sm text-red-500">Ce champ est obligatoire</p>}
+              {errors.benefitName && <p className="text-sm text-red-500">{t("Ce champ est obligatoire")}</p>}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="benefitDescrip">
-                Description <span className="text-red-500">*</span>
+                {t("Description")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="benefitDescrip"
@@ -125,14 +127,14 @@ export default function ModifyBenefitPage() {
                 className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefitDescrip ? "border-red-500" : ""}`}
               />
               <div className="flex justify-between text-sm text-muted-foreground">
-                {errors.benefitDescrip && <span className="text-red-500">Ce champ est obligatoire</span>}
+                {errors.benefitDescrip && <span className="text-red-500">{t("Ce champ est obligatoire")}</span>}
                 <span className="ml-auto">{formData.benefitDescrip.length}/120</span>
               </div>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="benefitEligibility">
-                Éligibilité <span className="text-red-500">*</span>
+                {t("Éligibilité")} <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="benefitEligibility"
@@ -144,22 +146,22 @@ export default function ModifyBenefitPage() {
                 className={`${!isEditing ? "bg-gray-50" : ""} ${errors.benefitEligibility ? "border-red-500" : ""}`}
               />
               <div className="flex justify-between text-sm text-muted-foreground">
-                {errors.benefitEligibility && <span className="text-red-500">Ce champ est obligatoire</span>}
+                {errors.benefitEligibility && <span className="text-red-500">{t("Ce champ est obligatoire")}</span>}
                 <span className="ml-auto">{formData.benefitEligibility.length}/80</span>
               </div>
             </div>
 
             <div className="flex justify-end space-x-4 pt-4">
               <Button onClick={handleClose} variant="outline">
-                Ferme
+                {t("Ferme")}
               </Button>
               {!isEditing ? (
                 <Button onClick={handleModify} className="bg-[#111827] hover:bg-[#111827]/90">
-                  Modifie
+                  {t("Modifie")}
                 </Button>
               ) : (
                 <Button onClick={handleSave} disabled={saving} className="bg-[#111827] hover:bg-[#111827]/90">
-                  {saving ? "Sauvegarde..." : "Sauvegarde"}
+                  {saving ? t("Sauvegarde...") : t("Sauvegarde")}
                 </Button>
               )}
             </div>
