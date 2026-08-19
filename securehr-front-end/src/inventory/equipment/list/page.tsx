@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -48,6 +49,7 @@ const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"];
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"];
 
 export default function EquipmentList() {
+  const { t } = useTranslation(["inventory", "common"]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [filteredEquipment, setFilteredEquipment] = useState<Equipment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -144,11 +146,11 @@ export default function EquipmentList() {
   return (
     <div className="space-y-6 p-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Gestion des Équipements</h1>
+        <h1 className="text-2xl font-bold">{t("Gestion des Équipements")}</h1>
         <Button asChild>
           <Link to="/inventory/equipment/new">
             <Plus className="h-4 w-4 mr-2" />
-            Ajouter un Équipement
+            {t("Ajouter un Équipement")}
           </Link>
         </Button>
       </div>
@@ -157,28 +159,28 @@ export default function EquipmentList() {
       <Card className="p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Recherche</label>
+            <label className="text-sm font-medium">{t("Recherche")}</label>
             <Input
-              placeholder="Entrez votre recherche"
+              placeholder={t("Entrez votre recherche")}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Type</label>
+            <label className="text-sm font-medium">{t("Type")}</label>
             <Select
               value={filterType || "all"}
               onValueChange={(v) => setFilterType(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les types" />
+                <SelectValue placeholder={t("Tous les types")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les types</SelectItem>
+                <SelectItem value="all">{t("Tous les types")}</SelectItem>
                 {EQUIPMENT_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {type}
+                    {t(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -186,19 +188,19 @@ export default function EquipmentList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Statut</label>
+            <label className="text-sm font-medium">{t("Statut")}</label>
             <Select
               value={filterStatus || "all"}
               onValueChange={(v) => setFilterStatus(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les statuts" />
+                <SelectValue placeholder={t("Tous les statuts")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
+                <SelectItem value="all">{t("Tous les statuts")}</SelectItem>
                 {STATUSES.map((status) => (
                   <SelectItem key={status} value={status}>
-                    {status}
+                    {t(status)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -208,7 +210,7 @@ export default function EquipmentList() {
 
         <div className="flex gap-2">
           <Button onClick={applyFilters} className="flex-1">
-            Filtrer
+            {t("Filtrer")}
           </Button>
           <Button
             variant="outline"
@@ -219,7 +221,7 @@ export default function EquipmentList() {
               setFilteredEquipment(equipment);
             }}
           >
-            Réinitialiser
+            {t("Réinitialiser")}
           </Button>
         </div>
       </Card>
@@ -228,7 +230,7 @@ export default function EquipmentList() {
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={exportToCSV} disabled={isLoading}>
           <Download className="h-4 w-4 mr-2" />
-          Exporter CSV
+          {t("Exporter CSV")}
         </Button>
       </div>
 
@@ -242,14 +244,14 @@ export default function EquipmentList() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Série</TableHead>
-                <TableHead>Marque</TableHead>
-                <TableHead>Modèle</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Référence</TableHead>
-                <TableHead>État</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("Série")}</TableHead>
+                <TableHead>{t("Marque")}</TableHead>
+                <TableHead>{t("Modèle")}</TableHead>
+                <TableHead>{t("Type")}</TableHead>
+                <TableHead>{t("Référence")}</TableHead>
+                <TableHead>{t("État")}</TableHead>
+                <TableHead>{t("Statut")}</TableHead>
+                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -276,7 +278,7 @@ export default function EquipmentList() {
                               : "bg-red-100 text-red-800"
                         }`}
                       >
-                        {eq.eq_status}
+                        {t(eq.eq_status)}
                       </span>
                     </TableCell>
                     <TableCell className="text-right">

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -37,6 +38,7 @@ import { ammunitionService } from "@/service/inventory-service";
 const CALIBERS = ["9mm", "12ga", "38mm", "357 magnum", "380 ACP", "40 S&W"];
 
 export default function AmmunitionList() {
+  const { t } = useTranslation(["inventory", "common"]);
   const navigate = useNavigate();
   const [ammunition, setAmmunition] = useState<Ammunition[]>([]);
   const [filteredAmmunition, setFilteredAmmunition] = useState<Ammunition[]>(
@@ -105,11 +107,11 @@ export default function AmmunitionList() {
   return (
     <div className="space-y-6 p-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Gestion des Munitions</h1>
+        <h1 className="text-2xl font-bold">{t("Gestion des Munitions")}</h1>
         <Button asChild>
           <Link to="/inventory/ammunition/new">
             <Plus className="h-4 w-4 mr-2" />
-            Ajouter une Munition
+            {t("Ajouter une Munition")}
           </Link>
         </Button>
       </div>
@@ -118,19 +120,19 @@ export default function AmmunitionList() {
       <Card className="p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Calibre</label>
+            <label className="text-sm font-medium">{t("Calibre")}</label>
             <Select
               value={filterCaliber || "all"}
               onValueChange={(v) => setFilterCaliber(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Tous les calibres" />
+                <SelectValue placeholder={t("Tous les calibres")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les calibres</SelectItem>
+                <SelectItem value="all">{t("Tous les calibres")}</SelectItem>
                 {CALIBERS.map((caliber) => (
                   <SelectItem key={caliber} value={caliber}>
-                    {caliber}
+                    {t(caliber)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -139,7 +141,7 @@ export default function AmmunitionList() {
 
           <div className="flex items-end gap-2">
             <Button onClick={applyFilters} className="flex-1">
-              Filtrer
+              {t("Filtrer")}
             </Button>
             <Button
               variant="outline"
@@ -148,7 +150,7 @@ export default function AmmunitionList() {
                 setFilteredAmmunition(ammunition);
               }}
             >
-              Réinitialiser
+              {t("Réinitialiser")}
             </Button>
           </div>
         </div>
@@ -158,7 +160,7 @@ export default function AmmunitionList() {
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={exportToCSV} disabled={isLoading}>
           <Download className="h-4 w-4 mr-2" />
-          Exporter CSV
+          {t("Exporter CSV")}
         </Button>
       </div>
 
@@ -172,9 +174,9 @@ export default function AmmunitionList() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Calibre</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("Code")}</TableHead>
+                <TableHead>{t("Calibre")}</TableHead>
+                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -199,7 +201,7 @@ export default function AmmunitionList() {
                               className="cursor-pointer"
                             >
                               <Edit2 className="h-4 w-4 mr-2" />
-                              Modifier
+                              {t("Modifier")}
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -210,7 +212,7 @@ export default function AmmunitionList() {
                             className="text-red-600"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Supprimer
+                            {t("Supprimer")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -223,7 +225,7 @@ export default function AmmunitionList() {
                     colSpan={3}
                     className="text-center py-8 text-gray-500"
                   >
-                    Aucune munition trouvée
+                    {t("Aucune munition trouvée")}
                   </TableCell>
                 </TableRow>
               )}
@@ -236,9 +238,9 @@ export default function AmmunitionList() {
       {showDeleteConfirm && selectedAmmo && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">Confirmer la suppression</h2>
+            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
             <p className="mb-6 text-gray-600">
-              Êtes-vous sûr de vouloir supprimer la munition{" "}
+              {t("Êtes-vous sûr de vouloir supprimer la munition")}{" "}
               <strong>{selectedAmmo.mnt_caliber}</strong> ?
             </p>
             <div className="flex justify-end gap-2">
@@ -246,10 +248,10 @@ export default function AmmunitionList() {
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Annuler
+                {t("Annuler")}
               </Button>
               <Button variant="destructive" onClick={handleDeleteAmmo}>
-                Supprimer
+                {t("Supprimer")}
               </Button>
             </div>
           </Card>

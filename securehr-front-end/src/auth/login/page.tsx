@@ -2,6 +2,7 @@
 import type React from "react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,6 +17,7 @@ import { authService } from "@/service/auth-service";
 import logo from "@/assets/SecuHR-logo.png";
 
 export default function LoginPage() {
+  const { t } = useTranslation("auth");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -37,8 +39,8 @@ export default function LoginPage() {
       const message =
         err?.response?.data?.message ||
         (err?.response?.status === 401
-          ? "Identifiant ou mot de passe incorrect."
-          : "Impossible de se connecter au serveur. Réessayez.");
+          ? t("Identifiant ou mot de passe incorrect.")
+          : t("Impossible de se connecter au serveur. Réessayez."));
       setError(message);
     } finally {
       setIsLoading(false);
@@ -57,35 +59,35 @@ export default function LoginPage() {
             />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900">
-            Système RH SecuHR
+            {t("Système RH SecuHR")}
           </CardTitle>
           <CardDescription className="text-gray-600">
-            Interface d'accès des gestionnaires
+            {t("Interface d'accès des gestionnaires")}
           </CardDescription>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Identifiant</Label>
+              <Label htmlFor="username">{t("Identifiant")}</Label>
               <Input
                 id="username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Saisissez votre identifiant"
+                placeholder={t("Saisissez votre identifiant")}
                 className="w-full"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">{t("Mot de passe")}</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Saisissez votre mot de passe"
+                placeholder={t("Saisissez votre mot de passe")}
                 className="w-full"
               />
             </div>
@@ -99,7 +101,7 @@ export default function LoginPage() {
               className="w-full"
               disabled={!isFormValid || isLoading}
             >
-              {isLoading ? "Connexion..." : "Connectez-vous"}
+              {isLoading ? t("Connexion...") : t("Connectez-vous")}
             </Button>
           </form>
         </CardContent>

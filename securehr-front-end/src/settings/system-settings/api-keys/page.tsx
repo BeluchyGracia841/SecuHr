@@ -26,8 +26,10 @@ import {
 import { ArrowLeft, Loader2, Plus, Copy, Trash2, Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react"
 import { systemSettingsService, type APIKey } from "@/service/system-settings-service"
 import { authService } from "@/service/auth-service"
+import { useTranslation } from "react-i18next"
 
 export default function APIKeysPage() {
+  const { t } = useTranslation(["systemSettings", "common"])
   const navigate = useNavigate()
   const [apiKeys, setApiKeys] = useState<APIKey[]>([])
   const [loading, setLoading] = useState(true)

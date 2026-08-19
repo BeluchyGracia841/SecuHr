@@ -2,6 +2,7 @@
 import { useMemo, useCallback, useEffect, useLayoutEffect, useState, forwardRef } from "react";
 import type React from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Gift,
   BookOpen,
@@ -315,30 +316,38 @@ const SidebarRowButton = forwardRef<
     showChevron?: boolean;
     open?: boolean;
     className?: string;
+    // false quand `label` est une donnée réelle (nom de branche, d'utilisateur...)
+    // et non un libellé d'interface - évite de la faire passer par t() où elle
+    // pourrait accidentellement matcher une clé de traduction existante.
+    translateLabel?: boolean;
   } & React.ButtonHTMLAttributes<HTMLButtonElement>
->(({ icon: Icon, label, collapsed, onClick, showChevron = false, open = false, className, ...rest }, ref) => (
-  <Button
-    ref={ref}
-    variant="ghost"
-    onClick={onClick}
-    aria-label={label}
-    aria-expanded={showChevron ? open : undefined}
-    className={cn(
-      sidebarRowBase,
-      "justify-start gap-3 h-10 px-3",
-      collapsed && "justify-center px-0",
-      open && "bg-white/10 text-[#ff6600]",
-      className,
-    )}
-    {...rest}
-  >
-    <Icon className="w-[18px] h-[18px] text-[#ff6600] shrink-0" />
-    {!collapsed && <span className="flex-1 text-left text-sm font-medium truncate">{label}</span>}
-    {!collapsed && showChevron && (
-      <ChevronDown className={cn("w-4 h-4 shrink-0 opacity-70 transition-transform", open && "rotate-180")} />
-    )}
-  </Button>
-));
+>(({ icon: Icon, label, collapsed, onClick, showChevron = false, open = false, className, translateLabel = true, ...rest }, ref) => {
+  const { t } = useTranslation("sidebar");
+  const text = translateLabel ? t(label) : label;
+  return (
+    <Button
+      ref={ref}
+      variant="ghost"
+      onClick={onClick}
+      aria-label={text}
+      aria-expanded={showChevron ? open : undefined}
+      className={cn(
+        sidebarRowBase,
+        "justify-start gap-3 h-10 px-3",
+        collapsed && "justify-center px-0",
+        open && "bg-white/10 text-[#ff6600]",
+        className,
+      )}
+      {...rest}
+    >
+      <Icon className="w-[18px] h-[18px] text-[#ff6600] shrink-0" />
+      {!collapsed && <span className="flex-1 text-left text-sm font-medium truncate">{text}</span>}
+      {!collapsed && showChevron && (
+        <ChevronDown className={cn("w-4 h-4 shrink-0 opacity-70 transition-transform", open && "rotate-180")} />
+      )}
+    </Button>
+  );
+});
 SidebarRowButton.displayName = "SidebarRowButton";
 
 // Enveloppe un trigger avec un Tooltip quand la sidebar est repliée (le libellé
@@ -346,17 +355,20 @@ SidebarRowButton.displayName = "SidebarRowButton";
 const CollapsibleTooltip = ({
   collapsed,
   label,
+  translateLabel = true,
   children,
 }: {
   collapsed: boolean;
   label: string;
+  translateLabel?: boolean;
   children: React.ReactNode;
 }) => {
+  const { t } = useTranslation("sidebar");
   if (!collapsed) return <>{children}</>;
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
+      <TooltipContent side="right">{translateLabel ? t(label) : label}</TooltipContent>
     </Tooltip>
   );
 };
@@ -373,18 +385,19 @@ const BranchSwitcher = ({
   collapsed: boolean;
 }) => {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation("sidebar");
 
   if (collapsed) {
     return (
       <DropdownMenu>
-        <CollapsibleTooltip collapsed label={currentBranch.name}>
+        <CollapsibleTooltip collapsed label={currentBranch.name} translateLabel={false}>
           <DropdownMenuTrigger asChild>
-            <SidebarRowButton icon={GitBranch} label={currentBranch.name} collapsed showChevron />
+            <SidebarRowButton icon={GitBranch} label={currentBranch.name} collapsed showChevron translateLabel={false} />
           </DropdownMenuTrigger>
         </CollapsibleTooltip>
         <DropdownMenuContent side="right" align="start" className="w-64 bg-gray-100">
           <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-            Changer de branche
+            {t("Changer de branche")}
           </div>
           {branches.map((branch) => (
             <DropdownMenuItem
@@ -413,6 +426,7 @@ const BranchSwitcher = ({
         showChevron
         open={open}
         onClick={() => setOpen((v) => !v)}
+        translateLabel={false}
       />
       {open && (
         <div className="mt-0.5 space-y-0.5">
@@ -447,19 +461,22 @@ const SidebarSubRow = ({
   label: string;
   onClick: () => void;
   depth?: number;
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={cn(
-      "w-full flex items-center gap-2 h-9 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
-      depth === 1 ? "pl-4 pr-3" : "pl-8 pr-3",
-    )}
-  >
-    <Icon className="w-4 h-4 shrink-0" />
-    <span className="truncate">{label}</span>
-  </button>
-);
+}) => {
+  const { t } = useTranslation(["sidebar", "common"]);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "w-full flex items-center gap-2 h-9 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
+        depth === 1 ? "pl-4 pr-3" : "pl-8 pr-3",
+      )}
+    >
+      <Icon className="w-4 h-4 shrink-0" />
+      <span className="truncate">{t(label)}</span>
+    </button>
+  );
+};
 
 // Groupe de menu générique à un niveau (label + liste d'items à plat), rendu
 // comme une liste déroulante en place (accordéon) quand la sidebar est
@@ -483,6 +500,7 @@ const SidebarMenuGroup = ({
   collapsed: boolean;
 }) => {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation("sidebar");
 
   if (collapsed) {
     return (
@@ -496,7 +514,7 @@ const SidebarMenuGroup = ({
           {items.map((item, index) => (
             <DropdownMenuItem key={index} onClick={() => navigate(item.path)}>
               <item.icon className="w-4 h-4 mr-2" />
-              {item.label}
+              {t(item.label)}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -564,6 +582,7 @@ const SidebarNestedRow = ({
   | { paths: { list: string; new: string } | { path: string }; items?: undefined }
   | { paths?: undefined; items: { label: string; path: string; icon: React.ComponentType<{ className?: string }> }[] }
 )) => {
+  const { t } = useTranslation("sidebar");
   const isOpen = openKey === entryKey;
   return (
     <div>
@@ -573,7 +592,7 @@ const SidebarNestedRow = ({
         className="w-full flex items-center gap-2 h-9 pl-4 pr-3 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors"
       >
         <Icon className="w-4 h-4 shrink-0" />
-        <span className="flex-1 text-left truncate">{label}</span>
+        <span className="flex-1 text-left truncate">{t(label)}</span>
         <ChevronDown className={cn("w-3.5 h-3.5 shrink-0 opacity-70 transition-transform", isOpen && "rotate-180")} />
       </button>
       {isOpen && (
@@ -626,6 +645,7 @@ const SidebarNestedMenuGroup = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [openEntryKey, setOpenEntryKey] = useState<string | null>(null);
+  const { t } = useTranslation(["sidebar", "common"]);
 
   if (collapsed) {
     return (
@@ -639,7 +659,7 @@ const SidebarNestedMenuGroup = ({
           {leading?.map((item, index) => (
             <DropdownMenuItem key={`leading-${index}`} onClick={() => navigate(item.path)}>
               <item.icon className="w-4 h-4 mr-2" />
-              {item.label}
+              {t(item.label)}
             </DropdownMenuItem>
           ))}
           {leading && leading.length > 0 && <DropdownMenuSeparator />}
@@ -650,7 +670,7 @@ const SidebarNestedMenuGroup = ({
                 <DropdownMenuTrigger asChild>
                   <DropdownMenuItem className="cursor-pointer">
                     <entry.icon className="w-4 h-4 mr-2" />
-                    {entry.label}
+                    {t(entry.label)}
                     <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
                   </DropdownMenuItem>
                 </DropdownMenuTrigger>
@@ -658,17 +678,17 @@ const SidebarNestedMenuGroup = ({
                   {"path" in paths ? (
                     <DropdownMenuItem onClick={() => navigate(paths.path)}>
                       <ListTodo className="w-4 h-4 mr-2" />
-                      Ouvrir
+                      {t("Ouvrir")}
                     </DropdownMenuItem>
                   ) : (
                     <>
                       <DropdownMenuItem onClick={() => navigate(paths.list)}>
                         <ListTodo className="w-4 h-4 mr-2" />
-                        Liste
+                        {t("Liste")}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => navigate(paths.new)}>
                         <UserPlus className="w-4 h-4 mr-2" />
-                        Nouveau
+                        {t("Nouveau")}
                       </DropdownMenuItem>
                     </>
                   )}
@@ -681,7 +701,7 @@ const SidebarNestedMenuGroup = ({
               <DropdownMenuTrigger asChild>
                 <DropdownMenuItem className="cursor-pointer">
                   <group.icon className="w-4 h-4 mr-2" />
-                  {group.label}
+                  {t(group.label)}
                   <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
                 </DropdownMenuItem>
               </DropdownMenuTrigger>
@@ -689,7 +709,7 @@ const SidebarNestedMenuGroup = ({
                 {group.items.map((item, iIndex) => (
                   <DropdownMenuItem key={iIndex} onClick={() => navigate(item.path)}>
                     <item.icon className="w-4 h-4 mr-2" />
-                    {item.label}
+                    {t(item.label)}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -802,42 +822,45 @@ const AdminMenuBranch = ({
 }: {
   currentBranch: Branch;
   collapsed: boolean;
-}) => (
-  <DropdownMenu>
-    <CollapsibleTooltip collapsed={collapsed} label="Menu Branche">
-      <DropdownMenuTrigger asChild>
-        <SidebarRowButton icon={GitBranch} label="Menu Branche" collapsed={collapsed} showChevron />
-      </DropdownMenuTrigger>
-    </CollapsibleTooltip>
-    <DropdownMenuContent side="right" align="start" className="w-64">
-      <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-        Ma Branche
-      </div>
-      <DropdownMenuItem className="flex items-center">
-        <Building2 className="w-4 h-4 mr-2" />
-        <div>
-          <div className="font-medium">{currentBranch.name}</div>
-          <div className="text-xs text-muted-foreground">
-            {currentBranch.location}
-          </div>
+}) => {
+  const { t } = useTranslation("sidebar");
+  return (
+    <DropdownMenu>
+      <CollapsibleTooltip collapsed={collapsed} label="Menu Branche">
+        <DropdownMenuTrigger asChild>
+          <SidebarRowButton icon={GitBranch} label="Menu Branche" collapsed={collapsed} showChevron />
+        </DropdownMenuTrigger>
+      </CollapsibleTooltip>
+      <DropdownMenuContent side="right" align="start" className="w-64">
+        <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+          {t("Ma Branche")}
         </div>
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem asChild>
-        <Link to={`/branch/${currentBranch.id}`}>
-          <Activity className="w-4 h-4 mr-2" />
-          Tableau de Bord Branche
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem asChild>
-        <Link to="/branches">
-          <GitBranch className="w-4 h-4 mr-2" />
-          Gérer les branches
-        </Link>
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+        <DropdownMenuItem className="flex items-center">
+          <Building2 className="w-4 h-4 mr-2" />
+          <div>
+            <div className="font-medium">{currentBranch.name}</div>
+            <div className="text-xs text-muted-foreground">
+              {currentBranch.location}
+            </div>
+          </div>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to={`/branch/${currentBranch.id}`}>
+            <Activity className="w-4 h-4 mr-2" />
+            {t("Tableau de Bord Branche")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/branches">
+            <GitBranch className="w-4 h-4 mr-2" />
+            {t("Gérer les branches")}
+          </Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
 
 const SettingsDropdownMenu = ({
   navigate,
@@ -976,7 +999,9 @@ const UserDropdown = ({
   onProfileClick: () => void;
   onLogout: () => void;
   collapsed: boolean;
-}) => (
+}) => {
+  const { t } = useTranslation("sidebar");
+  return (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <Button
@@ -1018,23 +1043,24 @@ const UserDropdown = ({
       <DropdownMenuItem onClick={onProfileClick}>
         <User className="mr-2 h-4 w-4 text-[#ff6600]" />
         <span className="text-[#111827] font-medium hover:text-[#ff6600]">
-          Profil
+          {t("Profil")}
         </span>
       </DropdownMenuItem>
       <DropdownMenuItem asChild>
         <Link to="/settings">
           <Settings className="mr-2 h-4 w-4" />
-          <span>Paramètres</span>
+          <span>{t("Paramètres")}</span>
         </Link>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem onClick={onLogout}>
         <LogOut className="mr-2 h-4 w-4" />
-        <span>Se déconnecter</span>
+        <span>{t("Se déconnecter")}</span>
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
-);
+  );
+};
 
 // Main Component
 const SharedHeader = ({
@@ -1044,7 +1070,11 @@ const SharedHeader = ({
   branches: branchesProp,
   currentBranch: currentBranchProp,
 }: SharedHeaderProps) => {
-  const [currentLanguage, setCurrentLanguage] = useState<Language>("fr");
+  const { t, i18n } = useTranslation("sidebar");
+  const currentLanguage = (i18n.language?.startsWith("en") ? "en" : "fr") as Language;
+  const changeLanguage = useCallback((lang: Language) => {
+    i18n.changeLanguage(lang);
+  }, [i18n]);
   const [userRole, setUserRole] = useState<UserRole>(userRoleProp);
   const [userBranchId] = useState(1);
   const [showProfile, setShowProfile] = useState(false);
@@ -1191,7 +1221,7 @@ const SharedHeader = ({
             <TooltipTrigger asChild>
               <button
                 onClick={toggleCollapsed}
-                aria-label={collapsed ? "Épingler le menu ouvert" : "Replier le menu"}
+                aria-label={t(collapsed ? "Épingler le menu ouvert" : "Replier le menu")}
                 className="text-white/60 hover:text-[#ff6600] transition-colors shrink-0 p-1 rounded"
               >
                 {collapsed ? (
@@ -1202,7 +1232,7 @@ const SharedHeader = ({
               </button>
             </TooltipTrigger>
             <TooltipContent side="right">
-              {collapsed ? "Épingler le menu ouvert" : "Replier le menu"}
+              {t(collapsed ? "Épingler le menu ouvert" : "Replier le menu")}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -1210,7 +1240,7 @@ const SharedHeader = ({
         {/* Navigation */}
         <nav
           className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-1"
-          aria-label="Main navigation"
+          aria-label={t("Main navigation")}
         >
           {userRole === "super_admin" && renderSuperAdminMenus()}
 
@@ -1233,7 +1263,7 @@ const SharedHeader = ({
           {children}
           <LanguageSelector
             currentLanguage={currentLanguage}
-            onChange={setCurrentLanguage}
+            onChange={changeLanguage}
             collapsed={!expandedNow}
           />
           <NotificationButton count={currentUser.notifications} collapsed={!expandedNow} />

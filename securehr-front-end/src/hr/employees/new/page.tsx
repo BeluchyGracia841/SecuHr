@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -34,6 +35,7 @@ interface FormErrors {
 }
 
 export default function NewEmployeePage() {
+  const { t } = useTranslation(["hrEmployees", "common"]);
   const navigate = useNavigate();
   const [formData, setFormData] = useState<EmployeeFormData>({
     emp_code: "",
@@ -58,21 +60,21 @@ export default function NewEmployeePage() {
     const newErrors: FormErrors = {};
 
     // Required fields
-    if (!formData.emp_code.trim()) newErrors.emp_code = "Code requis";
+    if (!formData.emp_code.trim()) newErrors.emp_code = t("Code requis");
     if (!formData.emp_firstname.trim())
-      newErrors.emp_firstname = "Prénom requis";
-    if (!formData.emp_lastname.trim()) newErrors.emp_lastname = "Nom requis";
-    if (!formData.emp_phone1.trim()) newErrors.emp_phone1 = "Téléphone requis";
-    if (!formData.emp_bloodg) newErrors.emp_bloodg = "Groupe sanguin requis";
+      newErrors.emp_firstname = t("Prénom requis");
+    if (!formData.emp_lastname.trim()) newErrors.emp_lastname = t("Nom requis");
+    if (!formData.emp_phone1.trim()) newErrors.emp_phone1 = t("Téléphone requis");
+    if (!formData.emp_bloodg) newErrors.emp_bloodg = t("Groupe sanguin requis");
     if (!formData.emp_mstatus)
-      newErrors.emp_mstatus = "Statut matrimonial requis";
-    if (!formData.emp_id.trim()) newErrors.emp_id = "ID requis";
-    if (!formData.emp_id_type) newErrors.emp_id_type = "Type ID requis";
-    if (!formData.emp_sex) newErrors.emp_sex = "Sexe requis";
+      newErrors.emp_mstatus = t("Statut matrimonial requis");
+    if (!formData.emp_id.trim()) newErrors.emp_id = t("ID requis");
+    if (!formData.emp_id_type) newErrors.emp_id_type = t("Type ID requis");
+    if (!formData.emp_sex) newErrors.emp_sex = t("Sexe requis");
     if (!formData.emp_hiring_date)
-      newErrors.emp_hiring_date = "Date d'emploi requise";
+      newErrors.emp_hiring_date = t("Date d'emploi requise");
     if (!formData.emp_birth_date)
-      newErrors.emp_birth_date = "Date de naissance requise";
+      newErrors.emp_birth_date = t("Date de naissance requise");
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -87,7 +89,7 @@ export default function NewEmployeePage() {
     } catch (err: unknown) {
       const message =
         (axios.isAxiosError(err) && err.response?.data?.message) ||
-        "Erreur lors de la création de l'employé";
+        t("Erreur lors de la création de l'employé");
       setSaveError(message);
     }
   };
@@ -115,10 +117,10 @@ export default function NewEmployeePage() {
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-[#111827] mb-2">
-            Nouvel Employé
+            {t("Nouvel Employé")}
           </h1>
           <p className="text-gray-600">
-            Ajouter un nouvel employé à la base de données
+            {t("Ajouter un nouvel employé à la base de données")}
           </p>
         </div>
 
@@ -127,7 +129,7 @@ export default function NewEmployeePage() {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Code Employé *
+                  {t("Code Employé *")}
                 </label>
                 <Input
                   value={formData.emp_code}
@@ -139,13 +141,13 @@ export default function NewEmployeePage() {
                 />
                 {errors.emp_code && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Prénom *
+                  {t("Prénom *")}
                 </label>
                 <Input
                   value={formData.emp_firstname}
@@ -157,7 +159,7 @@ export default function NewEmployeePage() {
                 />
                 {errors.emp_firstname && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
@@ -166,7 +168,7 @@ export default function NewEmployeePage() {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Nom *
+                  {t("Nom *")}
                 </label>
                 <Input
                   value={formData.emp_lastname}
@@ -178,13 +180,13 @@ export default function NewEmployeePage() {
                 />
                 {errors.emp_lastname && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Téléphone 1 *
+                  {t("Téléphone 1 *")}
                 </label>
                 <Input
                   value={formData.emp_phone1}
@@ -196,7 +198,7 @@ export default function NewEmployeePage() {
                 />
                 {errors.emp_phone1 && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
@@ -205,7 +207,7 @@ export default function NewEmployeePage() {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Téléphone 2
+                  {t("Téléphone 2")}
                 </label>
                 <Input
                   value={formData.emp_phone2 || ""}
@@ -218,7 +220,7 @@ export default function NewEmployeePage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Email
+                  {t("Email")}
                 </label>
                 <Input
                   value={formData.emp_email || ""}
@@ -235,7 +237,7 @@ export default function NewEmployeePage() {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Groupe Sanguin *
+                  {t("Groupe Sanguin *")}
                 </label>
                 <Select
                   value={formData.emp_bloodg}
@@ -246,7 +248,7 @@ export default function NewEmployeePage() {
                   <SelectTrigger
                     className={`${errors.emp_bloodg ? "border-red-500" : "border-gray-300"}`}
                   >
-                    <SelectValue placeholder="Sélectionner..." />
+                    <SelectValue placeholder={t("Sélectionner...")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="O+">O+</SelectItem>
@@ -261,13 +263,13 @@ export default function NewEmployeePage() {
                 </Select>
                 {errors.emp_bloodg && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Statut Matrimonial *
+                  {t("Statut Matrimonial *")}
                 </label>
                 <Select
                   value={formData.emp_mstatus}
@@ -278,20 +280,20 @@ export default function NewEmployeePage() {
                   <SelectTrigger
                     className={`${errors.emp_mstatus ? "border-red-500" : "border-gray-300"}`}
                   >
-                    <SelectValue placeholder="Sélectionner..." />
+                    <SelectValue placeholder={t("Sélectionner...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Marié(e)">Marié(e)</SelectItem>
-                    <SelectItem value="Célibataire">Célibataire</SelectItem>
-                    <SelectItem value="Veuf(ve)">Veuf(ve)</SelectItem>
-                    <SelectItem value="Union Libre">Union Libre</SelectItem>
-                    <SelectItem value="Divorcé(e)">Divorcé(e)</SelectItem>
-                    <SelectItem value="Séparé(e)">Séparé(e)</SelectItem>
+                    <SelectItem value="Marié(e)">{t("Marié(e)")}</SelectItem>
+                    <SelectItem value="Célibataire">{t("Célibataire")}</SelectItem>
+                    <SelectItem value="Veuf(ve)">{t("Veuf(ve)")}</SelectItem>
+                    <SelectItem value="Union Libre">{t("Union Libre")}</SelectItem>
+                    <SelectItem value="Divorcé(e)">{t("Divorcé(e)")}</SelectItem>
+                    <SelectItem value="Séparé(e)">{t("Séparé(e)")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.emp_mstatus && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
@@ -300,7 +302,7 @@ export default function NewEmployeePage() {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Numéro d'identité *
+                  {t("Numéro d'identité *")}
                 </label>
                 <Input
                   value={formData.emp_id}
@@ -310,13 +312,13 @@ export default function NewEmployeePage() {
                 />
                 {errors.emp_id && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Type d'identité *
+                  {t("Type d'identité *")}
                 </label>
                 <Select
                   value={formData.emp_id_type}
@@ -327,20 +329,20 @@ export default function NewEmployeePage() {
                   <SelectTrigger
                     className={`${errors.emp_id_type ? "border-red-500" : "border-gray-300"}`}
                   >
-                    <SelectValue placeholder="Sélectionner..." />
+                    <SelectValue placeholder={t("Sélectionner...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Passeport">Passeport</SelectItem>
+                    <SelectItem value="Passeport">{t("Passeport")}</SelectItem>
                     <SelectItem value="Permis de Conduire">
-                      Permis de Conduire
+                      {t("Permis de Conduire")}
                     </SelectItem>
-                    <SelectItem value="Numéro Social">Numéro Social</SelectItem>
-                    <SelectItem value="Numéro Fiscal">Numéro Fiscal</SelectItem>
+                    <SelectItem value="Numéro Social">{t("Numéro Social")}</SelectItem>
+                    <SelectItem value="Numéro Fiscal">{t("Numéro Fiscal")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.emp_id_type && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
@@ -349,7 +351,7 @@ export default function NewEmployeePage() {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Sexe *
+                  {t("Sexe *")}
                 </label>
                 <Select
                   value={formData.emp_sex}
@@ -358,22 +360,22 @@ export default function NewEmployeePage() {
                   <SelectTrigger
                     className={`${errors.emp_sex ? "border-red-500" : "border-gray-300"}`}
                   >
-                    <SelectValue placeholder="Sélectionner..." />
+                    <SelectValue placeholder={t("Sélectionner...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Homme">Homme</SelectItem>
-                    <SelectItem value="Femme">Femme</SelectItem>
+                    <SelectItem value="Homme">{t("Homme")}</SelectItem>
+                    <SelectItem value="Femme">{t("Femme")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.emp_sex && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#111827] mb-2">
-                  Date d'embauche *
+                  {t("Date d'embauche *")}
                 </label>
                 <Input
                   value={formData.emp_hiring_date}
@@ -385,7 +387,7 @@ export default function NewEmployeePage() {
                 />
                 {errors.emp_hiring_date && (
                   <p className="text-red-500 text-sm mt-1">
-                    Champ vide ou saisie invalide.
+                    {t("Champ vide ou saisie invalide.")}
                   </p>
                 )}
               </div>
@@ -393,7 +395,7 @@ export default function NewEmployeePage() {
 
             <div>
               <label className="block text-sm font-medium text-[#111827] mb-2">
-                Date de naissance *
+                {t("Date de naissance *")}
               </label>
               <Input
                 value={formData.emp_birth_date}
@@ -405,14 +407,14 @@ export default function NewEmployeePage() {
               />
               {errors.emp_birth_date && (
                 <p className="text-red-500 text-sm mt-1">
-                  Champ vide ou saisie invalide.
+                  {t("Champ vide ou saisie invalide.")}
                 </p>
               )}
             </div>
 
             {saved && (
               <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
-                Employé sauvegardé avec succès!
+                {t("Employé sauvegardé avec succès!")}
               </div>
             )}
 
@@ -422,7 +424,7 @@ export default function NewEmployeePage() {
                 variant="outline"
                 className="text-[#111827] border-gray-300 bg-transparent"
               >
-                Ignore
+                {t("Ignore")}
               </Button>
               {saveError && (
                 <p className="text-red-500 text-sm mb-4">{saveError}</p>
@@ -431,7 +433,7 @@ export default function NewEmployeePage() {
                 onClick={handleSave}
                 className="bg-[#ff6600] hover:bg-[#e55a00] text-white"
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
             </div>
           </div>

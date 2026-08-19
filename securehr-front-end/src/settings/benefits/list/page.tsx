@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -10,6 +11,7 @@ import { Search, MoreVertical, Edit } from "lucide-react"
 import { getBenefits, type Benefit } from "@/service/benefit-service"
 
 export default function BenefitsListPage() {
+    const { t } = useTranslation(["settings", "common"])
     const navigate = useNavigate()
     const [searchTerm, setSearchTerm] = useState("")
 
@@ -20,7 +22,7 @@ export default function BenefitsListPage() {
     useEffect(() => {
         getBenefits()
             .then(setBenefits)
-            .catch((err) => setError(err.response?.data?.message ?? "Erreur lors du chargement des bénéfices"))
+            .catch((err) => setError(err.response?.data?.message ?? t("Erreur lors du chargement des bénéfices")))
             .finally(() => setLoading(false))
     }, [])
 

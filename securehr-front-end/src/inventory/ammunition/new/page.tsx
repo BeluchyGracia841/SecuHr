@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -16,6 +17,7 @@ const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"]
 interface AmmunitionFormData extends Omit<Ammunition, "mnt_code" | "created_at" | "updated_at"> {}
 
 export default function AmmunitionForm() {
+  const { t } = useTranslation(["inventory", "common"])
   const navigate = useNavigate()
   const { id } = useParams()
   const isEditing = !!id
@@ -50,7 +52,7 @@ export default function AmmunitionForm() {
       })
     } catch (error) {
       console.error("Error loading ammunition:", error)
-      setErrors({ general: "Erreur lors du chargement de la munition" })
+      setErrors({ general: t("Erreur lors du chargement de la munition") })
     } finally {
       setIsLoading(false)
     }
@@ -60,10 +62,10 @@ export default function AmmunitionForm() {
     const newErrors: Record<string, string> = {}
 
     if (!formData.mnt_caliber) {
-      newErrors.mnt_caliber = "Le calibre est requis"
+      newErrors.mnt_caliber = t("Le calibre est requis")
     }
     if (!formData.mnt_package) {
-      newErrors.mnt_package = "L'emballage est requis"
+      newErrors.mnt_package = t("L'emballage est requis")
     }
 
     setErrors(newErrors)
@@ -87,7 +89,7 @@ export default function AmmunitionForm() {
       navigate("/inventory/ammunition/list")
     } catch (error) {
       console.error("Error saving ammunition:", error)
-      setErrors({ general: "Erreur lors de la sauvegarde de la munition" })
+      setErrors({ general: t("Erreur lors de la sauvegarde de la munition") })
     } finally {
       setIsSaving(false)
     }
@@ -118,9 +120,9 @@ export default function AmmunitionForm() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold">{isEditing ? "Modifier la Munition" : "Ajouter une Munition"}</h1>
+        <h1 className="text-2xl font-bold">{isEditing ? t("Modifier la Munition") : t("Ajouter une Munition")}</h1>
         <p className="text-gray-600">
-          Remplissez tous les champs requis pour {isEditing ? "mettre à jour" : "créer"} une munition
+          {t("Remplissez tous les champs requis pour")} {isEditing ? t("mettre à jour") : t("créer")} {t("une munition")}
         </p>
       </div>
 
@@ -131,7 +133,7 @@ export default function AmmunitionForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label htmlFor="mnt_caliber" className="required">
-                Calibre *
+                {t("Calibre")} *
               </Label>
               <Select
                 value={formData.mnt_caliber}
@@ -139,12 +141,12 @@ export default function AmmunitionForm() {
                 disabled={!isEditable}
               >
                 <SelectTrigger id="mnt_caliber" className={errors.mnt_caliber ? "border-red-500" : ""}>
-                  <SelectValue placeholder="Sélectionner un calibre" />
+                  <SelectValue placeholder={t("Sélectionner un calibre")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CALIBERS.map((caliber) => (
                     <SelectItem key={caliber} value={caliber}>
-                      {caliber}
+                      {t(caliber)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -154,7 +156,7 @@ export default function AmmunitionForm() {
 
             <div className="space-y-2">
               <Label htmlFor="mnt_package" className="required">
-                Emballage *
+                {t("Emballage")} *
               </Label>
               <Select
                 value={formData.mnt_package}
@@ -162,12 +164,12 @@ export default function AmmunitionForm() {
                 disabled={!isEditable}
               >
                 <SelectTrigger id="mnt_package" className={errors.mnt_package ? "border-red-500" : ""}>
-                  <SelectValue placeholder="Sélectionner un emballage" />
+                  <SelectValue placeholder={t("Sélectionner un emballage")} />
                 </SelectTrigger>
                 <SelectContent>
                   {PACKAGES.map((pkg) => (
                     <SelectItem key={pkg} value={pkg}>
-                      {pkg}
+                      {t(pkg)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -176,7 +178,7 @@ export default function AmmunitionForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="mnt_condition">État</Label>
+              <Label htmlFor="mnt_condition">{t("État")}</Label>
               <Select
                 value={formData.mnt_condition}
                 onValueChange={(value) => handleInputChange("mnt_condition", value)}
@@ -188,7 +190,7 @@ export default function AmmunitionForm() {
                 <SelectContent>
                   {CONDITIONS.map((condition) => (
                     <SelectItem key={condition} value={condition}>
-                      {condition}
+                      {t(condition)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -196,7 +198,7 @@ export default function AmmunitionForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="mnt_status">Statut</Label>
+              <Label htmlFor="mnt_status">{t("Statut")}</Label>
               <Select
                 value={formData.mnt_status}
                 onValueChange={(value) => handleInputChange("mnt_status", value)}
@@ -208,7 +210,7 @@ export default function AmmunitionForm() {
                 <SelectContent>
                   {STATUSES.map((status) => (
                     <SelectItem key={status} value={status}>
-                      {status}
+                      {t(status)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -222,14 +224,14 @@ export default function AmmunitionForm() {
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Sauvegarde en cours...
+                  {t("Sauvegarde en cours...")}
                 </>
               ) : (
-                <>{isEditing ? "Mettre à jour" : "Créer"}</>
+                <>{isEditing ? t("Mettre à jour") : t("Créer")}</>
               )}
             </Button>
             <Button type="button" variant="outline" onClick={() => navigate("/inventory/ammunition/list")}>
-              Annuler
+              {t("Annuler")}
             </Button>
           </div>
         </form>

@@ -583,7 +583,7 @@ export default function ModifyEmployeePage() {
         setScheduleTypes(scheduleTypeList)
         setFunctions(functionList)
       })
-      .catch((err) => setLoadError(getErrorMessage(err, "Impossible de charger les données de l'employé.")))
+      .catch((err) => setLoadError(getErrorMessage(err, t("Impossible de charger les données de l'employé."))))
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empCode])
@@ -665,7 +665,7 @@ export default function ModifyEmployeePage() {
       setSaved(true)
       setIsEditing(false)
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la sauvegarde."))
+      alert(getErrorMessage(err, t("Erreur lors de la sauvegarde.")))
     } finally {
       setBusy(false)
     }
@@ -688,7 +688,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveDependent = async () => {
     if (!dependentFormData.dep_fname || !dependentFormData.dep_lname || !dependentFormData.dep_birthdate || !dependentFormData.dep_link) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -701,7 +701,7 @@ export default function ModifyEmployeePage() {
       await loadEmployee()
       handleClearDependentForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'ajout du dépendant."))
+      alert(getErrorMessage(err, t("Erreur lors de l'ajout du dépendant.")))
     } finally {
       setBusy(false)
     }
@@ -715,7 +715,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveQualification = async () => {
     if (!qualificationFormData.emp_study || !qualificationFormData.study_sdate || !qualificationFormData.study_edate || !qualificationFormData.study_duration || !qualificationFormData.study_grade) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -728,7 +728,7 @@ export default function ModifyEmployeePage() {
       await loadEmployee()
       handleClearQualificationForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'ajout de la qualification."))
+      alert(getErrorMessage(err, t("Erreur lors de l'ajout de la qualification.")))
     } finally {
       setBusy(false)
     }
@@ -742,7 +742,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveExperience = async () => {
     if (!experienceFormData.exp_sdate || !experienceFormData.exp_edate || !experienceFormData.exp_title || !experienceFormData.employer_name || !experienceFormData.employer_area || !experienceFormData.employer_country) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -754,7 +754,7 @@ export default function ModifyEmployeePage() {
       await loadEmployee()
       handleClearExperienceForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'ajout de l'expérience."))
+      alert(getErrorMessage(err, t("Erreur lors de l'ajout de l'expérience.")))
     } finally {
       setBusy(false)
     }
@@ -774,7 +774,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveOnboarding = async () => {
     if (!onboardingFormData.emp_onb_date || !onboardingFormData.emp_sal_code) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -785,7 +785,7 @@ export default function ModifyEmployeePage() {
       await loadEmployee()
       handleClearOnboardingForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'intégration."))
+      alert(getErrorMessage(err, t("Erreur lors de l'intégration.")))
     } finally {
       setBusy(false)
     }
@@ -799,7 +799,7 @@ export default function ModifyEmployeePage() {
 
   const handleSavePromotion = async () => {
     if (!promotionFormData.funct_code || !promotionFormData.emp_sal_code || !promotionFormData.emp_prom_sdate) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -811,7 +811,7 @@ export default function ModifyEmployeePage() {
       await loadEmployee()
       handleClearPromotionForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la promotion."))
+      alert(getErrorMessage(err, t("Erreur lors de la promotion.")))
     } finally {
       setBusy(false)
     }
@@ -831,7 +831,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveAssignment = async () => {
     if (!assignmentFormData.station_code || !assignmentFormData.ass_date) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -849,20 +849,20 @@ export default function ModifyEmployeePage() {
       await loadAssignments()
       handleClearAssignmentForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'enregistrement de l'affectation."))
+      alert(getErrorMessage(err, t("Erreur lors de l'enregistrement de l'affectation.")))
     } finally {
       setBusy(false)
     }
   }
 
   const handleDeleteAssignment = async (code: number) => {
-    if (!confirm("Voulez-vous vraiment supprimer cette affectation?")) return
+    if (!confirm(t("Voulez-vous vraiment supprimer cette affectation?"))) return
     setBusy(true)
     try {
       await deleteEmployeeAssignment(code)
       await loadAssignments()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la suppression."))
+      alert(getErrorMessage(err, t("Erreur lors de la suppression.")))
     } finally {
       setBusy(false)
     }
@@ -882,7 +882,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveSchedule = async () => {
     if (!scheduleFormData.sched_name || !scheduleFormData.sched_date) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -914,7 +914,7 @@ export default function ModifyEmployeePage() {
       await loadSchedules()
       handleClearScheduleForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'enregistrement de l'horaire."))
+      alert(getErrorMessage(err, t("Erreur lors de l'enregistrement de l'horaire.")))
     } finally {
       setBusy(false)
     }
@@ -934,7 +934,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveSalary = async () => {
     if (!salaryFormData.emp_sal_sdate || !salaryFormData.emp_sal_type || !salaryFormData.emp_sal_amount) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -951,20 +951,20 @@ export default function ModifyEmployeePage() {
       await loadEmployee()
       handleClearSalaryForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'enregistrement du salaire."))
+      alert(getErrorMessage(err, t("Erreur lors de l'enregistrement du salaire.")))
     } finally {
       setBusy(false)
     }
   }
 
   const handleDeleteSalary = async (code: number) => {
-    if (!confirm("Voulez-vous vraiment supprimer ce salaire?")) return
+    if (!confirm(t("Voulez-vous vraiment supprimer ce salaire?"))) return
     setBusy(true)
     try {
       await deleteEmployeeSalary(code)
       await loadEmployee()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la suppression."))
+      alert(getErrorMessage(err, t("Erreur lors de la suppression.")))
     } finally {
       setBusy(false)
     }
@@ -990,14 +990,14 @@ export default function ModifyEmployeePage() {
         await loadLoans()
         handleClearLoanForm()
       } catch (err) {
-        alert(getErrorMessage(err, "Erreur lors de la mise à jour du prêt."))
+        alert(getErrorMessage(err, t("Erreur lors de la mise à jour du prêt.")))
       } finally {
         setBusy(false)
       }
       return
     }
     if (!loanFormData.sl_code || !loanFormData.emp_ln_date || !loanFormData.emp_ln_grant || !loanFormData.emp_ln_term) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -1009,20 +1009,20 @@ export default function ModifyEmployeePage() {
       await loadLoans()
       handleClearLoanForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la création du prêt."))
+      alert(getErrorMessage(err, t("Erreur lors de la création du prêt.")))
     } finally {
       setBusy(false)
     }
   }
 
   const handleDeleteLoan = async (code: number) => {
-    if (!confirm("Voulez-vous vraiment supprimer ce prêt?")) return
+    if (!confirm(t("Voulez-vous vraiment supprimer ce prêt?"))) return
     setBusy(true)
     try {
       await deleteEmployeeLoan(code)
       await loadLoans()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la suppression."))
+      alert(getErrorMessage(err, t("Erreur lors de la suppression.")))
     } finally {
       setBusy(false)
     }
@@ -1042,7 +1042,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveSanction = async () => {
     if (!sanctionFormData.sanc_code || !sanctionFormData.emp_sanc_date) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -1055,20 +1055,20 @@ export default function ModifyEmployeePage() {
       await loadSanctions()
       handleClearSanctionForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'enregistrement de la sanction."))
+      alert(getErrorMessage(err, t("Erreur lors de l'enregistrement de la sanction.")))
     } finally {
       setBusy(false)
     }
   }
 
   const handleDeleteSanction = async (code: number) => {
-    if (!confirm("Voulez-vous vraiment supprimer cette sanction?")) return
+    if (!confirm(t("Voulez-vous vraiment supprimer cette sanction?"))) return
     setBusy(true)
     try {
       await deleteEmployeeSanction(code)
       await loadSanctions()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la suppression."))
+      alert(getErrorMessage(err, t("Erreur lors de la suppression.")))
     } finally {
       setBusy(false)
     }
@@ -1088,7 +1088,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveLeave = async () => {
     if (!leaveFormData.leave_code || !leaveFormData.emp_lv_sdate || !leaveFormData.emp_lv_edate) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -1105,20 +1105,20 @@ export default function ModifyEmployeePage() {
       await loadLeaves()
       handleClearLeaveForm()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'enregistrement du congé."))
+      alert(getErrorMessage(err, t("Erreur lors de l'enregistrement du congé.")))
     } finally {
       setBusy(false)
     }
   }
 
   const handleDeleteLeave = async (code: number) => {
-    if (!confirm("Voulez-vous vraiment supprimer cette demande de congé?")) return
+    if (!confirm(t("Voulez-vous vraiment supprimer cette demande de congé?"))) return
     setBusy(true)
     try {
       await deleteEmployeeLeave(code)
       await loadLeaves()
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de la suppression."))
+      alert(getErrorMessage(err, t("Erreur lors de la suppression.")))
     } finally {
       setBusy(false)
     }
@@ -1128,7 +1128,7 @@ export default function ModifyEmployeePage() {
 
   const handleSaveOffboarding = async () => {
     if (!offboarding?.emp_off_date || !offboarding?.emp_off_reason) {
-      alert("Champ vide ou saisie invalide.")
+      alert(t("Champ vide ou saisie invalide."))
       return
     }
     setBusy(true)
@@ -1137,7 +1137,7 @@ export default function ModifyEmployeePage() {
       await loadEmployee()
       setSaved(true)
     } catch (err) {
-      alert(getErrorMessage(err, "Erreur lors de l'enregistrement du départ."))
+      alert(getErrorMessage(err, t("Erreur lors de l'enregistrement du départ.")))
     } finally {
       setBusy(false)
     }

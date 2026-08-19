@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { getEmployees } from "@/service/employe-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -139,6 +140,7 @@ const OPERATORS = {
 // ];
 
 export default function EmployeeListPage() {
+  const { t } = useTranslation(["hrEmployees", "common"]);
   const navigate = useNavigate();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [filteredEmployees, setFilteredEmployees] = useState<Employee[]>([]);
@@ -238,13 +240,13 @@ export default function EmployeeListPage() {
 
   const downloadAsExcel = () => {
     const headers = [
-      "Code",
-      "Prénom",
-      "Nom",
-      "Sexe",
-      "Groupe Sanguin",
-      "Date d'emploi",
-      "Statut",
+      t("Code"),
+      t("Prénom"),
+      t("Nom"),
+      t("Sexe"),
+      t("Groupe Sanguin"),
+      t("Date d'emploi"),
+      t("Statut"),
     ];
     const rows = filteredEmployees.map((emp) => [
       emp.emp_code,
@@ -266,7 +268,13 @@ export default function EmployeeListPage() {
   };
 
   const handleDeleteEmployee = (empCode: string) => {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer l'employé ${empCode} ?`)) {
+    if (
+      confirm(
+        t("Êtes-vous sûr de vouloir supprimer l'employé {{empCode}} ?", {
+          empCode,
+        }),
+      )
+    ) {
       const updatedEmployees = employees.filter(
         (emp) => emp.emp_code !== empCode,
       );
@@ -284,9 +292,9 @@ export default function EmployeeListPage() {
       <div className="max-w-full">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-[#111827] mb-2">
-            Liste des Employés
+            {t("Liste des Employés")}
           </h1>
-          <p className="text-gray-600">Gérez tous les employés de l'agence</p>
+          <p className="text-gray-600">{t("Gérez tous les employés de l'agence")}</p>
         </div>
 
         <Card className="p-6 mb-6 border-gray-300">
@@ -301,7 +309,7 @@ export default function EmployeeListPage() {
                 <SelectContent>
                   {SEARCH_FIELDS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {t(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -315,7 +323,7 @@ export default function EmployeeListPage() {
                 <SelectContent>
                   {getOperatorsForField(searchField1).map((op) => (
                     <SelectItem key={op} value={op}>
-                      {op}
+                      {t(op)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -325,7 +333,7 @@ export default function EmployeeListPage() {
               <Input
                 value={searchValue1}
                 onChange={(e) => setSearchValue1(e.target.value)}
-                placeholder="Recherche 1"
+                placeholder={t("Recherche 1")}
               />
 
               {/* Et / Ou (Radio) */}
@@ -336,7 +344,7 @@ export default function EmployeeListPage() {
                     checked={logic1 === "et"}
                     onChange={() => setLogic1("et")}
                   />
-                  Et
+                  {t("Et")}
                 </label>
                 <label className="flex items-center gap-1">
                   <input
@@ -344,7 +352,7 @@ export default function EmployeeListPage() {
                     checked={logic1 === "ou"}
                     onChange={() => setLogic1("ou")}
                   />
-                  Ou
+                  {t("Ou")}
                 </label>
               </div>
 
@@ -352,7 +360,7 @@ export default function EmployeeListPage() {
               <Input
                 value={searchValue2}
                 onChange={(e) => setSearchValue2(e.target.value)}
-                placeholder="Recherche 2"
+                placeholder={t("Recherche 2")}
               />
             </div>
 
@@ -364,7 +372,7 @@ export default function EmployeeListPage() {
                   checked={groupLogic === "et"}
                   onChange={() => setGroupLogic("et")}
                 />
-                Et
+                {t("Et")}
               </label>
 
               <label className="flex items-center gap-2 ml-6">
@@ -373,7 +381,7 @@ export default function EmployeeListPage() {
                   checked={groupLogic === "ou"}
                   onChange={() => setGroupLogic("ou")}
                 />
-                Ou
+                {t("Ou")}
               </label>
             </div>
 
@@ -386,7 +394,7 @@ export default function EmployeeListPage() {
                 <SelectContent>
                   {SEARCH_FIELDS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {t(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -399,7 +407,7 @@ export default function EmployeeListPage() {
                 <SelectContent>
                   {getOperatorsForField(searchField2).map((op) => (
                     <SelectItem key={op} value={op}>
-                      {op}
+                      {t(op)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -408,7 +416,7 @@ export default function EmployeeListPage() {
               <Input
                 value={searchValue3}
                 onChange={(e) => setSearchValue3(e.target.value)}
-                placeholder="Recherche 3"
+                placeholder={t("Recherche 3")}
               />
 
               <div className="flex items-center gap-4">
@@ -418,7 +426,7 @@ export default function EmployeeListPage() {
                     checked={logic2 === "et"}
                     onChange={() => setLogic2("et")}
                   />
-                  Et
+                  {t("Et")}
                 </label>
                 <label className="flex items-center gap-1">
                   <input
@@ -426,14 +434,14 @@ export default function EmployeeListPage() {
                     checked={logic2 === "ou"}
                     onChange={() => setLogic2("ou")}
                   />
-                  Ou
+                  {t("Ou")}
                 </label>
               </div>
 
               <Input
                 value={searchValue4}
                 onChange={(e) => setSearchValue4(e.target.value)}
-                placeholder="Recherche 4"
+                placeholder={t("Recherche 4")}
               />
             </div>
 
@@ -442,7 +450,7 @@ export default function EmployeeListPage() {
                 onClick={performSearch}
                 className="bg-[#ff6600] hover:bg-[#e55a00] text-white"
               >
-                Recherche
+                {t("Recherche")}
               </Button>
             </div>
           </div>
@@ -452,7 +460,7 @@ export default function EmployeeListPage() {
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-[#111827]">
-                Employés trouvés: {filteredEmployees.length}
+                {t("Employés trouvés: {{count}}", { count: filteredEmployees.length })}
               </h2>
               <div className="flex gap-2">
                 <Button
@@ -461,12 +469,12 @@ export default function EmployeeListPage() {
                   className="bg-green-600 hover:bg-green-700 text-white"
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  Téléchargement
+                  {t("Téléchargement")}
                 </Button>
                 <Link to="/hr/employees/new">
                   <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
                     <Plus className="w-4 h-4 mr-2" />
-                    Nouveau
+                    {t("Nouveau")}
                   </Button>
                 </Link>
                 <Button
@@ -474,7 +482,7 @@ export default function EmployeeListPage() {
                   variant="outline"
                   className="text-[#111827]"
                 >
-                  Sortie
+                  {t("Sortie")}
                 </Button>
               </div>
             </div>
@@ -482,35 +490,35 @@ export default function EmployeeListPage() {
             <div className="overflow-x-auto">
               {loading && (
                 <p className="text-gray-500 py-8 text-center">
-                  Chargement des employés...
+                  {t("Chargement des employés...")}
                 </p>
               )}
               <Table>
                 <TableHeader>
                   <TableRow className="bg-[#f0f0f0]">
                     <TableHead className="text-[#111827] font-semibold">
-                      Code
+                      {t("Code")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Prénom
+                      {t("Prénom")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Nom
+                      {t("Nom")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Sexe
+                      {t("Sexe")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Groupe Sanguin
+                      {t("Groupe Sanguin")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Date d'emploi
+                      {t("Date d'emploi")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Statut
+                      {t("Statut")}
                     </TableHead>
                     <TableHead className="text-[#111827] font-semibold">
-                      Actions
+                      {t("Actions")}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -546,19 +554,19 @@ export default function EmployeeListPage() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
                               <Link to={`/hr/employees/${emp.emp_code}`}>
-                                Affiche
+                                {t("Affiche")}
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
                               <Link to={`/hr/employees/modify/${emp.emp_code}`}>
-                                Modifie
+                                {t("Modifie")}
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-red-600 focus:text-red-600"
                               onClick={() => handleDeleteEmployee(emp.emp_code)}
                             >
-                              Supprime
+                              {t("Supprime")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
