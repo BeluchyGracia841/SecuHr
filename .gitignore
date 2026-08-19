@@ -1,3 +1,6 @@
 Poject-backend/graphify-out
-Poject-backend/obj
 graphify-out
+
+# Sorties de build .NET (chaque projet a son propre bin/ et obj/)
+Poject-backend/**/bin/
+Poject-backend/**/obj/
