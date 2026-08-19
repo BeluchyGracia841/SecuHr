@@ -27,7 +27,7 @@ namespace SecurHR.Core.Models
           public decimal OtRate { get; set; } = 1.0m;
 
           [StringLength(60)]
-          public string OtComment { get; set; }
+          public string? OtComment { get; set; }
 
           public int? BranchId { get; set; }
 

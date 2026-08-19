@@ -22,7 +22,7 @@ namespace SecurHR.Core.Models
           public string EmpOffReason { get; set; }
 
           [StringLength(80)]
-          public string EmpOffComment { get; set; }
+          public string? EmpOffComment { get; set; }
 
           // Navigation properties
           [ForeignKey("EmpCode")]

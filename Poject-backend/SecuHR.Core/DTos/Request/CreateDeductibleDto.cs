@@ -20,7 +20,7 @@ namespace SecurHR.Core.DTOs.Requests
           public string DeductBearer { get; set; } // "Employeur" ou "Employé"
 
           [StringLength(80, ErrorMessage = "Le commentaire ne peut pas dépasser 80 caractères")]
-          public string DeductComment { get; set; }
+          public string? DeductComment { get; set; }
 
           public string AppParameter { get; set; } // "Un seul à la fois" ou "Tous les paramètres"
 

@@ -14,7 +14,7 @@ namespace SecurHR.Core.DTOs.Requests
           public string SchedAbrev { get; set; }
 
           [StringLength(120, ErrorMessage = "La description ne peut pas dépasser 120 caractères")]
-          public string SchedDescrip { get; set; }
+          public string? SchedDescrip { get; set; }
 
           public int StartDayInitial { get; set; } = 0;
 

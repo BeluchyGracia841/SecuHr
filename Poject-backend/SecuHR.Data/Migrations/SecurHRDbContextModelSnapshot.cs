@@ -68,7 +68,6 @@ namespace SecuHR.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AddressCode"));
 
                     b.Property<string>("Category")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -78,7 +77,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("CompleteAddress")
-                        .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
 
@@ -91,7 +89,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Number")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -106,7 +103,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(80)");
 
                     b.Property<string>("Street2")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -257,7 +253,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("StatusComment")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -282,7 +277,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(6)");
 
                     b.Property<string>("ApplicantStatus")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -290,7 +284,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("HealthStatus")
-                        .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
 
@@ -298,7 +291,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("TestStatus")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -363,7 +355,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("AlComment")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -386,7 +377,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("AlSerie")
-                        .IsRequired()
                         .HasMaxLength(22)
                         .HasColumnType("nvarchar(22)");
 
@@ -399,12 +389,10 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ConsName")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("ConsType")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -412,11 +400,9 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EmpCode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Scode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(6)");
 
                     b.Property<int>("StoCode")
@@ -546,12 +532,10 @@ namespace SecuHR.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BenefitCode"));
 
                     b.Property<string>("BenefitDescrip")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("BenefitEligibility")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -590,12 +574,10 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("BranchEmail")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("BranchLogo")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BranchManager")
@@ -614,12 +596,10 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(15)");
 
                     b.Property<string>("BranchPhone2")
-                        .IsRequired()
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
                     b.Property<string>("BranchSite")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -653,7 +633,6 @@ namespace SecuHR.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DeductCode"));
 
                     b.Property<string>("AppParameter")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -674,7 +653,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("DeductComment")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -713,12 +691,10 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DeptDescrip")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("DeptLead")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -751,7 +727,6 @@ namespace SecuHR.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AssCode"));
 
                     b.Property<string>("AssComment")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
@@ -801,7 +776,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EmpBnfComment")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
@@ -909,7 +883,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DepEmail")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -929,7 +902,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("DepPhone")
-                        .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
@@ -1056,7 +1028,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("AllergyList")
-                        .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
 
@@ -1067,7 +1038,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MedPurpose")
-                        .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
 
@@ -1276,7 +1246,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("EmpOffComment")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -1315,7 +1284,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("EmpOnbComment")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -1404,12 +1372,10 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EmpBloodg")
-                        .IsRequired()
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)");
 
                     b.Property<string>("EmpEmail")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -1447,7 +1413,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(16)");
 
                     b.Property<string>("EmpPhone2")
-                        .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
@@ -1458,8 +1423,8 @@ namespace SecuHR.Data.Migrations
 
                     b.Property<string>("EmpStatus")
                         .IsRequired()
-                        .HasMaxLength(6)
-                        .HasColumnType("nvarchar(6)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -1490,7 +1455,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("EmpPromComment")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
@@ -1629,7 +1593,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(4)");
 
                     b.Property<string>("SancComment")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
@@ -1673,7 +1636,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("SchedRemark")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -1783,7 +1745,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("EqRef")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -1860,7 +1821,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("FuncDescrip")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
@@ -1893,7 +1853,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("LvDescrip")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
@@ -2118,7 +2077,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("OtComment")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
@@ -2212,14 +2170,12 @@ namespace SecuHR.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReferenceCode"));
 
                     b.Property<string>("ApCode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(6)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EmpCode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<int?>("TrefCode")
@@ -2259,12 +2215,10 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("SlDescrip")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("SlEligibility")
-                        .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
@@ -2296,7 +2250,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("SancDescrip")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
@@ -2352,7 +2305,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(6)");
 
                     b.Property<string>("SchedDescrip")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
@@ -2399,7 +2351,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ScontactEmail")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -2458,7 +2409,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EqSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(22)");
 
                     b.Property<int?>("MatCode")
@@ -2473,7 +2423,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("SlComment")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -2491,7 +2440,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("SlSerie")
-                        .IsRequired()
                         .HasMaxLength(22)
                         .HasColumnType("nvarchar(22)");
 
@@ -2507,11 +2455,9 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VhVin")
-                        .IsRequired()
                         .HasColumnType("nvarchar(17)");
 
                     b.Property<string>("WpSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("SlCode");
@@ -2600,7 +2546,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EqSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(22)");
 
                     b.Property<int?>("MatCode")
@@ -2631,7 +2576,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("SteSerie")
-                        .IsRequired()
                         .HasMaxLength(22)
                         .HasColumnType("nvarchar(22)");
 
@@ -2644,11 +2588,9 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VhVin")
-                        .IsRequired()
                         .HasColumnType("nvarchar(17)");
 
                     b.Property<string>("WpSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("SteCode");
@@ -2683,7 +2625,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EqSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(22)");
 
                     b.Property<int?>("MatCode")
@@ -2718,7 +2659,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("StkOutCategorie")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -2726,11 +2666,9 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VhVin")
-                        .IsRequired()
                         .HasColumnType("nvarchar(17)");
 
                     b.Property<string>("WpSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("StkCode");
@@ -2762,12 +2700,10 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ConsName")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("ConsType")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -2775,11 +2711,9 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("EmpCode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("EqSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(22)");
 
                     b.Property<int?>("MatCode")
@@ -2789,7 +2723,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Scode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(6)");
 
                     b.Property<string>("StoCategory")
@@ -2798,7 +2731,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("StoComment")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -2824,7 +2756,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("StoSerie")
-                        .IsRequired()
                         .HasMaxLength(22)
                         .HasColumnType("nvarchar(22)");
 
@@ -2837,11 +2768,9 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VhVin")
-                        .IsRequired()
                         .HasColumnType("nvarchar(17)");
 
                     b.Property<string>("WpSerie")
-                        .IsRequired()
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("StoCode");
@@ -2959,7 +2888,6 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RefEmail")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -3257,15 +3185,11 @@ namespace SecuHR.Data.Migrations
                 {
                     b.HasOne("SecurHR.Core.Models.EmployeePi", "Employee")
                         .WithMany()
-                        .HasForeignKey("EmpCode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EmpCode");
 
                     b.HasOne("SecurHR.Core.Models.Station", "Station")
                         .WithMany()
-                        .HasForeignKey("Scode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("Scode");
 
                     b.HasOne("SecurHR.Core.Models.StockOut", "StockOut")
                         .WithMany()
@@ -3754,15 +3678,11 @@ namespace SecuHR.Data.Migrations
                 {
                     b.HasOne("SecurHR.Core.Models.Applicant", "Applicant")
                         .WithMany("ReferenceLinks")
-                        .HasForeignKey("ApCode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ApCode");
 
                     b.HasOne("SecurHR.Core.Models.EmployeePi", "Employee")
                         .WithMany("ReferenceLinks")
-                        .HasForeignKey("EmpCode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EmpCode");
 
                     b.HasOne("SecurHR.Core.Models.ThirdReference", "ThirdReference")
                         .WithMany("ReferenceLinks")
@@ -3828,9 +3748,7 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.Equipment", "Equipment")
                         .WithMany()
-                        .HasForeignKey("EqSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EqSerie");
 
                     b.HasOne("SecurHR.Core.Models.Material", "Material")
                         .WithMany()
@@ -3842,15 +3760,11 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.Vehicle", "Vehicle")
                         .WithMany()
-                        .HasForeignKey("VhVin")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("VhVin");
 
                     b.HasOne("SecurHR.Core.Models.Weapon", "Weapon")
                         .WithMany()
-                        .HasForeignKey("WpSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WpSerie");
 
                     b.Navigation("Branch");
 
@@ -3884,9 +3798,7 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.Equipment", "Equipment")
                         .WithMany()
-                        .HasForeignKey("EqSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EqSerie");
 
                     b.HasOne("SecurHR.Core.Models.Material", "Material")
                         .WithMany()
@@ -3898,15 +3810,11 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.Vehicle", "Vehicle")
                         .WithMany()
-                        .HasForeignKey("VhVin")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("VhVin");
 
                     b.HasOne("SecurHR.Core.Models.Weapon", "Weapon")
                         .WithMany()
-                        .HasForeignKey("WpSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WpSerie");
 
                     b.Navigation("Branch");
 
@@ -3929,9 +3837,7 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.Equipment", "Equipment")
                         .WithMany()
-                        .HasForeignKey("EqSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EqSerie");
 
                     b.HasOne("SecurHR.Core.Models.Material", "Material")
                         .WithMany()
@@ -3943,15 +3849,11 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.Vehicle", "Vehicle")
                         .WithMany()
-                        .HasForeignKey("VhVin")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("VhVin");
 
                     b.HasOne("SecurHR.Core.Models.Weapon", "Weapon")
                         .WithMany()
-                        .HasForeignKey("WpSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WpSerie");
 
                     b.Navigation("Branch");
 
@@ -3974,15 +3876,11 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.EmployeePi", "Employee")
                         .WithMany()
-                        .HasForeignKey("EmpCode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EmpCode");
 
                     b.HasOne("SecurHR.Core.Models.Equipment", "Equipment")
                         .WithMany()
-                        .HasForeignKey("EqSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EqSerie");
 
                     b.HasOne("SecurHR.Core.Models.Material", "Material")
                         .WithMany()
@@ -3994,21 +3892,15 @@ namespace SecuHR.Data.Migrations
 
                     b.HasOne("SecurHR.Core.Models.Station", "Station")
                         .WithMany()
-                        .HasForeignKey("Scode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("Scode");
 
                     b.HasOne("SecurHR.Core.Models.Vehicle", "Vehicle")
                         .WithMany()
-                        .HasForeignKey("VhVin")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("VhVin");
 
                     b.HasOne("SecurHR.Core.Models.Weapon", "Weapon")
                         .WithMany()
-                        .HasForeignKey("WpSerie")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WpSerie");
 
                     b.Navigation("Branch");
 

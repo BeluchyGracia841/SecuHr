@@ -34,11 +34,11 @@ namespace SecurHR.Core.Models
           public string DepLink { get; set; }
 
           [StringLength(16)]
-          public string DepPhone { get; set; }
+          public string? DepPhone { get; set; }
 
           [StringLength(100)]
           [EmailAddress]
-          public string DepEmail { get; set; }
+          public string? DepEmail { get; set; }
 
           // Navigation properties
           [ForeignKey("EmpCode")]

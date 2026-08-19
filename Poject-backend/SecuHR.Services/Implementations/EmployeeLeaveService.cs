@@ -284,6 +284,11 @@ namespace SecurHR.Services.Implementations
                if (entity.EmpLvSdate >= entity.EmpLvEdate)
                     throw new InvalidOperationException("La date de début doit être antérieure à la date de fin.");
 
+               // Calculer la durée (EmpLvDuration n'est pas fourni par le DTO de création,
+               // seule RequestLeaveAsync le faisait jusqu'ici ; la route CRUD standard
+               // (POST /EmployeeLeave) doit aussi le calculer).
+               entity.EmpLvDuration = (entity.EmpLvEdate - entity.EmpLvSdate).Days + 1;
+
                // Vérifier les conflits avec d'autres congés
                var conflict = await _dbSet
                    .AnyAsync(l => l.EmpCode == entity.EmpCode &&
@@ -292,6 +297,21 @@ namespace SecurHR.Services.Implementations
 
                if (conflict)
                     throw new InvalidOperationException("Un congé existe déjà pour cette période.");
+          }
+
+          // EmpLvSdate/EmpLvEdate sont ignorés par AutoMapper dans UpdateEmployeeLeaveDto ->
+          // EmployeeLeave (voir MappingProfile) car la conversion Nullable<T> -> T empêche
+          // la condition ForAllMembers de détecter correctement une valeur omise. On les
+          // applique donc ici manuellement, à partir du DTO original (non muté).
+          protected override Task BeforeUpdateAsync(EmployeeLeave entity, UpdateEmployeeLeaveDto updateDto)
+          {
+               if (updateDto.EmpLvSdate.HasValue)
+                    entity.EmpLvSdate = updateDto.EmpLvSdate.Value;
+
+               if (updateDto.EmpLvEdate.HasValue)
+                    entity.EmpLvEdate = updateDto.EmpLvEdate.Value;
+
+               return Task.CompletedTask;
           }
      }
 }

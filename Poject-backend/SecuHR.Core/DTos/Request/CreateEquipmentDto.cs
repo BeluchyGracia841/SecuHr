@@ -20,7 +20,7 @@ namespace SecurHR.Core.DTOs.Requests
           public string EqType { get; set; } // Téléphone, Radio, etc.
 
           [StringLength(10, ErrorMessage = "La référence ne peut pas dépasser 10 caractères")]
-          public string EqRef { get; set; }
+          public string? EqRef { get; set; }
 
           public string EqCondition { get; set; } = "Excellent";
           public string EqStatus { get; set; } = "En stock";

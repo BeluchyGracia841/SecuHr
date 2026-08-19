@@ -80,7 +80,6 @@ namespace SecurHR.Services.Implementations
                weapon.WpStatus = status;
                weapon.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(weapon);
                await _context.SaveChangesAsync();
 
                // Mettre à jour le status_log
@@ -201,7 +200,6 @@ namespace SecurHR.Services.Implementations
                weapon.WpStatus = "Mise au rancart";
                weapon.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(weapon);
                await _context.SaveChangesAsync();
 
                // Mettre à jour le status_log

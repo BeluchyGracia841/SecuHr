@@ -104,7 +104,12 @@ namespace SecurHR.Services.Implementations
                // Validation personnalisée avant la mise à jour
                await BeforeUpdateAsync(entity, updateDto);
 
-               _dbSet.Update(entity);
+               // Pas de _dbSet.Update(entity) ici : l'entité est déjà suivie par le
+               // change tracker (chargée via FindAsync sur ce même contexte), qui
+               // détecte automatiquement les mutations en place. Appeler Update()
+               // marque explicitement TOUTE l'entité (y compris la clé primaire)
+               // comme modifiée, ce qu'EF Core refuse pour une clé générée en
+               // identité ("part of a key and so cannot be modified").
                await _context.SaveChangesAsync();
 
                // Après la mise à jour

@@ -57,7 +57,6 @@ namespace SecurHR.Services.Implementations
                branch.BranchStatus = status;
                branch.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(branch);
                await _context.SaveChangesAsync();
 
                return true;

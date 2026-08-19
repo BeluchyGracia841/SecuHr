@@ -15,14 +15,14 @@ namespace SecurHR.Core.Models
           public string SlName { get; set; }
 
           [StringLength(120)]
-          public string SlDescrip { get; set; }
+          public string? SlDescrip { get; set; }
 
           [Required]
           [StringLength(40)]
           public string SlCategory { get; set; }
 
           [StringLength(80)]
-          public string SlEligibility { get; set; }
+          public string? SlEligibility { get; set; }
 
           public int? BranchId { get; set; }
 

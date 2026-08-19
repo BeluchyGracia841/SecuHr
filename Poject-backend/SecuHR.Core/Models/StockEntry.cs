@@ -22,13 +22,13 @@ namespace SecurHR.Core.Models
           public string SteName { get; set; }
 
           [StringLength(22)]
-          public string SteSerie { get; set; }
+          public string? SteSerie { get; set; }
 
-          public string WpSerie { get; set; }
+          public string? WpSerie { get; set; }
 
-          public string EqSerie { get; set; }
+          public string? EqSerie { get; set; }
 
-          public string VhVin { get; set; }
+          public string? VhVin { get; set; }
 
           public int? MntCode { get; set; }
 

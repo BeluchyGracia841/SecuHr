@@ -35,7 +35,7 @@ namespace SecurHR.Core.Models
           public string ApplicationStatus { get; set; } = "Éligible";
 
           [StringLength(80)]
-          public string StatusComment { get; set; }
+          public string? StatusComment { get; set; }
 
           public int? BranchId { get; set; }
 

@@ -11,14 +11,14 @@ namespace SecurHR.Core.Models
           public int AddressCode { get; set; }
 
           [StringLength(20)]
-          public string Number { get; set; }
+          public string? Number { get; set; }
 
           [Required]
           [StringLength(80)]
           public string Street1 { get; set; }
 
           [StringLength(80)]
-          public string Street2 { get; set; }
+          public string? Street2 { get; set; }
 
           [Required]
           [StringLength(40)]
@@ -33,9 +33,9 @@ namespace SecurHR.Core.Models
           public string Country { get; set; }
 
           [StringLength(160)]
-          public string CompleteAddress { get; set; }
+          public string? CompleteAddress { get; set; }
 
           [StringLength(50)]
-          public string Category { get; set; }
+          public string? Category { get; set; }
      }
 }

@@ -9,12 +9,12 @@ namespace SecurHR.Core.DTOs.Requests
           public string SlName { get; set; }
 
           [StringLength(120, ErrorMessage = "La description ne peut pas dépasser 120 caractères")]
-          public string SlDescrip { get; set; }
+          public string? SlDescrip { get; set; }
 
           [Required(ErrorMessage = "La catégorie est requise")]
           public string SlCategory { get; set; } // "Prêt Interne" ou "Prêt Externe"
 
           [StringLength(80, ErrorMessage = "L'éligibilité ne peut pas dépasser 80 caractères")]
-          public string SlEligibility { get; set; }
+          public string? SlEligibility { get; set; }
      }
 }

@@ -171,9 +171,6 @@ export const ammunitionService = {
     return found;
   },
 
-  // NOTE: le formulaire actuel ne collecte que le calibre. Le backend exige aussi
-  // "mntPackage" (emballage) : valeur par défaut en attendant que le formulaire
-  // soit complété avec ce champ.
   createAmmunition: async (
     ammunition: Omit<Ammunition, "mnt_code" | "created_at" | "updated_at">,
   ): Promise<Ammunition> => {
@@ -181,9 +178,9 @@ export const ammunitionService = {
       `${API_BASE}/munitions`,
       {
         mntCaliber: ammunition.mnt_caliber,
-        mntPackage: "Boîte",
-        mntCondition: "Excellent",
-        mntStatus: "En stock",
+        mntPackage: ammunition.mnt_package,
+        mntCondition: ammunition.mnt_condition,
+        mntStatus: ammunition.mnt_status,
       },
     );
     return mapAmmunition(data.data);

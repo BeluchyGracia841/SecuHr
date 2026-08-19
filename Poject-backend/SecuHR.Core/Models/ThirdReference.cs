@@ -25,7 +25,7 @@ namespace SecurHR.Core.Models
 
           [StringLength(100)]
           [EmailAddress]
-          public string RefEmail { get; set; }
+          public string? RefEmail { get; set; }
 
           [Required]
           [StringLength(16)]

@@ -177,5 +177,17 @@ namespace SecurHR.Services.Implementations
                if (hasActive)
                     throw new InvalidOperationException("L'employé a déjà une affectation active.");
           }
+
+          // AssDate est ignoré par AutoMapper dans UpdateEmployeeAssignmentDto ->
+          // EmployeeAssignment (voir MappingProfile) car la conversion Nullable<T> -> T
+          // empêche la condition ForAllMembers de détecter correctement une valeur omise.
+          // On l'applique donc ici manuellement, à partir du DTO original (non muté).
+          protected override Task BeforeUpdateAsync(EmployeeAssignment entity, UpdateEmployeeAssignmentDto updateDto)
+          {
+               if (updateDto.AssDate.HasValue)
+                    entity.AssDate = updateDto.AssDate.Value;
+
+               return Task.CompletedTask;
+          }
      }
 }

@@ -86,7 +86,6 @@ namespace SecurHR.Services.Implementations
                     station.ClosureDate = DateTime.UtcNow;
                }
 
-               _dbSet.Update(station);
                await _context.SaveChangesAsync();
 
                return true;

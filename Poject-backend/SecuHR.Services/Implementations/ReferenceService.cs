@@ -196,7 +196,6 @@ namespace SecurHR.Services.Implementations
                reference.AddressCode = referenceDto.AddressCode ?? reference.AddressCode;
                reference.UpdatedAt = DateTime.UtcNow;
 
-               _context.ThirdReferences.Update(reference);
                await _context.SaveChangesAsync();
 
                return true;

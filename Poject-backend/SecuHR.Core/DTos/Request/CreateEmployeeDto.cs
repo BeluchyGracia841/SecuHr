@@ -24,14 +24,14 @@ namespace SecurHR.Core.DTOs.Requests
 
           [StringLength(16, ErrorMessage = "Le téléphone ne peut pas dépasser 16 caractères")]
           [Phone(ErrorMessage = "Format de téléphone invalide")]
-          public string EmpPhone2 { get; set; }
+          public string? EmpPhone2 { get; set; }
 
           [EmailAddress(ErrorMessage = "Format d'email invalide")]
           [StringLength(100, ErrorMessage = "L'email ne peut pas dépasser 100 caractères")]
-          public string EmpEmail { get; set; }
+          public string? EmpEmail { get; set; }
 
           [StringLength(3, ErrorMessage = "Le groupe sanguin doit avoir 3 caractères")]
-          public string EmpBloodg { get; set; }
+          public string? EmpBloodg { get; set; }
 
           [Required(ErrorMessage = "Le statut matrimonial est requis")]
           public string EmpMstatus { get; set; }

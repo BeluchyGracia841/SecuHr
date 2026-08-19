@@ -26,7 +26,7 @@ namespace SecurHR.Core.DTOs.Requests
           public string ApplicationStatus { get; set; } = "Éligible";
 
           [StringLength(80, ErrorMessage = "Le commentaire ne peut pas dépasser 80 caractères")]
-          public string StatusComment { get; set; }
+          public string? StatusComment { get; set; }
 
           public int? AddressCode { get; set; }
      }

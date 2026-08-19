@@ -10,9 +10,9 @@ namespace SecurHR.Core.Models
           [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
           public int ReferenceCode { get; set; }
 
-          public string EmpCode { get; set; }
+          public string? EmpCode { get; set; }
 
-          public string ApCode { get; set; }
+          public string? ApCode { get; set; }
 
           public int? TrefCode { get; set; }
 

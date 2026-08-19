@@ -27,10 +27,10 @@ namespace SecurHR.Core.Models
           public string DeductBearer { get; set; }
 
           [StringLength(80)]
-          public string DeductComment { get; set; }
+          public string? DeductComment { get; set; }
 
           [StringLength(30)]
-          public string AppParameter { get; set; }
+          public string? AppParameter { get; set; }
 
           public int? BranchId { get; set; }
 

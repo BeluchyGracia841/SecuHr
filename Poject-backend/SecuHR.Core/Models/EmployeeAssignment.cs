@@ -26,7 +26,7 @@ namespace SecurHR.Core.Models
           public string AssStatus { get; set; } = "Actif";
 
           [StringLength(60)]
-          public string AssComment { get; set; }
+          public string? AssComment { get; set; }
 
           // Navigation properties
           [ForeignKey("EmpCode")]

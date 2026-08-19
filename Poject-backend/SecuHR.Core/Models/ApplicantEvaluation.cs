@@ -15,13 +15,13 @@ namespace SecurHR.Core.Models
           public decimal? PhysicalTest { get; set; }
 
           [StringLength(160)]
-          public string HealthStatus { get; set; }
+          public string? HealthStatus { get; set; }
 
           [StringLength(20)]
-          public string TestStatus { get; set; }
+          public string? TestStatus { get; set; }
 
           [StringLength(20)]
-          public string ApplicantStatus { get; set; }
+          public string? ApplicantStatus { get; set; }
 
           // Navigation properties
           [ForeignKey("ApCode")]

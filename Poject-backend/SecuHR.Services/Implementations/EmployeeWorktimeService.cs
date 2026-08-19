@@ -250,7 +250,6 @@ namespace SecurHR.Services.Implementations
                worktime.EktRegtime = worktimeDto.EktRegtime;
                worktime.UpdatedAt = DateTime.UtcNow;
 
-               _context.EmployeeWorktimes.Update(worktime);
                await _context.SaveChangesAsync();
 
                return true;

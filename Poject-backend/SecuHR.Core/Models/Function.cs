@@ -15,6 +15,6 @@ namespace SecurHR.Core.Models
           public string FuncName { get; set; }
 
           [StringLength(120)]
-          public string FuncDescrip { get; set; }
+          public string? FuncDescrip { get; set; }
      }
 }

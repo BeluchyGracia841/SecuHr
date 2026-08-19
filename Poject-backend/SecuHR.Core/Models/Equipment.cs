@@ -23,7 +23,7 @@ namespace SecurHR.Core.Models
           public string EqType { get; set; }
 
           [StringLength(10)]
-          public string EqRef { get; set; }
+          public string? EqRef { get; set; }
 
           [Required]
           [StringLength(15)]

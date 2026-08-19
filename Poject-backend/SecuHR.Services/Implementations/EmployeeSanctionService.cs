@@ -134,5 +134,20 @@ namespace SecurHR.Services.Implementations
                     entity.EmpSancValue = sanction.SancValue;
                }
           }
+
+          // EmpSancDate/EmpSancValue sont ignorés par AutoMapper dans UpdateEmployeeSanctionDto
+          // -> EmployeeSanction (voir MappingProfile) car la conversion Nullable<T> -> T
+          // empêche la condition ForAllMembers de détecter correctement une valeur omise.
+          // On les applique donc ici manuellement, à partir du DTO original (non muté).
+          protected override Task BeforeUpdateAsync(EmployeeSanction entity, UpdateEmployeeSanctionDto updateDto)
+          {
+               if (updateDto.EmpSancDate.HasValue)
+                    entity.EmpSancDate = updateDto.EmpSancDate.Value;
+
+               if (updateDto.EmpSancValue.HasValue)
+                    entity.EmpSancValue = updateDto.EmpSancValue.Value;
+
+               return Task.CompletedTask;
+          }
      }
 }

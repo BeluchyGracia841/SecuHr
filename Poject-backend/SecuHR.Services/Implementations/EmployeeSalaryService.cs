@@ -103,6 +103,21 @@ namespace SecurHR.Services.Implementations
                return true;
           }
 
+          // EmpSalSdate/EmpSalAmount sont ignorés par AutoMapper dans UpdateEmployeeSalaryDto
+          // -> EmployeeSalary (voir MappingProfile) car la conversion Nullable<T> -> T empêche
+          // la condition ForAllMembers de détecter correctement une valeur omise. On les
+          // applique donc ici manuellement, à partir du DTO original (non muté).
+          protected override Task BeforeUpdateAsync(EmployeeSalary entity, UpdateEmployeeSalaryDto updateDto)
+          {
+               if (updateDto.EmpSalSdate.HasValue)
+                    entity.EmpSalSdate = updateDto.EmpSalSdate.Value;
+
+               if (updateDto.EmpSalAmount.HasValue)
+                    entity.EmpSalAmount = updateDto.EmpSalAmount.Value;
+
+               return Task.CompletedTask;
+          }
+
           public async Task<decimal> GetTotalPayrollForPeriodAsync(DateTime startDate, DateTime endDate)
           {
                // Récupérer tous les salaires actifs pour la période

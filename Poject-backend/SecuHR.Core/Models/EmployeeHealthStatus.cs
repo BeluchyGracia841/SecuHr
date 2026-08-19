@@ -13,10 +13,10 @@ namespace SecurHR.Core.Models
           public bool Allergy { get; set; } = false;
 
           [StringLength(160)]
-          public string AllergyList { get; set; }
+          public string? AllergyList { get; set; }
 
           [StringLength(160)]
-          public string MedPurpose { get; set; }
+          public string? MedPurpose { get; set; }
 
           public int? DocCode { get; set; }
 

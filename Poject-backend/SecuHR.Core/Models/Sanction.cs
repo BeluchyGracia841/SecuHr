@@ -15,7 +15,7 @@ namespace SecurHR.Core.Models
           public string SancName { get; set; }
 
           [StringLength(120)]
-          public string SancDescrip { get; set; }
+          public string? SancDescrip { get; set; }
 
           public decimal SancValue { get; set; } = 0;
 

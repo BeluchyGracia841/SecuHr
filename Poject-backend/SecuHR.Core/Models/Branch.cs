@@ -27,14 +27,14 @@ namespace SecurHR.Core.Models
           public string BranchPhone1 { get; set; }
 
           [StringLength(15)]
-          public string BranchPhone2 { get; set; }
+          public string? BranchPhone2 { get; set; }
 
           [StringLength(100)]
           [EmailAddress]
-          public string BranchEmail { get; set; }
+          public string? BranchEmail { get; set; }
 
           [StringLength(30)]
-          public string BranchSite { get; set; }
+          public string? BranchSite { get; set; }
 
           [Required]
           [StringLength(80)]
@@ -48,7 +48,7 @@ namespace SecurHR.Core.Models
           [StringLength(20)]
           public string BranchStatus { get; set; } = "Actif"; // Actif, Fermé
 
-          public string BranchLogo { get; set; }
+          public string? BranchLogo { get; set; }
 
           // Navigation properties
           public virtual ICollection<Department> Departments { get; set; }

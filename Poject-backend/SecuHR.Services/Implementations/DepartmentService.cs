@@ -69,7 +69,6 @@ namespace SecurHR.Services.Implementations
                department.DeptStatus = status;
                department.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(department);
                await _context.SaveChangesAsync();
 
                return true;
@@ -84,7 +83,6 @@ namespace SecurHR.Services.Implementations
                department.DeptLead = leadName;
                department.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(department);
                await _context.SaveChangesAsync();
 
                return true;

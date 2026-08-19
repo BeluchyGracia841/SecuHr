@@ -270,6 +270,18 @@ namespace SecurHR.Services.Implementations
                     throw new KeyNotFoundException("Type de prêt non trouvé.");
           }
 
+          // EmpLnTlevy est ignoré par AutoMapper dans UpdateEmployeeLoanDto -> EmployeeLoan
+          // (voir MappingProfile) car la conversion Nullable<T> -> T empêche la condition
+          // ForAllMembers de détecter correctement une valeur omise. On l'applique donc ici
+          // manuellement, à partir du DTO original (non muté).
+          protected override Task BeforeUpdateAsync(EmployeeLoan entity, UpdateEmployeeLoanDto updateDto)
+          {
+               if (updateDto.EmpLnTlevy.HasValue)
+                    entity.EmpLnTlevy = updateDto.EmpLnTlevy.Value;
+
+               return Task.CompletedTask;
+          }
+
           protected override async Task AfterCreateAsync(EmployeeLoan entity, CreateEmployeeLoanDto createDto)
           {
                // Créer la première balance

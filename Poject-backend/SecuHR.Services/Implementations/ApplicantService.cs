@@ -65,7 +65,6 @@ namespace SecurHR.Services.Implementations
                applicant.StatusComment = comment;
                applicant.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(applicant);
                await _context.SaveChangesAsync();
 
                // Si le statut est "Embauché", créer un employé
@@ -142,7 +141,6 @@ namespace SecurHR.Services.Implementations
                {
                     file.ApfFile = fileList;
                     file.UpdatedAt = DateTime.UtcNow;
-                    _context.ApplicantFiles.Update(file);
                }
 
                await _context.SaveChangesAsync();
@@ -178,7 +176,6 @@ namespace SecurHR.Services.Implementations
                     evaluation.PhysicalTest = physicalTest;
                     evaluation.HealthStatus = healthStatus;
                     evaluation.UpdatedAt = DateTime.UtcNow;
-                    _context.ApplicantEvaluations.Update(evaluation);
                }
 
                // Déterminer le statut du test

@@ -26,7 +26,7 @@ namespace SecurHR.Core.Models
           public TimeSpan EndTime { get; set; }
 
           [StringLength(10)]
-          public string SchedRemark { get; set; }
+          public string? SchedRemark { get; set; }
 
           // Navigation properties
           [ForeignKey("SchedName")]

@@ -15,10 +15,10 @@ namespace SecurHR.Core.Models
           public string BenefitName { get; set; }
 
           [StringLength(120)]
-          public string BenefitDescrip { get; set; }
+          public string? BenefitDescrip { get; set; }
 
           [StringLength(80)]
-          public string BenefitEligibility { get; set; }
+          public string? BenefitEligibility { get; set; }
 
           public int? BranchId { get; set; }
 

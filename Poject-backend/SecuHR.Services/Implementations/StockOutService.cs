@@ -268,7 +268,6 @@ namespace SecurHR.Services.Implementations
                     stockLog.StkBal = stockLog.StkInit + stockLog.StkIn - stockLog.StkOut;
                     stockLog.StkOutCategorie = entity.StoReason;
                     stockLog.UpdatedAt = DateTime.UtcNow;
-                    _context.StockLogs.Update(stockLog);
                     await _context.SaveChangesAsync();
                }
 

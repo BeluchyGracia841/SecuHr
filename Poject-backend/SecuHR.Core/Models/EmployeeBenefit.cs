@@ -21,7 +21,7 @@ namespace SecurHR.Core.Models
           public bool EmpBnfPay { get; set; } = false;
 
           [StringLength(60)]
-          public string EmpBnfComment { get; set; }
+          public string? EmpBnfComment { get; set; }
 
           // Navigation properties
           [ForeignKey("EmpCode")]

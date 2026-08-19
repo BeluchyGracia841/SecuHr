@@ -9,11 +9,11 @@ namespace SecurHR.Core.DTOs.Requests
           public string DeptName { get; set; }
 
           [StringLength(120, ErrorMessage = "La description ne peut pas dépasser 120 caractères")]
-          public string DeptDescrip { get; set; }
+          public string? DeptDescrip { get; set; }
 
           public string DeptStatus { get; set; } = "Actif";
 
           [StringLength(80, ErrorMessage = "Le nom du responsable ne peut pas dépasser 80 caractères")]
-          public string DeptLead { get; set; }
+          public string? DeptLead { get; set; }
      }
 }

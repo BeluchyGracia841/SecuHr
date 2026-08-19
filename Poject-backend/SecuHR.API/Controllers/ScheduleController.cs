@@ -24,7 +24,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpGet("{id}")]
-          public async Task<IActionResult> GetById(int id)
+          public async Task<IActionResult> GetById(string id)
           {
                try
                {
@@ -96,7 +96,7 @@ namespace SecurHR.API.Controllers
 
           [HttpPut("{id}")]
           [Authorize(Roles = "super_admin,admin")]
-          public async Task<IActionResult> Update(int id, [FromBody] UpdateScheduleDto updateDto)
+          public async Task<IActionResult> Update(string id, [FromBody] UpdateScheduleDto updateDto)
           {
                try
                {
@@ -111,7 +111,7 @@ namespace SecurHR.API.Controllers
 
           [HttpDelete("{id}")]
           [Authorize(Roles = "super_admin")]
-          public async Task<IActionResult> Delete(int id)
+          public async Task<IActionResult> Delete(string id)
           {
                try
                {

@@ -29,7 +29,7 @@ namespace SecurHR.Core.Models
 
           [StringLength(100)]
           [EmailAddress]
-          public string ScontactEmail { get; set; }
+          public string? ScontactEmail { get; set; }
 
           public DateTime SopenDate { get; set; }
 

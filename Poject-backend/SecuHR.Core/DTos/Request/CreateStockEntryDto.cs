@@ -15,11 +15,11 @@ namespace SecurHR.Core.DTOs.Requests
           [StringLength(60, ErrorMessage = "La description ne peut pas dépasser 60 caractères")]
           public string SteName { get; set; }
 
-          public string SteSerie { get; set; }
+          public string? SteSerie { get; set; }
 
-          public string WpSerie { get; set; }
-          public string EqSerie { get; set; }
-          public string VhVin { get; set; }
+          public string? WpSerie { get; set; }
+          public string? EqSerie { get; set; }
+          public string? VhVin { get; set; }
           public int? MntCode { get; set; }
           public int? MatCode { get; set; }
 

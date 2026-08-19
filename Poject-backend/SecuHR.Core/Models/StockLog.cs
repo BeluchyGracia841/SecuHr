@@ -21,11 +21,11 @@ namespace SecurHR.Core.Models
           [StringLength(60)]
           public string StkDescription { get; set; }
 
-          public string WpSerie { get; set; }
+          public string? WpSerie { get; set; }
 
-          public string EqSerie { get; set; }
+          public string? EqSerie { get; set; }
 
-          public string VhVin { get; set; }
+          public string? VhVin { get; set; }
 
           public int? MntCode { get; set; }
 
@@ -38,7 +38,7 @@ namespace SecurHR.Core.Models
           public int StkOut { get; set; } = 0;
 
           [StringLength(20)]
-          public string StkOutCategorie { get; set; }
+          public string? StkOutCategorie { get; set; }
 
           public int StkBal { get; set; } = 0;
 

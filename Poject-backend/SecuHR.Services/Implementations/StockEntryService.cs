@@ -163,7 +163,6 @@ namespace SecurHR.Services.Implementations
                     stockLog.StkIn += entity.SteQty;
                     stockLog.StkBal = stockLog.StkInit + stockLog.StkIn - stockLog.StkOut;
                     stockLog.UpdatedAt = DateTime.UtcNow;
-                    _context.StockLogs.Update(stockLog);
                }
                else
                {

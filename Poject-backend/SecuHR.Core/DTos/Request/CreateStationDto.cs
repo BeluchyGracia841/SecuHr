@@ -28,7 +28,7 @@ namespace SecurHR.Core.DTOs.Requests
 
           [EmailAddress(ErrorMessage = "Format d'email invalide")]
           [StringLength(100, ErrorMessage = "L'email ne peut pas dépasser 100 caractères")]
-          public string ScontactEmail { get; set; }
+          public string? ScontactEmail { get; set; }
 
           [Required(ErrorMessage = "La date d'ouverture est requise")]
           public DateTime SopenDate { get; set; }

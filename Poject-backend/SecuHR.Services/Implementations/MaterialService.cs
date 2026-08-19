@@ -69,7 +69,6 @@ namespace SecurHR.Services.Implementations
                material.MatStatus = status;
                material.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(material);
                await _context.SaveChangesAsync();
 
                return true;

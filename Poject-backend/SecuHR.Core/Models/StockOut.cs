@@ -26,13 +26,13 @@ namespace SecurHR.Core.Models
           public string StoReason { get; set; }
 
           [StringLength(22)]
-          public string StoSerie { get; set; }
+          public string? StoSerie { get; set; }
 
-          public string WpSerie { get; set; }
+          public string? WpSerie { get; set; }
 
-          public string EqSerie { get; set; }
+          public string? EqSerie { get; set; }
 
-          public string VhVin { get; set; }
+          public string? VhVin { get; set; }
 
           public int? MntCode { get; set; }
 
@@ -41,14 +41,14 @@ namespace SecurHR.Core.Models
           public int StoQty { get; set; } = 1;
 
           [StringLength(20)]
-          public string ConsType { get; set; }
+          public string? ConsType { get; set; }
 
-          public string EmpCode { get; set; }
+          public string? EmpCode { get; set; }
 
-          public string Scode { get; set; }
+          public string? Scode { get; set; }
 
           [StringLength(60)]
-          public string ConsName { get; set; }
+          public string? ConsName { get; set; }
 
           [Required]
           [StringLength(15)]
@@ -59,7 +59,7 @@ namespace SecurHR.Core.Models
           public string StoStatus { get; set; }
 
           [StringLength(30)]
-          public string StoComment { get; set; }
+          public string? StoComment { get; set; }
 
           public int? BranchId { get; set; }
 

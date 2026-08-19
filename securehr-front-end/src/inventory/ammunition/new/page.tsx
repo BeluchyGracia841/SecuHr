@@ -9,6 +9,9 @@ import type { Ammunition } from "@/types/inventory"
 import { ammunitionService } from "@/service/inventory-service"
 
 const CALIBERS = ["9mm", "12ga", "38mm", "357 magnum", "380 ACP", "40 S&W"]
+const PACKAGES = ["Boîte", "Caisse", "Palette", "Sac"]
+const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"]
+const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"]
 
 interface AmmunitionFormData extends Omit<Ammunition, "mnt_code" | "created_at" | "updated_at"> {}
 
@@ -22,6 +25,9 @@ export default function AmmunitionForm() {
   const [isEditable, setIsEditable] = useState(!isEditing)
   const [formData, setFormData] = useState<AmmunitionFormData>({
     mnt_caliber: "",
+    mnt_package: "Boîte",
+    mnt_condition: "Excellent",
+    mnt_status: "En stock",
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -38,6 +44,9 @@ export default function AmmunitionForm() {
       const ammo = await ammunitionService.getAmmunition(Number(id))
       setFormData({
         mnt_caliber: ammo.mnt_caliber,
+        mnt_package: ammo.mnt_package,
+        mnt_condition: ammo.mnt_condition,
+        mnt_status: ammo.mnt_status,
       })
     } catch (error) {
       console.error("Error loading ammunition:", error)
@@ -52,6 +61,9 @@ export default function AmmunitionForm() {
 
     if (!formData.mnt_caliber) {
       newErrors.mnt_caliber = "Le calibre est requis"
+    }
+    if (!formData.mnt_package) {
+      newErrors.mnt_package = "L'emballage est requis"
     }
 
     setErrors(newErrors)
@@ -116,27 +128,92 @@ export default function AmmunitionForm() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {errors.general && <div className="p-4 bg-red-100 text-red-800 rounded">{errors.general}</div>}
 
-          <div className="space-y-2">
-            <Label htmlFor="mnt_caliber" className="required">
-              Calibre *
-            </Label>
-            <Select
-              value={formData.mnt_caliber}
-              onValueChange={(value) => handleInputChange("mnt_caliber", value)}
-              disabled={!isEditable}
-            >
-              <SelectTrigger id="mnt_caliber" className={errors.mnt_caliber ? "border-red-500" : ""}>
-                <SelectValue placeholder="Sélectionner un calibre" />
-              </SelectTrigger>
-              <SelectContent>
-                {CALIBERS.map((caliber) => (
-                  <SelectItem key={caliber} value={caliber}>
-                    {caliber}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.mnt_caliber && <p className="text-sm text-red-500">{errors.mnt_caliber}</p>}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="mnt_caliber" className="required">
+                Calibre *
+              </Label>
+              <Select
+                value={formData.mnt_caliber}
+                onValueChange={(value) => handleInputChange("mnt_caliber", value)}
+                disabled={!isEditable}
+              >
+                <SelectTrigger id="mnt_caliber" className={errors.mnt_caliber ? "border-red-500" : ""}>
+                  <SelectValue placeholder="Sélectionner un calibre" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CALIBERS.map((caliber) => (
+                    <SelectItem key={caliber} value={caliber}>
+                      {caliber}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.mnt_caliber && <p className="text-sm text-red-500">{errors.mnt_caliber}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="mnt_package" className="required">
+                Emballage *
+              </Label>
+              <Select
+                value={formData.mnt_package}
+                onValueChange={(value) => handleInputChange("mnt_package", value)}
+                disabled={!isEditable}
+              >
+                <SelectTrigger id="mnt_package" className={errors.mnt_package ? "border-red-500" : ""}>
+                  <SelectValue placeholder="Sélectionner un emballage" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PACKAGES.map((pkg) => (
+                    <SelectItem key={pkg} value={pkg}>
+                      {pkg}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.mnt_package && <p className="text-sm text-red-500">{errors.mnt_package}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="mnt_condition">État</Label>
+              <Select
+                value={formData.mnt_condition}
+                onValueChange={(value) => handleInputChange("mnt_condition", value)}
+                disabled={!isEditable}
+              >
+                <SelectTrigger id="mnt_condition">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CONDITIONS.map((condition) => (
+                    <SelectItem key={condition} value={condition}>
+                      {condition}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="mnt_status">Statut</Label>
+              <Select
+                value={formData.mnt_status}
+                onValueChange={(value) => handleInputChange("mnt_status", value)}
+                disabled={!isEditable}
+              >
+                <SelectTrigger id="mnt_status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUSES.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Form Actions */}

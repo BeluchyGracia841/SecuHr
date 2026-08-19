@@ -80,7 +80,6 @@ namespace SecurHR.Services.Implementations
                vehicle.VhStatus = status;
                vehicle.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(vehicle);
                await _context.SaveChangesAsync();
 
                // Mettre à jour le status_log

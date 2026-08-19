@@ -24,7 +24,7 @@ namespace SecurHR.Core.Models
           public DateTime EmpPromSdate { get; set; }
 
           [StringLength(60)]
-          public string EmpPromComment { get; set; }
+          public string? EmpPromComment { get; set; }
 
           // Navigation properties
           [ForeignKey("EmpCode")]

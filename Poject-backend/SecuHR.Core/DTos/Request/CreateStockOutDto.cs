@@ -18,21 +18,21 @@ namespace SecurHR.Core.DTOs.Requests
           [Required(ErrorMessage = "La raison est requise")]
           public string StoReason { get; set; } // Assignation, Remise, Mise au rancart
 
-          public string StoSerie { get; set; }
+          public string? StoSerie { get; set; }
 
-          public string WpSerie { get; set; }
-          public string EqSerie { get; set; }
-          public string VhVin { get; set; }
+          public string? WpSerie { get; set; }
+          public string? EqSerie { get; set; }
+          public string? VhVin { get; set; }
           public int? MntCode { get; set; }
           public int? MatCode { get; set; }
 
           [Range(1, int.MaxValue, ErrorMessage = "La quantité doit être supérieure à 0")]
           public int StoQty { get; set; } = 1;
 
-          public string ConsType { get; set; } // Employé, Poste d'affectation, Autre
-          public string EmpCode { get; set; }
-          public string Scode { get; set; }
-          public string ConsName { get; set; }
+          public string? ConsType { get; set; } // Employé, Poste d'affectation, Autre
+          public string? EmpCode { get; set; }
+          public string? Scode { get; set; }
+          public string? ConsName { get; set; }
 
           [Required(ErrorMessage = "La condition est requise")]
           public string StoCondition { get; set; }
@@ -41,6 +41,6 @@ namespace SecurHR.Core.DTOs.Requests
           public string StoStatus { get; set; }
 
           [StringLength(30, ErrorMessage = "Le commentaire ne peut pas dépasser 30 caractères")]
-          public string StoComment { get; set; }
+          public string? StoComment { get; set; }
      }
 }

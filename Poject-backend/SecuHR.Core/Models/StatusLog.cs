@@ -22,13 +22,13 @@ namespace SecurHR.Core.Models
           public string SlDescription { get; set; }
 
           [StringLength(22)]
-          public string SlSerie { get; set; }
+          public string? SlSerie { get; set; }
 
-          public string WpSerie { get; set; }
+          public string? WpSerie { get; set; }
 
-          public string EqSerie { get; set; }
+          public string? EqSerie { get; set; }
 
-          public string VhVin { get; set; }
+          public string? VhVin { get; set; }
 
           public int? MntCode { get; set; }
 
@@ -45,7 +45,7 @@ namespace SecurHR.Core.Models
           public string SlCondition { get; set; }
 
           [StringLength(30)]
-          public string SlComment { get; set; }
+          public string? SlComment { get; set; }
 
           public int? BranchId { get; set; }
 

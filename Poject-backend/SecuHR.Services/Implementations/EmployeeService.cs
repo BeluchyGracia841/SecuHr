@@ -118,7 +118,6 @@ namespace SecurHR.Services.Implementations
                employee.EmpStatus = status;
                employee.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(employee);
                await _context.SaveChangesAsync();
 
                // Si l'employé devient inactif, mettre à jour les statuts associés
@@ -215,7 +214,6 @@ namespace SecurHR.Services.Implementations
                     existing.DocCode = healthDto.DocCode;
                     existing.UpdatedAt = DateTime.UtcNow;
 
-                    _context.EmployeeHealthStatuses.Update(existing);
                }
                else
                {
@@ -413,7 +411,6 @@ namespace SecurHR.Services.Implementations
                               existingOnboarding.EmpOnbDate = onboardingDto.EmpOnbDate;
                               existingOnboarding.EmpOnbComment = onboardingDto.EmpOnbComment;
                               existingOnboarding.UpdatedAt = DateTime.UtcNow;
-                              _context.EmployeeOnboardings.Update(existingOnboarding);
                               await _context.SaveChangesAsync();
                               return true;
                          }

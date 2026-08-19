@@ -15,14 +15,14 @@ namespace SecurHR.Core.Models
           public string DeptName { get; set; }
 
           [StringLength(120)]
-          public string DeptDescrip { get; set; }
+          public string? DeptDescrip { get; set; }
 
           [Required]
           [StringLength(15)]
           public string DeptStatus { get; set; } = "Actif";
 
           [StringLength(80)]
-          public string DeptLead { get; set; }
+          public string? DeptLead { get; set; }
 
           public int? BranchId { get; set; }
 

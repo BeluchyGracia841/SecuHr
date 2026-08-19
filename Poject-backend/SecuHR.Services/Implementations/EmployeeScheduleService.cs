@@ -140,7 +140,6 @@ namespace SecurHR.Services.Implementations
                employeeSchedule.SchedRemark = scheduleDto.SchedRemark;
                employeeSchedule.UpdatedAt = DateTime.UtcNow;
 
-               _context.EmployeeSchedules.Update(employeeSchedule);
                await _context.SaveChangesAsync();
 
                return true;

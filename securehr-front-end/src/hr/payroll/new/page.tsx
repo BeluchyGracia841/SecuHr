@@ -51,6 +51,14 @@ export default function NewPayrollPage() {
       newErrors.endDate = "La date de fin doit être après la date de début";
     }
 
+    const today = new Date().toISOString().split("T")[0];
+    if (state.startDate && state.startDate > today) {
+      newErrors.startDate = "La date de début ne peut pas être dans le futur";
+    }
+    if (state.endDate && state.endDate > today) {
+      newErrors.endDate = "La date de fin ne peut pas être dans le futur";
+    }
+
     setState((prev) => ({ ...prev, errors: newErrors }));
     return Object.keys(newErrors).length === 0;
   };
@@ -117,9 +125,6 @@ export default function NewPayrollPage() {
   };
 
   const today = new Date().toISOString().split("T")[0];
-  const nextMonth = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] p-8">
@@ -210,7 +215,7 @@ export default function NewPayrollPage() {
                         errors: { ...prev.errors, startDate: "" },
                       }));
                     }}
-                    min={today}
+                    max={today}
                     className={state.errors.startDate ? "border-red-500" : ""}
                   />
                   {state.errors.startDate && (
@@ -236,7 +241,8 @@ export default function NewPayrollPage() {
                         errors: { ...prev.errors, endDate: "" },
                       }));
                     }}
-                    min={state.startDate || today}
+                    min={state.startDate}
+                    max={today}
                     className={state.errors.endDate ? "border-red-500" : ""}
                   />
                   {state.errors.endDate && (
@@ -297,7 +303,11 @@ export default function NewPayrollPage() {
           <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
             <li>Chaque période ne peut être assignée qu'à une seule paie</li>
             <li>La date de début doit être avant la date de fin</li>
-            <li>Les dates doivent être valides et futures</li>
+            <li>
+              La période doit correspondre à du temps déjà travaillé (pas de
+              date future) : les heures/jours ne peuvent être calculés que
+              pour une période écoulée
+            </li>
             <li>Tous les champs sont obligatoires</li>
           </ul>
         </Card>

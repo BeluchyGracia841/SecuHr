@@ -25,14 +25,14 @@ namespace SecurHR.Core.Models
           public string EmpPhone1 { get; set; }
 
           [StringLength(16)]
-          public string EmpPhone2 { get; set; }
+          public string? EmpPhone2 { get; set; }
 
           [StringLength(100)]
           [EmailAddress]
-          public string EmpEmail { get; set; }
+          public string? EmpEmail { get; set; }
 
           [StringLength(3)]
-          public string EmpBloodg { get; set; }
+          public string? EmpBloodg { get; set; }
 
           [Required]
           [StringLength(20)]
@@ -56,7 +56,7 @@ namespace SecurHR.Core.Models
           public virtual EmployeeLeaveBal EmployeeLeaveBal { get; set; }
 
           [Required]
-          [StringLength(6)]
+          [StringLength(20)]
           public string EmpStatus { get; set; } = "Actif";
 
           public int? BranchId { get; set; }

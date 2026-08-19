@@ -16,15 +16,15 @@ namespace SecurHR.Core.Models
 
           public DateTime AlDate { get; set; }
 
-          public string EmpCode { get; set; }
+          public string? EmpCode { get; set; }
 
-          public string Scode { get; set; }
+          public string? Scode { get; set; }
 
           [StringLength(20)]
-          public string ConsType { get; set; }
+          public string? ConsType { get; set; }
 
           [StringLength(60)]
-          public string ConsName { get; set; }
+          public string? ConsName { get; set; }
 
           [Required]
           [StringLength(20)]
@@ -39,7 +39,7 @@ namespace SecurHR.Core.Models
           public string AlReason { get; set; }
 
           [StringLength(22)]
-          public string AlSerie { get; set; }
+          public string? AlSerie { get; set; }
 
           public int AssQty { get; set; }
 
@@ -54,7 +54,7 @@ namespace SecurHR.Core.Models
           public string AlStatus { get; set; }
 
           [StringLength(30)]
-          public string AlComment { get; set; }
+          public string? AlComment { get; set; }
 
           // Navigation properties
           [ForeignKey("StoCode")]

@@ -264,6 +264,20 @@ namespace SecurHR.API.Controllers
                }
           }
 
+          [HttpPut("equipments/{serie}")]
+          public async Task<IActionResult> UpdateEquipment(string serie, [FromBody] UpdateEquipmentDto updateDto)
+          {
+               try
+               {
+                    var result = await _equipmentService.UpdateAsync(serie, updateDto);
+                    return ApiResponse(result, "Équipement mis à jour avec succès");
+               }
+               catch (System.Exception ex)
+               {
+                    return ApiBadRequest(ex.Message);
+               }
+          }
+
           [HttpPost("equipments/{serie}/assign/{empCode}")]
           public async Task<IActionResult> AssignEquipment(string serie, string empCode)
           {
@@ -330,6 +344,20 @@ namespace SecurHR.API.Controllers
                }
           }
 
+          [HttpPut("vehicles/{vin}")]
+          public async Task<IActionResult> UpdateVehicle(string vin, [FromBody] UpdateVehicleDto updateDto)
+          {
+               try
+               {
+                    var result = await _vehicleService.UpdateAsync(vin, updateDto);
+                    return ApiResponse(result, "Véhicule mis à jour avec succès");
+               }
+               catch (System.Exception ex)
+               {
+                    return ApiBadRequest(ex.Message);
+               }
+          }
+
           [HttpPost("vehicles/{vin}/assign/{stationCode}")]
           public async Task<IActionResult> AssignVehicle(string vin, string stationCode)
           {
@@ -375,6 +403,34 @@ namespace SecurHR.API.Controllers
                {
                     var result = await _materialService.CreateAsync(createDto);
                     return ApiCreated(result, "Matériel créé avec succès");
+               }
+               catch (System.Exception ex)
+               {
+                    return ApiBadRequest(ex.Message);
+               }
+          }
+
+          [HttpGet("materials/{id}")]
+          public async Task<IActionResult> GetMaterialById(int id)
+          {
+               try
+               {
+                    var result = await _materialService.GetByIdAsync(id);
+                    return ApiResponse(result);
+               }
+               catch (System.Exception ex)
+               {
+                    return ApiNotFound(ex.Message);
+               }
+          }
+
+          [HttpPut("materials/{id}")]
+          public async Task<IActionResult> UpdateMaterial(int id, [FromBody] UpdateMaterialDto updateDto)
+          {
+               try
+               {
+                    var result = await _materialService.UpdateAsync(id, updateDto);
+                    return ApiResponse(result, "Matériel mis à jour avec succès");
                }
                catch (System.Exception ex)
                {

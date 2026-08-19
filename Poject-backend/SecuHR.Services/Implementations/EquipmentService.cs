@@ -80,7 +80,6 @@ namespace SecurHR.Services.Implementations
                equipment.EqStatus = status;
                equipment.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(equipment);
                await _context.SaveChangesAsync();
 
                // Mettre à jour le status_log

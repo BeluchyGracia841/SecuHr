@@ -15,7 +15,7 @@ namespace SecurHR.Core.Models
           public string LvName { get; set; }
 
           [StringLength(120)]
-          public string LvDescrip { get; set; }
+          public string? LvDescrip { get; set; }
 
           public int LvDuration { get; set; }
 

@@ -16,7 +16,7 @@ namespace SecurHR.Core.Models
           public string SchedAbrev { get; set; }
 
           [StringLength(120)]
-          public string SchedDescrip { get; set; }
+          public string? SchedDescrip { get; set; }
 
           public int StartDayInitial { get; set; } = 0;
 

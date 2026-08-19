@@ -25,6 +25,6 @@ namespace SecurHR.Core.DTOs.Requests
           public decimal OtRate { get; set; } = 1.0m;
 
           [StringLength(60, ErrorMessage = "Le commentaire ne peut pas dépasser 60 caractères")]
-          public string OtComment { get; set; }
+          public string? OtComment { get; set; }
      }
 }

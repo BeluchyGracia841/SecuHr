@@ -13,7 +13,7 @@ namespace SecurHR.Core.DTOs.Requests
           public string SancName { get; set; }
 
           [StringLength(120, ErrorMessage = "La description ne peut pas dépasser 120 caractères")]
-          public string SancDescrip { get; set; }
+          public string? SancDescrip { get; set; }
 
           public decimal SancValue { get; set; } = 0;
      }

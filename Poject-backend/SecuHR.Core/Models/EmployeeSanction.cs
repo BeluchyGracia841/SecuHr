@@ -24,7 +24,7 @@ namespace SecurHR.Core.Models
           public decimal EmpSancValue { get; set; }
 
           [StringLength(60)]
-          public string SancComment { get; set; }
+          public string? SancComment { get; set; }
 
           // Navigation properties
           [ForeignKey("EmpCode")]

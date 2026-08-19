@@ -69,7 +69,6 @@ namespace SecurHR.Services.Implementations
                munition.MntStatus = status;
                munition.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(munition);
                await _context.SaveChangesAsync();
 
                return true;

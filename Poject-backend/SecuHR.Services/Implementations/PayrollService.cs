@@ -77,6 +77,13 @@ namespace SecurHR.Services.Implementations
 
           public async Task<bool> GeneratePayrollAsync(CreatePayrollDto payrollDto)
           {
+               // Le salaire des employés payés à l'heure/jour est calculé à partir des
+               // pointages (Worktimes) déjà enregistrés pour la période : une période
+               // future ne peut avoir aucun pointage, ce qui donnerait un salaire brut
+               // de 0 pour ces employés. La période doit donc être écoulée.
+               if (payrollDto.PyrStartdate.Date > DateTime.UtcNow.Date || payrollDto.PyrEnddate.Date > DateTime.UtcNow.Date)
+                    throw new InvalidOperationException("La période de paie ne peut pas être dans le futur.");
+
                var existingPayroll = await _dbSet
                    .FirstOrDefaultAsync(p => p.PyrCode == payrollDto.PyrCode);
 
@@ -281,7 +288,6 @@ namespace SecurHR.Services.Implementations
                payroll.PyrStatus = "Finalisée";
                payroll.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(payroll);
                await _context.SaveChangesAsync();
 
                return true;
@@ -301,7 +307,6 @@ namespace SecurHR.Services.Implementations
                payroll.PyrStatus = "En cours";
                payroll.UpdatedAt = DateTime.UtcNow;
 
-               _dbSet.Update(payroll);
                await _context.SaveChangesAsync();
 
                return true;
@@ -379,7 +384,6 @@ namespace SecurHR.Services.Implementations
 
                employeePayroll.EmpyrNsalary = employeePayroll.EmpyrGsalary + employeePayroll.EmpyrOthearnings + employeePayroll.EmpyrBacklog - employeePayroll.EmpyrAllwithdraws;
 
-               _context.EmployeePayrolls.Update(employeePayroll);
                await _context.SaveChangesAsync();
 
                return true;

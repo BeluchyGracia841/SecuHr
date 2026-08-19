@@ -178,6 +178,17 @@ namespace SecurHR.Services.Mappings
                CreateMap<EmployeeQualification, EmployeeQualificationResponseDto>();
                CreateMap<EmployeeExperience, EmployeeExperienceResponseDto>();
                CreateMap<EmployeeSalary, EmployeeSalaryResponseDto>();
+               CreateMap<CreateEmployeeSalaryDto, EmployeeSalary>();
+               // Nullable<T> -> T (DateTime, decimal) : la condition ForAllMembers
+               // "srcMember != null" ne bloque pas correctement l'écrasement d'un champ
+               // omis lors d'une mise à jour partielle, car AutoMapper convertit d'abord
+               // Nullable<T> en default(T) pour les types valeur. On ignore donc ces
+               // membres ici et on les applique manuellement dans BeforeUpdateAsync
+               // (EmployeeSalaryService), en se basant sur .HasValue du DTO original.
+               var salaryUpdateMap = CreateMap<UpdateEmployeeSalaryDto, EmployeeSalary>();
+               salaryUpdateMap.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               salaryUpdateMap.ForMember(dest => dest.EmpSalSdate, opt => opt.Ignore());
+               salaryUpdateMap.ForMember(dest => dest.EmpSalAmount, opt => opt.Ignore());
                CreateMap<EmployeeOnboarding, EmployeeOnboardingResponseDto>();
                CreateMap<EmployeePromotion, EmployeePromotionResponseDto>()
                    .ForMember(dest => dest.FunctionName, opt => opt.MapFrom(src => src.Function.FuncName));
@@ -192,8 +203,12 @@ namespace SecurHR.Services.Mappings
                    .ForMember(dest => dest.ActualBalance, opt => opt.Ignore())
                    .ForMember(dest => dest.Balances, opt => opt.MapFrom(src => src.LoanBalances));
                CreateMap<CreateEmployeeLoanDto, EmployeeLoan>();
-               CreateMap<UpdateEmployeeLoanDto, EmployeeLoan>()
-                   .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               // Voir commentaire sur UpdateEmployeeSalaryDto : membre nullable de type
+               // valeur (decimal?) ignoré ici et appliqué manuellement dans
+               // BeforeUpdateAsync (EmployeeLoanService).
+               var loanUpdateMap = CreateMap<UpdateEmployeeLoanDto, EmployeeLoan>();
+               loanUpdateMap.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               loanUpdateMap.ForMember(dest => dest.EmpLnTlevy, opt => opt.Ignore());
 
                CreateMap<EmployeeLoanBalance, EmployeeLoanBalanceResponseDto>();
 
@@ -204,8 +219,13 @@ namespace SecurHR.Services.Mappings
                    .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => $"{src.Employee.EmpFirstname} {src.Employee.EmpLastname}"))
                    .ForMember(dest => dest.LeaveName, opt => opt.MapFrom(src => src.Leave.LvName));
                CreateMap<CreateEmployeeLeaveDto, EmployeeLeave>();
-               CreateMap<UpdateEmployeeLeaveDto, EmployeeLeave>()
-                   .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               // Voir commentaire sur UpdateEmployeeSalaryDto : membres nullables de type
+               // valeur (DateTime?) ignorés ici et appliqués manuellement dans
+               // BeforeUpdateAsync (EmployeeLeaveService).
+               var leaveUpdateMap = CreateMap<UpdateEmployeeLeaveDto, EmployeeLeave>();
+               leaveUpdateMap.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               leaveUpdateMap.ForMember(dest => dest.EmpLvSdate, opt => opt.Ignore());
+               leaveUpdateMap.ForMember(dest => dest.EmpLvEdate, opt => opt.Ignore());
 
                // ============================================
                // EMPLOYEE ASSIGNMENT
@@ -214,8 +234,12 @@ namespace SecurHR.Services.Mappings
                    .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => $"{src.Employee.EmpFirstname} {src.Employee.EmpLastname}"))
                    .ForMember(dest => dest.StationName, opt => opt.MapFrom(src => src.Station.Sname));
                CreateMap<CreateEmployeeAssignmentDto, EmployeeAssignment>();
-               CreateMap<UpdateEmployeeAssignmentDto, EmployeeAssignment>()
-                   .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               // Voir commentaire sur UpdateEmployeeSalaryDto : membre nullable de type
+               // valeur (DateTime?) ignoré ici et appliqué manuellement dans
+               // BeforeUpdateAsync (EmployeeAssignmentService).
+               var assignmentUpdateMap = CreateMap<UpdateEmployeeAssignmentDto, EmployeeAssignment>();
+               assignmentUpdateMap.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               assignmentUpdateMap.ForMember(dest => dest.AssDate, opt => opt.Ignore());
 
                // ============================================
                // EMPLOYEE SANCTION
@@ -224,8 +248,13 @@ namespace SecurHR.Services.Mappings
                    .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => $"{src.Employee.EmpFirstname} {src.Employee.EmpLastname}"))
                    .ForMember(dest => dest.SancName, opt => opt.MapFrom(src => src.Sanction.SancName));
                CreateMap<CreateEmployeeSanctionDto, EmployeeSanction>();
-               CreateMap<UpdateEmployeeSanctionDto, EmployeeSanction>()
-                   .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               // Voir commentaire sur UpdateEmployeeSalaryDto : membres nullables de type
+               // valeur (DateTime?, decimal?) ignorés ici et appliqués manuellement dans
+               // BeforeUpdateAsync (EmployeeSanctionService).
+               var sanctionUpdateMap = CreateMap<UpdateEmployeeSanctionDto, EmployeeSanction>();
+               sanctionUpdateMap.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+               sanctionUpdateMap.ForMember(dest => dest.EmpSancDate, opt => opt.Ignore());
+               sanctionUpdateMap.ForMember(dest => dest.EmpSancValue, opt => opt.Ignore());
 
                // ============================================
                // EMPLOYEE SCHEDULE

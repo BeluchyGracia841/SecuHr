@@ -9,6 +9,6 @@ namespace SecurHR.Core.DTOs.Requests
           public string FuncName { get; set; }
 
           [StringLength(120, ErrorMessage = "La description ne peut pas dépasser 120 caractères")]
-          public string FuncDescrip { get; set; }
+          public string? FuncDescrip { get; set; }
      }
 }
