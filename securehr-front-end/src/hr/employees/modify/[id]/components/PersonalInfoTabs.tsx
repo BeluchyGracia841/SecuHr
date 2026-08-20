@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -64,15 +65,16 @@ export function PersonalInfoTabs({
   onSave,
   onClose,
 }: PersonalInfoTabsProps) {
+  const { t } = useTranslation(["hrEmployees", "common"])
   return (
     <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
       <Tabs defaultValue="personal">
         <TabsList>
-          <TabsTrigger value="personal">Personal Info</TabsTrigger>
-          <TabsTrigger value="contact">Urgence</TabsTrigger>
-          <TabsTrigger value="address">Adresse</TabsTrigger>
-          <TabsTrigger value="health">Santé</TabsTrigger>
-          <TabsTrigger value="family">Dépendants</TabsTrigger>
+          <TabsTrigger value="personal">{t("Personal Info")}</TabsTrigger>
+          <TabsTrigger value="contact">{t("Urgence")}</TabsTrigger>
+          <TabsTrigger value="address">{t("Adresse", { ns: "common" })}</TabsTrigger>
+          <TabsTrigger value="health">{t("Santé")}</TabsTrigger>
+          <TabsTrigger value="family">{t("Dépendants")}</TabsTrigger>
         </TabsList>
 
         {/* Personal Information Tab */}
@@ -80,7 +82,7 @@ export function PersonalInfoTabs({
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Code Employé</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Code Employé")}</label>
                 <Input
                   value={formData.emp_code}
                   onChange={(e) => onInputChange("emp_code", e.target.value)}
@@ -88,11 +90,11 @@ export function PersonalInfoTabs({
                   className={`${errors.emp_code ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                 />
                 {errors.emp_code && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Prénom", { ns: "common" })}</label>
                 <Input
                   value={formData.emp_firstname}
                   onChange={(e) => onInputChange("emp_firstname", e.target.value)}
@@ -100,14 +102,14 @@ export function PersonalInfoTabs({
                   className={`${errors.emp_firstname ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                 />
                 {errors.emp_firstname && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Nom", { ns: "common" })}</label>
                 <Input
                   value={formData.emp_lastname}
                   onChange={(e) => onInputChange("emp_lastname", e.target.value)}
@@ -115,11 +117,11 @@ export function PersonalInfoTabs({
                   className={`${errors.emp_lastname ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                 />
                 {errors.emp_lastname && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 1</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone 1")}</label>
                 <Input
                   value={formData.emp_phone1}
                   onChange={(e) => onInputChange("emp_phone1", e.target.value)}
@@ -127,14 +129,14 @@ export function PersonalInfoTabs({
                   className={`${errors.emp_phone1 ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                 />
                 {errors.emp_phone1 && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone 2</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone 2")}</label>
                 <Input
                   value={formData.emp_phone2 || ""}
                   onChange={(e) => onInputChange("emp_phone2", e.target.value)}
@@ -143,7 +145,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Email</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Email", { ns: "common" })}</label>
                 <Input
                   value={formData.emp_email || ""}
                   onChange={(e) => onInputChange("emp_email", e.target.value)}
@@ -156,7 +158,7 @@ export function PersonalInfoTabs({
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Groupe Sanguin</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Groupe Sanguin")}</label>
                 <Select
                   value={formData.emp_bloodg}
                   onValueChange={(value) => isEditing && onInputChange("emp_bloodg", value)}
@@ -180,11 +182,11 @@ export function PersonalInfoTabs({
                   </SelectContent>
                 </Select>
                 {errors.emp_bloodg && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Statut Matrimonial</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Statut Matrimonial")}</label>
                 <Select
                   value={formData.emp_mstatus}
                   onValueChange={(value) => isEditing && onInputChange("emp_mstatus", value)}
@@ -206,14 +208,14 @@ export function PersonalInfoTabs({
                   </SelectContent>
                 </Select>
                 {errors.emp_mstatus && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Numéro d'identité</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Numéro d'identité")}</label>
                 <Input
                   value={formData.emp_id}
                   onChange={(e) => onInputChange("emp_id", e.target.value)}
@@ -221,11 +223,11 @@ export function PersonalInfoTabs({
                   className={`${errors.emp_id ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                 />
                 {errors.emp_id && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Type d'identité</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Type d'identité")}</label>
                 <Select
                   value={formData.emp_id_type}
                   onValueChange={(value) => isEditing && onInputChange("emp_id_type", value)}
@@ -245,14 +247,14 @@ export function PersonalInfoTabs({
                   </SelectContent>
                 </Select>
                 {errors.emp_id_type && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Sexe</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Sexe")}</label>
                 <Select
                   value={formData.emp_sex}
                   onValueChange={(value) => isEditing && onInputChange("emp_sex", value)}
@@ -270,11 +272,11 @@ export function PersonalInfoTabs({
                   </SelectContent>
                 </Select>
                 {errors.emp_sex && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Date d'embauche</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Date d'embauche")}</label>
                 <Input
                   value={formData.emp_hiring_date}
                   onChange={(e) => onInputChange("emp_hiring_date", e.target.value)}
@@ -283,13 +285,13 @@ export function PersonalInfoTabs({
                   className={`${errors.emp_hiring_date ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                 />
                 {errors.emp_hiring_date && isEditing && (
-                  <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                  <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
                 )}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Date de naissance</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Date de naissance")}</label>
               <Input
                 value={formData.emp_birth_date}
                 onChange={(e) => onInputChange("emp_birth_date", e.target.value)}
@@ -298,13 +300,13 @@ export function PersonalInfoTabs({
                 className={`${errors.emp_birth_date ? "border-red-500" : "border-gray-300"} ${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
               />
               {errors.emp_birth_date && isEditing && (
-                <p className="text-red-500 text-sm mt-1">Champ vide ou saisie invalide.</p>
+                <p className="text-red-500 text-sm mt-1">{t("Champ vide ou saisie invalide.")}</p>
               )}
             </div>
 
             {saved && (
               <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
-                Employé modifié avec succès!
+                {t("Employé modifié avec succès!")}
               </div>
             )}
 
@@ -314,14 +316,14 @@ export function PersonalInfoTabs({
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -329,7 +331,7 @@ export function PersonalInfoTabs({
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
@@ -338,10 +340,10 @@ export function PersonalInfoTabs({
         {/* Emergency Contact Tab */}
         <TabsContent value="contact">
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-[#111827]">Contact d'Urgence</h3>
+            <h3 className="text-lg font-semibold text-[#111827]">{t("Contact d'Urgence")}</h3>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Prénom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Prénom", { ns: "common" })}</label>
                 <Input
                   value={emergencyContact.contact_fname}
                   disabled={!isEditing}
@@ -350,7 +352,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Nom</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Nom", { ns: "common" })}</label>
                 <Input
                   value={emergencyContact.contact_lname}
                   disabled={!isEditing}
@@ -361,7 +363,7 @@ export function PersonalInfoTabs({
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone", { ns: "common" })}</label>
                 <Input
                   value={emergencyContact.contact_number}
                   disabled={!isEditing}
@@ -370,7 +372,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Lien de Parenté</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Lien de Parenté")}</label>
                 <Select
                   value={emergencyContact.contact_link}
                   onValueChange={(value) => isEditing && onEmergencyContactChange({ ...emergencyContact, contact_link: value })}
@@ -397,14 +399,14 @@ export function PersonalInfoTabs({
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -412,7 +414,7 @@ export function PersonalInfoTabs({
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
@@ -421,9 +423,9 @@ export function PersonalInfoTabs({
         {/* Address Tab */}
         <TabsContent value="address">
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-[#111827]">Adresse de Résidence</h3>
+            <h3 className="text-lg font-semibold text-[#111827]">{t("Adresse de Résidence")}</h3>
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 1 *</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Adresse Ligne 1")} *</label>
               <Input
                 value={address.add_street1}
                 disabled={!isEditing}
@@ -432,7 +434,7 @@ export function PersonalInfoTabs({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Adresse Ligne 2</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Adresse Ligne 2")}</label>
               <Input
                 value={address.add_street2 || ""}
                 disabled={!isEditing}
@@ -442,7 +444,7 @@ export function PersonalInfoTabs({
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Ville *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Ville")} *</label>
                 <Input
                   value={address.add_city}
                   disabled={!isEditing}
@@ -451,7 +453,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">État/Province *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("État/Province")} *</label>
                 <Input
                   value={address.add_state}
                   disabled={!isEditing}
@@ -462,7 +464,7 @@ export function PersonalInfoTabs({
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Pays *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Pays")} *</label>
                 <Input
                   value={address.add_country}
                   disabled={!isEditing}
@@ -471,7 +473,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Code Postal *</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Code Postal")} *</label>
                 <Input
                   value={address.add_zip}
                   disabled={!isEditing}
@@ -486,14 +488,14 @@ export function PersonalInfoTabs({
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -501,7 +503,7 @@ export function PersonalInfoTabs({
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
@@ -510,7 +512,7 @@ export function PersonalInfoTabs({
         {/* Health Tab */}
         <TabsContent value="health">
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-[#111827]">État de Santé</h3>
+            <h3 className="text-lg font-semibold text-[#111827]">{t("État de Santé")}</h3>
             <div className="flex items-center gap-3">
               <Checkbox
                 checked={healthStatus.allergy}
@@ -519,11 +521,11 @@ export function PersonalInfoTabs({
                 }
                 disabled={!isEditing}
               />
-              <label className="text-sm font-medium text-[#111827]">A des allergies</label>
+              <label className="text-sm font-medium text-[#111827]">{t("A des allergies")}</label>
             </div>
             {healthStatus.allergy && (
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Liste des Allergies</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Liste des Allergies")}</label>
                 <Textarea
                   value={healthStatus.allergy_list}
                   disabled={!isEditing}
@@ -533,7 +535,7 @@ export function PersonalInfoTabs({
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Sous médication pour (optionnel)</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Sous médication pour (optionnel)")}</label>
               <div className="grid grid-cols-2 gap-3 mt-2">
                 {["Cholestérol", "Hypertension", "Diabète", "Coeur"].map((med) => (
                   <div key={med} className="flex items-center gap-2">
@@ -558,10 +560,10 @@ export function PersonalInfoTabs({
                 ))}
               </div>
             </div>
-            <h3 className="text-lg font-semibold text-[#111827] pt-4">Médecin Traitant</h3>
+            <h3 className="text-lg font-semibold text-[#111827] pt-4">{t("Médecin Traitant")}</h3>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Nom du Médecin</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Nom du Médecin")}</label>
                 <Input
                   value={doctorInfo.doc_name}
                   disabled={!isEditing}
@@ -570,7 +572,7 @@ export function PersonalInfoTabs({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111827] mb-2">Téléphone</label>
+                <label className="block text-sm font-medium text-[#111827] mb-2">{t("Téléphone", { ns: "common" })}</label>
                 <Input
                   value={doctorInfo.doc_phone}
                   disabled={!isEditing}
@@ -580,7 +582,7 @@ export function PersonalInfoTabs({
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#111827] mb-2">Adresse</label>
+              <label className="block text-sm font-medium text-[#111827] mb-2">{t("Adresse", { ns: "common" })}</label>
               <Input
                 value={doctorInfo.doc_address}
                 disabled={!isEditing}
@@ -594,14 +596,14 @@ export function PersonalInfoTabs({
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -609,7 +611,7 @@ export function PersonalInfoTabs({
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
@@ -619,39 +621,39 @@ export function PersonalInfoTabs({
         <TabsContent value="family">
           <div className="space-y-6">
             <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-[#111827]">Dépendants ({dependents.length})</h3>
+              <h3 className="text-lg font-semibold text-[#111827]">{t("Dépendants")} ({dependents.length})</h3>
             </div>
 
             {/* Form Section for Add/Edit */}
             <Card className="p-4 bg-amber-50 border-amber-200">
               <h4 className="font-semibold text-[#111827] mb-4">
-                {editingDependentCode ? "Modifier Dépendant" : "Ajouter Dépendant"}
+                {editingDependentCode ? t("Modifier Dépendant") : t("Ajouter Dépendant")}
               </h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Prénom *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Prénom", { ns: "common" })} *</label>
                   <Input
                     disabled={!isEditing}
                     value={dependentFormData.dep_fname || ""}
                     onChange={(e) => onDependentFormChange({ ...dependentFormData, dep_fname: e.target.value })}
-                    placeholder="Prénom"
+                    placeholder={t("Prénom", { ns: "common" })}
                     className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Nom *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Nom", { ns: "common" })} *</label>
                   <Input
                     disabled={!isEditing}
                     value={dependentFormData.dep_lname || ""}
                     onChange={(e) => onDependentFormChange({ ...dependentFormData, dep_lname: e.target.value })}
-                    placeholder="Nom"
+                    placeholder={t("Nom", { ns: "common" })}
                     className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Sexe *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Sexe")} *</label>
                   <Select
                     value={dependentFormData.dep_sex || "Homme"}
                     onValueChange={(value) =>
@@ -669,7 +671,7 @@ export function PersonalInfoTabs({
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Date Naissance *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Date Naissance")} *</label>
                   <Input
                     disabled={!isEditing}
                     type="date"
@@ -683,7 +685,7 @@ export function PersonalInfoTabs({
               </div>
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Lien de Parenté *</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Lien de Parenté")} *</label>
                   <Select
                     value={dependentFormData.dep_link || ""}
                     onValueChange={(value) =>
@@ -708,23 +710,23 @@ export function PersonalInfoTabs({
               </div>
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Téléphone</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Téléphone", { ns: "common" })}</label>
                   <Input
                     disabled={!isEditing}
                     value={dependentFormData.dep_phone || ""}
                     onChange={(e) => onDependentFormChange({ ...dependentFormData, dep_phone: e.target.value })}
-                    placeholder="Téléphone (optionnel)"
+                    placeholder={t("Téléphone (optionnel)")}
                     className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111827] mb-1">Email</label>
+                  <label className="block text-sm font-medium text-[#111827] mb-1">{t("Email", { ns: "common" })}</label>
                   <Input
                     disabled={!isEditing}
                     type="email"
                     value={dependentFormData.dep_email || ""}
                     onChange={(e) => onDependentFormChange({ ...dependentFormData, dep_email: e.target.value })}
-                    placeholder="Email (optionnel)"
+                    placeholder={t("Email (optionnel)")}
                     className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}
                   />
                 </div>
@@ -735,7 +737,7 @@ export function PersonalInfoTabs({
                   onClick={onSaveDependent}
                   className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}
                 >
-                  Sauvegarde
+                  {t("Sauvegarde")}
                 </Button>
                 <Button
                   disabled={!isEditing || !editingDependentCode}
@@ -745,7 +747,7 @@ export function PersonalInfoTabs({
                     !isEditing || !editingDependentCode ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "text-[#111827] border-gray-300"
                   }`}
                 >
-                  Efface
+                  {t("Efface")}
                 </Button>
               </div>
             </Card>
@@ -754,12 +756,12 @@ export function PersonalInfoTabs({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Prénom</TableHead>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Sexe</TableHead>
-                  <TableHead>Date Naissance</TableHead>
-                  <TableHead>Lien</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>{t("Prénom", { ns: "common" })}</TableHead>
+                  <TableHead>{t("Nom", { ns: "common" })}</TableHead>
+                  <TableHead>{t("Sexe")}</TableHead>
+                  <TableHead>{t("Date Naissance")}</TableHead>
+                  <TableHead>{t("Lien")}</TableHead>
+                  <TableHead>{t("Actions", { ns: "common" })}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -802,14 +804,14 @@ export function PersonalInfoTabs({
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -817,7 +819,7 @@ export function PersonalInfoTabs({
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>

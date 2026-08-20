@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -9,33 +10,34 @@ interface CareerTabsProps {
 }
 
 export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabsProps) {
+  const { t } = useTranslation(["hrEmployees", "common"])
   return (
     <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
       <Tabs defaultValue="qualifications">
         <TabsList>
-          <TabsTrigger value="qualifications">Formation</TabsTrigger>
-          <TabsTrigger value="experiences">Expériences</TabsTrigger>
-          <TabsTrigger value="onboarding">Intégration</TabsTrigger>
-          <TabsTrigger value="promotions">Promotions</TabsTrigger>
+          <TabsTrigger value="qualifications">{t("Formation")}</TabsTrigger>
+          <TabsTrigger value="experiences">{t("Expériences")}</TabsTrigger>
+          <TabsTrigger value="onboarding">{t("Intégration")}</TabsTrigger>
+          <TabsTrigger value="promotions">{t("Promotions")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="qualifications">
           <div className="space-y-6">
-            <p className="text-gray-600">Qualifications content coming soon...</p>
+            <p className="text-gray-600">{t("Qualifications content coming soon...")}</p>
             <div className="flex gap-4 justify-end pt-6">
               <Button
                 onClick={onModifie}
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -43,7 +45,7 @@ export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabs
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
@@ -51,21 +53,21 @@ export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabs
 
         <TabsContent value="experiences">
           <div className="space-y-6">
-            <p className="text-gray-600">Experiences content coming soon...</p>
+            <p className="text-gray-600">{t("Experiences content coming soon...")}</p>
             <div className="flex gap-4 justify-end pt-6">
               <Button
                 onClick={onModifie}
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -73,7 +75,7 @@ export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabs
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
@@ -81,21 +83,21 @@ export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabs
 
         <TabsContent value="onboarding">
           <div className="space-y-6">
-            <p className="text-gray-600">Onboarding content coming soon...</p>
+            <p className="text-gray-600">{t("Onboarding content coming soon...")}</p>
             <div className="flex gap-4 justify-end pt-6">
               <Button
                 onClick={onModifie}
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -103,7 +105,7 @@ export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabs
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
@@ -111,21 +113,21 @@ export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabs
 
         <TabsContent value="promotions">
           <div className="space-y-6">
-            <p className="text-gray-600">Promotions content coming soon...</p>
+            <p className="text-gray-600">{t("Promotions content coming soon...")}</p>
             <div className="flex gap-4 justify-end pt-6">
               <Button
                 onClick={onModifie}
                 disabled={isEditing}
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-[#ff6600] hover:bg-[#e55a00] text-white"}`}
               >
-                Modifie
+                {t("Modifie")}
               </Button>
               <Button
                 onClick={onSave}
                 disabled={!isEditing}
                 className={`${!isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 text-white"}`}
               >
-                Sauvegarde
+                {t("Sauvegarde")}
               </Button>
               <Button
                 onClick={onClose}
@@ -133,7 +135,7 @@ export function CareerTabs({ isEditing, onModifie, onSave, onClose }: CareerTabs
                 variant="outline"
                 className={`${isEditing ? "bg-gray-300 text-gray-600 cursor-not-allowed border-gray-300" : "text-[#111827] border-gray-300 bg-transparent"}`}
               >
-                Ferme
+                {t("Ferme")}
               </Button>
             </div>
           </div>
