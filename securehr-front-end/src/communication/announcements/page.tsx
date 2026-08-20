@@ -125,8 +125,8 @@ export default function AnnouncementsPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Annonces</h1>
-            <p className="text-gray-600 mt-1">Communications diffusées à l'ensemble ou à une branche</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t("Annonces")}</h1>
+            <p className="text-gray-600 mt-1">{t("Communications diffusées à l'ensemble ou à une branche")}</p>
           </div>
         </div>
         {canManage && (
@@ -134,17 +134,17 @@ export default function AnnouncementsPage() {
             <DialogTrigger asChild>
               <Button onClick={openComposeDialog}>
                 <Plus className="w-4 h-4 mr-2" />
-                Nouvelle Annonce
+                {t("Nouvelle Annonce")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Nouvelle Annonce</DialogTitle>
-                <DialogDescription>Publier une annonce globale ou ciblée sur une branche</DialogDescription>
+                <DialogTitle>{t("Nouvelle Annonce")}</DialogTitle>
+                <DialogDescription>{t("Publier une annonce globale ou ciblée sur une branche")}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div>
-                  <Label htmlFor="title">Titre</Label>
+                  <Label htmlFor="title">{t("Titre")}</Label>
                   <Input
                     id="title"
                     value={form.title}
@@ -153,14 +153,14 @@ export default function AnnouncementsPage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="branch">Branche ciblée</Label>
+                  <Label htmlFor="branch">{t("Branche ciblée")}</Label>
                   <select
                     id="branch"
                     value={form.branchId}
                     onChange={(e) => setForm({ ...form, branchId: e.target.value })}
                     className="mt-2 w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                   >
-                    <option value="">Toutes les branches (globale)</option>
+                    <option value="">{t("Toutes les branches (globale)")}</option>
                     {branches.map((b) => (
                       <option key={b.branchId} value={b.branchId}>
                         {b.branchName}
@@ -169,7 +169,7 @@ export default function AnnouncementsPage() {
                   </select>
                 </div>
                 <div>
-                  <Label htmlFor="body">Contenu</Label>
+                  <Label htmlFor="body">{t("Contenu")}</Label>
                   <Textarea
                     id="body"
                     rows={5}
@@ -181,11 +181,11 @@ export default function AnnouncementsPage() {
                 {composeError && <p className="text-sm text-red-600">{composeError}</p>}
                 <div className="flex gap-3 justify-end pt-2">
                   <Button variant="outline" onClick={() => setShowCompose(false)}>
-                    Annuler
+                    {t("Annuler")}
                   </Button>
                   <Button onClick={handleCreate} disabled={saving}>
                     {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                    Publier
+                    {t("Publier")}
                   </Button>
                 </div>
               </div>
@@ -206,7 +206,7 @@ export default function AnnouncementsPage() {
       {canManage && (
         <div className="flex justify-end">
           <Button variant="outline" size="sm" onClick={() => setShowInactive((v) => !v)}>
-            {showInactive ? "Masquer les annonces désactivées" : "Afficher les annonces désactivées"}
+            {showInactive ? t("Masquer les annonces désactivées") : t("Afficher les annonces désactivées")}
           </Button>
         </div>
       )}
@@ -217,7 +217,7 @@ export default function AnnouncementsPage() {
         </div>
       ) : announcements.length === 0 ? (
         <Card>
-          <CardContent className="text-center py-8 text-gray-500">Aucune annonce pour le moment</CardContent>
+          <CardContent className="text-center py-8 text-gray-500">{t("Aucune annonce pour le moment")}</CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -228,11 +228,11 @@ export default function AnnouncementsPage() {
                   <div className="flex items-center gap-2">
                     <Megaphone className="w-5 h-5 text-amber-600" />
                     <CardTitle>{a.title}</CardTitle>
-                    {!a.isActive && <Badge variant="secondary">Désactivée</Badge>}
+                    {!a.isActive && <Badge variant="secondary">{t("Désactivée")}</Badge>}
                     {a.branchName ? (
                       <Badge className="bg-purple-100 text-purple-800">{a.branchName}</Badge>
                     ) : (
-                      <Badge className="bg-gray-100 text-gray-800">Globale</Badge>
+                      <Badge className="bg-gray-100 text-gray-800">{t("Globale")}</Badge>
                     )}
                   </div>
                   {canManage && (
@@ -247,7 +247,7 @@ export default function AnnouncementsPage() {
                   )}
                 </div>
                 <CardDescription>
-                  Par {a.authorName} — {new Date(a.publishedAt ?? a.createdAt).toLocaleString()}
+                  {t("Par")} {a.authorName} — {new Date(a.publishedAt ?? a.createdAt).toLocaleString()}
                 </CardDescription>
               </CardHeader>
               <CardContent>

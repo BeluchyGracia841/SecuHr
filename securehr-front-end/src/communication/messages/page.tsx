@@ -28,8 +28,10 @@ import {
 } from "@/service/communication-service"
 import { getUsers, type UserInfo } from "@/service/user-service"
 import { authService } from "@/service/auth-service"
+import { useTranslation } from "react-i18next"
 
 export default function MessagesPage() {
+  const { t } = useTranslation(["communication", "common"])
   const navigate = useNavigate()
   const currentUsername = authService.getCurrentUser()?.username
 
@@ -59,7 +61,7 @@ export default function MessagesPage() {
       setSent(sentData)
     } catch (err) {
       console.error("Messages load error:", err)
-      setError("Impossible de charger les messages.")
+      setError(t("Impossible de charger les messages."))
     } finally {
       setLoading(false)
     }
@@ -93,7 +95,7 @@ export default function MessagesPage() {
 
   const handleSend = async () => {
     if (!form.recipientUsername || !form.subject.trim() || !form.body.trim()) {
-      setComposeError("Veuillez remplir tous les champs.")
+      setComposeError(t("Veuillez remplir tous les champs."))
       return
     }
     try {
@@ -105,14 +107,14 @@ export default function MessagesPage() {
       await loadMessages()
     } catch (err) {
       console.error("Send message error:", err)
-      setComposeError("Erreur lors de l'envoi du message.")
+      setComposeError(t("Erreur lors de l'envoi du message."))
     } finally {
       setSending(false)
     }
   }
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Supprimer ce message ? Cette action est irréversible.")) return
+    if (!window.confirm(t("Supprimer ce message ? Cette action est irréversible."))) return
     try {
       await deleteMessage(id)
       setSelected(null)
@@ -126,7 +128,7 @@ export default function MessagesPage() {
 
   const renderMessageList = (messages: Message[], isInbox: boolean) => {
     if (messages.length === 0) {
-      return <div className="text-center py-8 text-gray-500">Aucun message</div>
+      return <div className="text-center py-8 text-gray-500">{t("Aucun message")}</div>
     }
     return (
       <div className="space-y-2">
@@ -169,32 +171,32 @@ export default function MessagesPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Messages</h1>
-            <p className="text-gray-600 mt-1">Messagerie interne entre utilisateurs</p>
+            <h1 className="text-3xl font-bold text-gray-900">{t("Messages")}</h1>
+            <p className="text-gray-600 mt-1">{t("Messagerie interne entre utilisateurs")}</p>
           </div>
         </div>
         <Dialog open={showCompose} onOpenChange={setShowCompose}>
           <DialogTrigger asChild>
             <Button onClick={openComposeDialog}>
               <Plus className="w-4 h-4 mr-2" />
-              Nouveau Message
+              {t("Nouveau Message")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Nouveau Message</DialogTitle>
-              <DialogDescription>Envoyer un message interne à un utilisateur</DialogDescription>
+              <DialogTitle>{t("Nouveau Message")}</DialogTitle>
+              <DialogDescription>{t("Envoyer un message interne à un utilisateur")}</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <Label htmlFor="recipient">Destinataire</Label>
+                <Label htmlFor="recipient">{t("Destinataire")}</Label>
                 <select
                   id="recipient"
                   value={form.recipientUsername}
                   onChange={(e) => setForm({ ...form, recipientUsername: e.target.value })}
                   className="mt-2 w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
-                  <option value="">Sélectionner un utilisateur</option>
+                  <option value="">{t("Sélectionner un utilisateur")}</option>
                   {users.map((u) => (
                     <option key={u.username} value={u.username}>
                       {u.firstName} {u.lastName} ({u.username})
@@ -203,7 +205,7 @@ export default function MessagesPage() {
                 </select>
               </div>
               <div>
-                <Label htmlFor="subject">Sujet</Label>
+                <Label htmlFor="subject">{t("Sujet")}</Label>
                 <Input
                   id="subject"
                   value={form.subject}
@@ -212,7 +214,7 @@ export default function MessagesPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="body">Message</Label>
+                <Label htmlFor="body">{t("Message")}</Label>
                 <Textarea
                   id="body"
                   rows={5}
@@ -224,11 +226,11 @@ export default function MessagesPage() {
               {composeError && <p className="text-sm text-red-600">{composeError}</p>}
               <div className="flex gap-3 justify-end pt-2">
                 <Button variant="outline" onClick={() => setShowCompose(false)}>
-                  Annuler
+                  {t("Annuler")}
                 </Button>
                 <Button onClick={handleSend} disabled={sending}>
                   {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
-                  Envoyer
+                  {t("Envoyer")}
                 </Button>
               </div>
             </div>
@@ -250,10 +252,10 @@ export default function MessagesPage() {
           <Tabs defaultValue="inbox">
             <TabsList>
               <TabsTrigger value="inbox">
-                Boîte de réception
+                {t("Boîte de réception")}
                 {unreadCount > 0 && <Badge className="ml-2 bg-amber-600">{unreadCount}</Badge>}
               </TabsTrigger>
-              <TabsTrigger value="sent">Envoyés</TabsTrigger>
+              <TabsTrigger value="sent">{t("Envoyés")}</TabsTrigger>
             </TabsList>
             <TabsContent value="inbox" className="mt-4">
               {loading ? (
@@ -285,7 +287,7 @@ export default function MessagesPage() {
               <DialogHeader>
                 <DialogTitle>{selected.subject}</DialogTitle>
                 <DialogDescription>
-                  De {selected.senderName} à {selected.recipientName} —{" "}
+                  {t("De")} {selected.senderName} {t("à")} {selected.recipientName} —{" "}
                   {new Date(selected.createdAt).toLocaleString()}
                 </DialogDescription>
               </DialogHeader>
@@ -293,10 +295,10 @@ export default function MessagesPage() {
               <div className="flex justify-end gap-2 pt-2">
                 <Button variant="destructive" size="sm" onClick={() => handleDelete(selected.id)}>
                   <Trash2 className="w-4 h-4 mr-2" />
-                  Supprimer
+                  {t("Supprimer")}
                 </Button>
                 <Button variant="outline" onClick={() => setSelected(null)}>
-                  Fermer
+                  {t("Fermer")}
                 </Button>
               </div>
             </>

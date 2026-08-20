@@ -136,5 +136,6 @@
   "Email *": "Email *",
   "Adresse *": "Adresse *",
   "Erreur lors de la création de la référence.": "Erreur lors de la création de la référence.",
-  "Erreur lors de la mise à jour de la référence.": "Erreur lors de la mise à jour de la référence."
+  "Erreur lors de la mise à jour de la référence.": "Erreur lors de la mise à jour de la référence.",
+  "Erreur lors de la suppression de la référence.": "Erreur lors de la suppression de la référence."
 }

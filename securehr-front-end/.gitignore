@@ -1,5 +1,5 @@
-# Logs
-logs
+# Logs (uniquement à la racine du projet, pas src/logs qui est du code source)
+/logs
 *.log
 npm-debug.log*
 yarn-debug.log*
