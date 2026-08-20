@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Card } from "@/components/ui/card"
 import {
   Target,
@@ -99,13 +100,14 @@ const menuItems: MenuItem[] = [
 ]
 
 export default function InventoryDashboard() {
+  const { t } = useTranslation(["inventory", "common"])
   return (
     <div className="space-y-8 p-6">
       {/* Header */}
       <div className="text-center space-y-2">
-        <h1 className="text-4xl font-bold">Gestion de l'Inventaire</h1>
+        <h1 className="text-4xl font-bold">{t("Gestion de l'Inventaire")}</h1>
         <p className="text-gray-600 text-lg">
-          Gérez facilement les armes, équipements, véhicules et matériels de l'agence
+          {t("Gérez facilement les armes, équipements, véhicules et matériels de l'agence")}
         </p>
       </div>
 
@@ -119,8 +121,8 @@ export default function InventoryDashboard() {
                   {item.icon}
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg">{item.label}</h3>
-                  <p className="text-gray-600 text-sm">{item.description}</p>
+                  <h3 className="font-bold text-lg">{t(item.label)}</h3>
+                  <p className="text-gray-600 text-sm">{t(item.description)}</p>
                 </div>
               </div>
             </Card>
@@ -140,8 +142,8 @@ export default function InventoryDashboard() {
                   {item.icon}
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg">{item.label}</h3>
-                  <p className="text-gray-600 text-sm">{item.description}</p>
+                  <h3 className="font-bold text-lg">{t(item.label)}</h3>
+                  <p className="text-gray-600 text-sm">{t(item.description)}</p>
                 </div>
               </div>
             </Card>
@@ -154,9 +156,9 @@ export default function InventoryDashboard() {
         <div className="flex items-center gap-4">
           <BarChart3 className="h-12 w-12 text-amber-600" />
           <div>
-            <h3 className="font-bold text-lg">Tableau de Bord</h3>
+            <h3 className="font-bold text-lg">{t("Tableau de Bord")}</h3>
             <p className="text-gray-600">
-              Consultez les statistiques détaillées d'inventaire et les rapports
+              {t("Consultez les statistiques détaillées d'inventaire et les rapports")}
             </p>
           </div>
         </div>
@@ -164,13 +166,13 @@ export default function InventoryDashboard() {
 
       {/* Instructions */}
       <Card className="p-6 bg-amber-50 border-l-4 border-amber-400">
-        <h3 className="font-bold mb-3">Instructions de Gestion</h3>
+        <h3 className="font-bold mb-3">{t("Instructions de Gestion")}</h3>
         <ul className="space-y-2 text-sm text-gray-700">
-          <li>✓ Créez d'abord les références d'articles (armes, équipements, véhicules)</li>
-          <li>✓ Enregistrez les entrées de stock lors de la réception d'articles</li>
-          <li>✓ Assignez les articles aux employés ou postes d'affectation</li>
-          <li>✓ Enregistrez les sorties lors du retrait d'articles du stock</li>
-          <li>✓ Consultez les rapports pour les audits d'inventaire</li>
+          <li>✓ {t("Créez d'abord les références d'articles (armes, équipements, véhicules)")}</li>
+          <li>✓ {t("Enregistrez les entrées de stock lors de la réception d'articles")}</li>
+          <li>✓ {t("Assignez les articles aux employés ou postes d'affectation")}</li>
+          <li>✓ {t("Enregistrez les sorties lors du retrait d'articles du stock")}</li>
+          <li>✓ {t("Consultez les rapports pour les audits d'inventaire")}</li>
         </ul>
       </Card>
     </div>

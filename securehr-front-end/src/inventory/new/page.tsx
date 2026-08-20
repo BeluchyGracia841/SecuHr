@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -77,9 +78,8 @@ interface InventoryMoveFormData {
   sto_comment?: string
 }
 
-// const getDefaultQuantity = (category: CategoryType) => (category === "Munition" ? 0 : 1)
-
 export default function InventoryNewPage() {
+  const { t } = useTranslation(["inventory", "common"])
   const navigate = useNavigate()
   const [isSaving, setIsSaving] = useState(false)
   const [isNewEnabled, setIsNewEnabled] = useState(false)
@@ -112,53 +112,53 @@ export default function InventoryNewPage() {
     const isStatus = formData.gestion === "Statut"
     const isSerialCategory = ["Arme à feu", "Équipement", "Véhicule"].includes(formData.category)
 
-    if (!formData.date) validationErrors.date = "La date est requise"
-    if (!formData.gestion) validationErrors.gestion = "Le type de gestion est requis"
-    if (!formData.category) validationErrors.category = "La catégorie est requise"
+    if (!formData.date) validationErrors.date = t("La date est requise")
+    if (!formData.gestion) validationErrors.gestion = t("Le type de gestion est requis")
+    if (!formData.category) validationErrors.category = t("La catégorie est requise")
 
     if (!isStatus && formData.qty < (formData.category === "Munition" ? 0 : 1)) {
-      validationErrors.qty = "La quantité doit être valide"
+      validationErrors.qty = t("La quantité doit être valide")
     }
 
     if (formData.gestion === "Réassignation" && (!formData.con_code || formData.con_code <= 0)) {
-      validationErrors.con_code = "Le code du destinataire est requis"
+      validationErrors.con_code = t("Le code du destinataire est requis")
     }
 
     if (isSortie && formData.output_type === "Assignation" && !formData.cons_name) {
-      validationErrors.cons_name = "Le nom du consignataire est requis"
+      validationErrors.cons_name = t("Le nom du consignataire est requis")
     }
 
     if (isReception && formData.category === "Véhicule") {
-      if (!formData.vh_mark) validationErrors.vh_mark = "La marque du véhicule est requise"
-      if (!formData.vh_model) validationErrors.vh_model = "Le modèle du véhicule est requis"
-      if (!formData.vh_vin) validationErrors.vh_vin = "Le numéro de série est requis"
-      if (!formData.vh_type) validationErrors.vh_type = "Le type de véhicule est requis"
+      if (!formData.vh_mark) validationErrors.vh_mark = t("La marque du véhicule est requise")
+      if (!formData.vh_model) validationErrors.vh_model = t("Le modèle du véhicule est requis")
+      if (!formData.vh_vin) validationErrors.vh_vin = t("Le numéro de série est requis")
+      if (!formData.vh_type) validationErrors.vh_type = t("Le type de véhicule est requis")
     }
 
     if (isReception && formData.category === "Autres matériels" && !formData.mat_type) {
-      validationErrors.mat_type = "La description du matériel est requise"
+      validationErrors.mat_type = t("La description du matériel est requise")
     }
 
     if (isReception && formData.category === "Munition" && !formData.mn_code) {
-      validationErrors.mn_code = "Le code de munition est requis"
+      validationErrors.mn_code = t("Le code de munition est requis")
     }
 
     if (isSortie && isSerialCategory) {
       const serialValue = formData.category === "Arme à feu" ? formData.wp_serie : formData.category === "Équipement" ? formData.eq_serie : formData.vh_vin
-      if (!serialValue) validationErrors.reference = "Le numéro de série est requis pour cette catégorie"
+      if (!serialValue) validationErrors.reference = t("Le numéro de série est requis pour cette catégorie")
     }
 
     if (!isStatus && !formData.wp_serie && !formData.eq_serie && !formData.vh_vin && !formData.mn_code && !formData.mat_code) {
-      validationErrors.reference = "Vous devez fournir une référence d'article"
+      validationErrors.reference = t("Vous devez fournir une référence d'article")
     }
 
     if (isStatus && !formData.description) {
-      validationErrors.description = "La description est requise pour le statut"
+      validationErrors.description = t("La description est requise pour le statut")
     }
 
     if (isStatus && isSerialCategory) {
       const serialValue = formData.category === "Arme à feu" ? formData.wp_serie : formData.category === "Équipement" ? formData.eq_serie : formData.vh_vin
-      if (!serialValue) validationErrors.reference = "Le numéro de série est requis pour la mise à jour de statut"
+      if (!serialValue) validationErrors.reference = t("Le numéro de série est requis pour la mise à jour de statut")
     }
 
     setErrors(validationErrors)
@@ -203,7 +203,7 @@ export default function InventoryNewPage() {
           : [formData.eq_type, formData.eq_mark, formData.eq_model].filter(Boolean).join(" ")
 
       if (formData.gestion === "Statut") {
-        setSuccessMessage("Statut enregistré. Les changements restent à l'écran.")
+        setSuccessMessage(t("Statut enregistré. Les changements restent à l'écran."))
       } else if (formData.gestion === "Réassignation") {
         await stockAssignedService.createStockAssigned({
           sta_date: formData.date,
@@ -217,7 +217,7 @@ export default function InventoryNewPage() {
           sta_qty: formData.qty,
           sta_comment: formData.status_note,
         })
-        setSuccessMessage("Réassignation enregistrée avec succès.")
+        setSuccessMessage(t("Réassignation enregistrée avec succès."))
       } else if (formData.gestion === "Réception") {
         await stockInService.createStockIn({
           sti_date: formData.date,
@@ -230,7 +230,7 @@ export default function InventoryNewPage() {
           sti_qty: formData.qty,
         })
         setSuccessMessage(
-          `Réception enregistrée avec succès. Statut: ${defaultStatus}. Description: ${articleDescription}`
+          `${t("Réception enregistrée avec succès.")} ${t("Statut")}: ${defaultStatus}. ${t("Description")}: ${articleDescription}`
         )
       } else if (formData.gestion === "Sortie") {
         await stockOutService.createStockOut({
@@ -243,12 +243,12 @@ export default function InventoryNewPage() {
           mat_code: formData.mat_code,
           sto_qty: formData.qty,
         })
-        setSuccessMessage("Sortie enregistrée avec succès.")
+        setSuccessMessage(t("Sortie enregistrée avec succès."))
       }
       setIsNewEnabled(true)
     } catch (error) {
       console.error(error)
-      setErrors({ general: "Erreur lors de la sauvegarde. Vérifiez les champs et réessayez." })
+      setErrors({ general: t("Erreur lors de la sauvegarde. Vérifiez les champs et réessayez.") })
     } finally {
       setIsSaving(false)
     }
@@ -283,9 +283,9 @@ export default function InventoryNewPage() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold">Nouveau Mouvement d'Inventaire</h1>
+        <h1 className="text-3xl font-bold">{t("Nouveau Mouvement d'Inventaire")}</h1>
         <p className="text-gray-600 max-w-2xl">
-          Saisissez une nouvelle réception, sortie, réassignation ou changement de statut pour les articles d'inventaire.
+          {t("Saisissez une nouvelle réception, sortie, réassignation ou changement de statut pour les articles d'inventaire.")}
         </p>
       </div>
 
@@ -298,7 +298,7 @@ export default function InventoryNewPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2">
               <Label htmlFor="date" className="required">
-                Date
+                {t("Date")}
               </Label>
               <Input
                 id="date"
@@ -312,7 +312,7 @@ export default function InventoryNewPage() {
 
             <div className="space-y-2">
               <Label htmlFor="gestion" className="required">
-                Gestion
+                {t("Gestion")}
               </Label>
               <Select
                 value={formData.gestion}
@@ -334,7 +334,7 @@ export default function InventoryNewPage() {
 
             <div className="space-y-2">
               <Label htmlFor="category" className="required">
-                Catégorie
+                {t("Catégorie")}
               </Label>
               <Select
                 value={formData.category}
@@ -359,7 +359,7 @@ export default function InventoryNewPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="qty" className="required">
-                  Quantité
+                  {t("Quantité")}
                 </Label>
                 <Input
                   id="qty"
@@ -375,7 +375,7 @@ export default function InventoryNewPage() {
               {formData.gestion === "Réassignation" && (
                 <div className="space-y-2">
                   <Label htmlFor="con_code" className="required">
-                    Code destinataire
+                    {t("Code destinataire")}
                   </Label>
                   <Input
                     id="con_code"
@@ -392,43 +392,43 @@ export default function InventoryNewPage() {
           )}
 
           <div className="border-t pt-6">
-            <h2 className="font-semibold text-xl">Détails de l'article</h2>
+            <h2 className="font-semibold text-xl">{t("Détails de l'article")}</h2>
             <p className="text-sm text-gray-600">
-              Sélectionnez les champs appropriés selon la catégorie pour décrire l'article et le référencer.
+              {t("Sélectionnez les champs appropriés selon la catégorie pour décrire l'article et le référencer.")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
               {formData.category === "Arme à feu" && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="wp_mark">Marque</Label>
+                    <Label htmlFor="wp_mark">{t("Marque")}</Label>
                     <Input
                       id="wp_mark"
                       value={formData.wp_mark || ""}
                       onChange={(e) => handleInputChange("wp_mark", e.target.value)}
-                      placeholder="Ex: Glock"
+                      placeholder={t("Ex: Glock")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="wp_model">Modèle</Label>
+                    <Label htmlFor="wp_model">{t("Modèle")}</Label>
                     <Input
                       id="wp_model"
                       value={formData.wp_model || ""}
                       onChange={(e) => handleInputChange("wp_model", e.target.value)}
-                      placeholder="Ex: 17"
+                      placeholder={t("Ex: 17")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="wp_caliber">Calibre</Label>
+                    <Label htmlFor="wp_caliber">{t("Calibre")}</Label>
                     <Input
                       id="wp_caliber"
                       value={formData.wp_caliber || ""}
                       onChange={(e) => handleInputChange("wp_caliber", e.target.value)}
-                      placeholder="Ex: 9mm"
+                      placeholder={t("Ex: 9mm")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="wp_type">Type</Label>
+                    <Label htmlFor="wp_type">{t("Type")}</Label>
                     <Select
                       value={formData.wp_type || "Pistolet"}
                       onValueChange={(value: any) => handleInputChange("wp_type", value)}
@@ -444,16 +444,16 @@ export default function InventoryNewPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="wp_serie">No. Série</Label>
+                    <Label htmlFor="wp_serie">{t("No. Série")}</Label>
                     <Input
                       id="wp_serie"
                       value={formData.wp_serie || ""}
                       onChange={(e) => handleInputChange("wp_serie", e.target.value)}
-                      placeholder="Ex: SN123456"
+                      placeholder={t("Ex: SN123456")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="condition">Condition</Label>
+                    <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
                       onValueChange={(value: any) => handleInputChange("condition", value)}
@@ -474,35 +474,35 @@ export default function InventoryNewPage() {
               {formData.category === "Munition" && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="mn_code">Code munition</Label>
+                    <Label htmlFor="mn_code">{t("Code munition")}</Label>
                     <Input
                       id="mn_code"
                       type="number"
                       value={formData.mn_code || ""}
                       onChange={(e) => handleInputChange("mn_code", parseInt(e.target.value) || undefined)}
-                      placeholder="Ex: 1"
+                      placeholder={t("Ex: 1")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="wp_caliber">Calibre</Label>
+                    <Label htmlFor="wp_caliber">{t("Calibre")}</Label>
                     <Input
                       id="wp_caliber"
                       value={formData.wp_caliber || ""}
                       onChange={(e) => handleInputChange("wp_caliber", e.target.value)}
-                      placeholder="Ex: 9mm"
+                      placeholder={t("Ex: 9mm")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="packaging">Emballage</Label>
+                    <Label htmlFor="packaging">{t("Emballage")}</Label>
                     <Input
                       id="packaging"
                       value={formData.packaging || ""}
                       onChange={(e) => handleInputChange("packaging", e.target.value)}
-                      placeholder="Ex: Boîte"
+                      placeholder={t("Ex: Boîte")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="condition">Condition</Label>
+                    <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
                       onValueChange={(value: any) => handleInputChange("condition", value)}
@@ -523,34 +523,34 @@ export default function InventoryNewPage() {
               {formData.category === "Équipement" && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="eq_mark">Marque</Label>
+                    <Label htmlFor="eq_mark">{t("Marque")}</Label>
                     <Input
                       id="eq_mark"
                       value={formData.eq_mark || ""}
                       onChange={(e) => handleInputChange("eq_mark", e.target.value)}
-                      placeholder="Ex: HP"
+                      placeholder={t("Ex: HP")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="eq_model">Modèle</Label>
+                    <Label htmlFor="eq_model">{t("Modèle")}</Label>
                     <Input
                       id="eq_model"
                       value={formData.eq_model || ""}
                       onChange={(e) => handleInputChange("eq_model", e.target.value)}
-                      placeholder="Ex: EliteBook"
+                      placeholder={t("Ex: EliteBook")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="eq_reference">Référence</Label>
+                    <Label htmlFor="eq_reference">{t("Référence")}</Label>
                     <Input
                       id="eq_reference"
                       value={formData.eq_reference || ""}
                       onChange={(e) => handleInputChange("eq_reference", e.target.value)}
-                      placeholder="Identifiant administratif"
+                      placeholder={t("Identifiant administratif")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="eq_type">Type</Label>
+                    <Label htmlFor="eq_type">{t("Type")}</Label>
                     <Select
                       value={formData.eq_type || "Téléphone"}
                       onValueChange={(value: any) => handleInputChange("eq_type", value)}
@@ -566,16 +566,16 @@ export default function InventoryNewPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="eq_serie">No. Série</Label>
+                    <Label htmlFor="eq_serie">{t("No. Série")}</Label>
                     <Input
                       id="eq_serie"
                       value={formData.eq_serie || ""}
                       onChange={(e) => handleInputChange("eq_serie", e.target.value)}
-                      placeholder="Ex: 356938095636790"
+                      placeholder={t("Ex: 356938095636790")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="condition">Condition</Label>
+                    <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
                       onValueChange={(value: any) => handleInputChange("condition", value)}
@@ -596,25 +596,25 @@ export default function InventoryNewPage() {
               {formData.category === "Véhicule" && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_mark">Marque</Label>
+                    <Label htmlFor="vh_mark">{t("Marque")}</Label>
                     <Input
                       id="vh_mark"
                       value={formData.vh_mark || ""}
                       onChange={(e) => handleInputChange("vh_mark", e.target.value)}
-                      placeholder="Ex: Toyota"
+                      placeholder={t("Ex: Toyota")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_model">Modèle</Label>
+                    <Label htmlFor="vh_model">{t("Modèle")}</Label>
                     <Input
                       id="vh_model"
                       value={formData.vh_model || ""}
                       onChange={(e) => handleInputChange("vh_model", e.target.value)}
-                      placeholder="Ex: Hilux"
+                      placeholder={t("Ex: Hilux")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_type">Type</Label>
+                    <Label htmlFor="vh_type">{t("Type")}</Label>
                     <Select
                       value={formData.vh_type || "Voiture"}
                       onValueChange={(value: any) => handleInputChange("vh_type", value)}
@@ -630,7 +630,7 @@ export default function InventoryNewPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_year">Année</Label>
+                    <Label htmlFor="vh_year">{t("Année")}</Label>
                     <Input
                       id="vh_year"
                       type="number"
@@ -638,47 +638,47 @@ export default function InventoryNewPage() {
                       max="2100"
                       value={formData.vh_year || ""}
                       onChange={(e) => handleInputChange("vh_year", parseInt(e.target.value) || undefined)}
-                      placeholder="Ex: 2024"
+                      placeholder={t("Ex: 2024")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_vin">No. Série (VIN)</Label>
+                    <Label htmlFor="vh_vin">{t("No. Série (VIN)")}</Label>
                     <Input
                       id="vh_vin"
                       value={formData.vh_vin || ""}
                       onChange={(e) => handleInputChange("vh_vin", e.target.value)}
-                      placeholder="Ex: 1HGCM82646A004352"
+                      placeholder={t("Ex: 1HGCM82646A004352")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_engineserie">No. Moteur</Label>
+                    <Label htmlFor="vh_engineserie">{t("No. Moteur")}</Label>
                     <Input
                       id="vh_engineserie"
                       value={formData.vh_engineserie || ""}
                       onChange={(e) => handleInputChange("vh_engineserie", e.target.value)}
-                      placeholder="Ex: ENG123456"
+                      placeholder={t("Ex: ENG123456")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_power">Puissance</Label>
+                    <Label htmlFor="vh_power">{t("Puissance")}</Label>
                     <Input
                       id="vh_power"
                       value={formData.vh_power || ""}
                       onChange={(e) => handleInputChange("vh_power", e.target.value)}
-                      placeholder="Ex: 150 HP"
+                      placeholder={t("Ex: 150 HP")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="vh_color">Couleur</Label>
+                    <Label htmlFor="vh_color">{t("Couleur")}</Label>
                     <Input
                       id="vh_color"
                       value={formData.vh_color || ""}
                       onChange={(e) => handleInputChange("vh_color", e.target.value)}
-                      placeholder="Ex: Blanc"
+                      placeholder={t("Ex: Blanc")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="condition">Condition</Label>
+                    <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
                       onValueChange={(value: any) => handleInputChange("condition", value)}
@@ -699,35 +699,35 @@ export default function InventoryNewPage() {
               {formData.category === "Autres matériels" && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="mat_code">Code Matériel</Label>
+                    <Label htmlFor="mat_code">{t("Code Matériel")}</Label>
                     <Input
                       id="mat_code"
                       type="number"
                       value={formData.mat_code || ""}
                       onChange={(e) => handleInputChange("mat_code", parseInt(e.target.value) || undefined)}
-                      placeholder="Ex: 1"
+                      placeholder={t("Ex: 1")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="mat_type">Description</Label>
+                    <Label htmlFor="mat_type">{t("Description")}</Label>
                     <Input
                       id="mat_type"
                       value={formData.mat_type || ""}
                       onChange={(e) => handleInputChange("mat_type", e.target.value)}
-                      placeholder="Ex: Fauteuil, Bureau"
+                      placeholder={t("Ex: Fauteuil, Bureau")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="mat_package">Emballage</Label>
+                    <Label htmlFor="mat_package">{t("Emballage")}</Label>
                     <Input
                       id="mat_package"
                       value={formData.mat_package || ""}
                       onChange={(e) => handleInputChange("mat_package", e.target.value)}
-                      placeholder="Ex: Carton"
+                      placeholder={t("Ex: Carton")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="condition">Condition</Label>
+                    <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
                       onValueChange={(value: any) => handleInputChange("condition", value)}
@@ -749,10 +749,10 @@ export default function InventoryNewPage() {
 
           {formData.gestion === "Sortie" && (
             <div className="border-t pt-6">
-              <h2 className="font-semibold text-xl">Sortie de stock</h2>
+              <h2 className="font-semibold text-xl">{t("Sortie de stock")}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                 <div className="space-y-2">
-                  <Label htmlFor="output_type">Type de sortie</Label>
+                  <Label htmlFor="output_type">{t("Type de sortie")}</Label>
                   <Select
                     value={formData.output_type || "Assignation"}
                     onValueChange={(value: any) => handleInputChange("output_type", value)}
@@ -768,7 +768,7 @@ export default function InventoryNewPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">{t("Description")}</Label>
                   <Select
                     value={formData.description || descriptionOptions[0] || ""}
                     onValueChange={(value: any) => handleInputChange("description", value)}
@@ -787,7 +787,7 @@ export default function InventoryNewPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                 <div className="space-y-2">
-                  <Label htmlFor="status_after">Etat actuel</Label>
+                  <Label htmlFor="status_after">{t("Etat actuel")}</Label>
                   <Select
                     value={formData.status_after || "Bon"}
                     onValueChange={(value: any) => handleInputChange("status_after", value)}
@@ -803,16 +803,16 @@ export default function InventoryNewPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="available_qty">Disponibilité</Label>
+                  <Label htmlFor="available_qty">{t("Disponibilité")}</Label>
                   <Input
                     id="available_qty"
                     value={outputAvailability.toString()}
                     disabled
-                    placeholder="Solde disponible"
+                    placeholder={t("Solde disponible")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="output_qty">Quantité</Label>
+                  <Label htmlFor="output_qty">{t("Quantité")}</Label>
                   <Input
                     id="output_qty"
                     type="number"
@@ -821,13 +821,13 @@ export default function InventoryNewPage() {
                     disabled={isSerialCategory}
                     onChange={(e) => handleInputChange("qty", parseInt(e.target.value) || 0)}
                   />
-                  {isSerialCategory && <p className="text-sm text-gray-500">Quantité fixe à 1 pour cette catégorie.</p>}
+                  {isSerialCategory && <p className="text-sm text-gray-500">{t("Quantité fixe à 1 pour cette catégorie.")}</p>}
                 </div>
               </div>
               {(formData.category === "Arme à feu" || formData.category === "Équipement" || formData.category === "Véhicule") && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                   <div className="space-y-2">
-                    <Label htmlFor="wp_serie">No. Série</Label>
+                    <Label htmlFor="wp_serie">{t("No. Série")}</Label>
                     <Input
                       id="wp_serie"
                       value={formData.wp_serie || formData.eq_serie || formData.vh_vin || ""}
@@ -836,7 +836,7 @@ export default function InventoryNewPage() {
                         if (formData.category === "Équipement") handleInputChange("eq_serie", e.target.value)
                         if (formData.category === "Véhicule") handleInputChange("vh_vin", e.target.value)
                       }}
-                      placeholder="Ex: SN123456 / VIN"
+                      placeholder={t("Ex: SN123456 / VIN")}
                     />
                   </div>
                 </div>
@@ -844,7 +844,7 @@ export default function InventoryNewPage() {
               {formData.output_type === "Assignation" && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                   <div className="space-y-2">
-                    <Label htmlFor="cons_type">Type de consignataire</Label>
+                    <Label htmlFor="cons_type">{t("Type de consignataire")}</Label>
                     <Select
                       value={formData.cons_type || "Employé"}
                       onValueChange={(value: any) => handleInputChange("cons_type", value)}
@@ -860,19 +860,19 @@ export default function InventoryNewPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="cons_name">Nom Consignataire</Label>
+                    <Label htmlFor="cons_name">{t("Nom Consignataire")}</Label>
                     <Input
                       id="cons_name"
                       value={formData.cons_name || ""}
                       onChange={(e) => handleInputChange("cons_name", e.target.value)}
-                      placeholder="Ex: Agent Dupont"
+                      placeholder={t("Ex: Agent Dupont")}
                     />
                     {errors.cons_name && <p className="text-sm text-red-500">{errors.cons_name}</p>}
                   </div>
                 </div>
               )}
               <div className="space-y-2 mt-6">
-                <Label htmlFor="sto_comment">Commentaire</Label>
+                <Label htmlFor="sto_comment">{t("Commentaire")}</Label>
                 <Textarea
                   id="sto_comment"
                   value={formData.sto_comment || ""}
@@ -885,13 +885,13 @@ export default function InventoryNewPage() {
 
           {formData.gestion === "Statut" && (
             <div className="border-t pt-6">
-              <h2 className="font-semibold text-xl">Mise à jour de statut</h2>
+              <h2 className="font-semibold text-xl">{t("Mise à jour de statut")}</h2>
               <p className="text-sm text-gray-600 mt-2">
-                Sélectionnez l’article en stock, son état initial et le nouvel état. Le numéro de série est requis pour les catégories d’équipement sérialisées.
+                {t("Sélectionnez l’article en stock, son état initial et le nouvel état. Le numéro de série est requis pour les catégories d’équipement sérialisées.")}
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">{t("Description")}</Label>
                   <Select
                     value={formData.description || descriptionOptions[0] || ""}
                     onValueChange={(value: any) => handleInputChange("description", value)}
@@ -908,7 +908,7 @@ export default function InventoryNewPage() {
                   {errors.description && <p className="text-sm text-red-500">{errors.description}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="status_before">État initial</Label>
+                  <Label htmlFor="status_before">{t("État initial")}</Label>
                   <Select
                     value={formData.status_before || "Bon"}
                     onValueChange={(value: any) => handleInputChange("status_before", value)}
@@ -924,19 +924,19 @@ export default function InventoryNewPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="available_qty">Disponibilité</Label>
+                  <Label htmlFor="available_qty">{t("Disponibilité")}</Label>
                   <Input
                     id="available_qty"
                     value={statusQuantityFixed ? "1" : formData.qty.toString()}
                     disabled
-                    placeholder="Solde disponible"
+                    placeholder={t("Solde disponible")}
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                 {isSerialCategory && (
                   <div className="space-y-2">
-                    <Label htmlFor="serial">No. Série</Label>
+                    <Label htmlFor="serial">{t("No. Série")}</Label>
                     <Input
                       id="serial"
                       value={selectedSerial || ""}
@@ -945,12 +945,12 @@ export default function InventoryNewPage() {
                         if (formData.category === "Équipement") handleInputChange("eq_serie", e.target.value)
                         if (formData.category === "Véhicule") handleInputChange("vh_vin", e.target.value)
                       }}
-                      placeholder="Ex: SN123456 / VIN"
+                      placeholder={t("Ex: SN123456 / VIN")}
                     />
                   </div>
                 )}
                 <div className="space-y-2">
-                  <Label htmlFor="status_after">État actuel</Label>
+                  <Label htmlFor="status_after">{t("État actuel")}</Label>
                   <Select
                     value={formData.status_after || "Bon"}
                     onValueChange={(value: any) => handleInputChange("status_after", value)}
@@ -966,7 +966,7 @@ export default function InventoryNewPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="status_qty">Quantité</Label>
+                  <Label htmlFor="status_qty">{t("Quantité")}</Label>
                   <Input
                     id="status_qty"
                     type="number"
@@ -975,17 +975,17 @@ export default function InventoryNewPage() {
                     disabled={statusQuantityFixed}
                     onChange={(e) => handleInputChange("qty", parseInt(e.target.value) || 0)}
                   />
-                  {statusQuantityFixed && <p className="text-sm text-gray-500">Quantité fixe à 1 pour cette catégorie.</p>}
+                  {statusQuantityFixed && <p className="text-sm text-gray-500">{t("Quantité fixe à 1 pour cette catégorie.")}</p>}
                 </div>
               </div>
               <div className="space-y-2 mt-6">
-                <Label htmlFor="status_note">Commentaire</Label>
+                <Label htmlFor="status_note">{t("Commentaire")}</Label>
                 <Textarea
                   id="status_note"
                   value={formData.status_note || ""}
                   onChange={(e) => handleInputChange("status_note", e.target.value)}
                   rows={3}
-                  placeholder="Décrivez le changement de statut"
+                  placeholder={t("Décrivez le changement de statut")}
                 />
               </div>
             </div>
@@ -996,17 +996,17 @@ export default function InventoryNewPage() {
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Sauvegarde en cours...
+                  {t("Sauvegarde en cours...")}
                 </>
               ) : (
-                <>Sauvegarde</>
+                <>{t("Sauvegarde")}</>
               )}
             </Button>
             <Button type="button" variant="outline" onClick={handleNew} disabled={!isNewEnabled}>
-              Nouveau
+              {t("Nouveau")}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => navigate("/inventory")}>Abandonne</Button>
-            <Button type="button" variant="ghost" onClick={() => navigate("/inventory")}>Sortie</Button>
+            <Button type="button" variant="secondary" onClick={() => navigate("/inventory")}>{t("Abandonne")}</Button>
+            <Button type="button" variant="ghost" onClick={() => navigate("/inventory")}>{t("Sortie")}</Button>
           </div>
         </form>
       </Card>

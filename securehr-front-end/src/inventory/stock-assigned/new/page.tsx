@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -16,6 +17,7 @@ const CONSIGNEE_TYPES = ["Employé", "Poste d'affectation"]
 interface StockAssignedFormData extends Omit<StockAssigned, "sta_code" | "created_at" | "updated_at"> {}
 
 export default function StockAssignedForm() {
+  const { t } = useTranslation(["inventory", "common"])
   const navigate = useNavigate()
 
   const [isSaving, setIsSaving] = useState(false)
@@ -32,21 +34,21 @@ export default function StockAssignedForm() {
     const newErrors: Record<string, string> = {}
 
     if (!formData.sta_date) {
-      newErrors.sta_date = "La date est requise"
+      newErrors.sta_date = t("La date est requise")
     }
     if (!formData.sta_category) {
-      newErrors.sta_category = "La catégorie est requise"
+      newErrors.sta_category = t("La catégorie est requise")
     }
     if (formData.con_code <= 0) {
-      newErrors.con_code = "Le code du destinataire est requis"
+      newErrors.con_code = t("Le code du destinataire est requis")
     }
     if (formData.sta_qty <= 0) {
-      newErrors.sta_qty = "La quantité doit être supérieure à 0"
+      newErrors.sta_qty = t("La quantité doit être supérieure à 0")
     }
 
     // Check if at least one reference is provided
     if (!formData.wp_serie && !formData.eq_serie && !formData.vh_vin && !formData.mn_code && !formData.mat_code) {
-      newErrors.reference = "Vous devez fournir une référence d'article"
+      newErrors.reference = t("Vous devez fournir une référence d'article")
     }
 
     setErrors(newErrors)
@@ -66,7 +68,7 @@ export default function StockAssignedForm() {
       navigate("/inventory/stock-assigned/list")
     } catch (error) {
       console.error("Error saving stock assignment:", error)
-      setErrors({ general: "Erreur lors de la sauvegarde de l'assignation" })
+      setErrors({ general: t("Erreur lors de la sauvegarde de l'assignation") })
     } finally {
       setIsSaving(false)
     }
@@ -89,8 +91,8 @@ export default function StockAssignedForm() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold">Créer une Assignation de Stock</h1>
-        <p className="text-gray-600">Assignez un article en stock à un employé ou à un poste d'affectation</p>
+        <h1 className="text-2xl font-bold">{t("Créer une Assignation de Stock")}</h1>
+        <p className="text-gray-600">{t("Assignez un article en stock à un employé ou à un poste d'affectation")}</p>
       </div>
 
       <Card className="p-8 max-w-3xl">
@@ -102,7 +104,7 @@ export default function StockAssignedForm() {
             {/* Date */}
             <div className="space-y-2">
               <Label htmlFor="sta_date" className="required">
-                Date d'Assignation *
+                {t("Date d'Assignation")} *
               </Label>
               <Input
                 id="sta_date"
@@ -117,7 +119,7 @@ export default function StockAssignedForm() {
             {/* Catégorie */}
             <div className="space-y-2">
               <Label htmlFor="sta_category" className="required">
-                Catégorie *
+                {t("Catégorie")} *
               </Label>
               <Select
                 value={formData.sta_category}
@@ -140,7 +142,7 @@ export default function StockAssignedForm() {
             {/* Code Destinataire */}
             <div className="space-y-2">
               <Label htmlFor="con_code" className="required">
-                Code du Destinataire *
+                {t("Code du Destinataire")} *
               </Label>
               <Input
                 id="con_code"
@@ -148,7 +150,7 @@ export default function StockAssignedForm() {
                 min="1"
                 value={formData.con_code || ""}
                 onChange={(e) => handleInputChange("con_code", parseInt(e.target.value) || 0)}
-                placeholder="Ex: 1"
+                placeholder={t("Ex: 1")}
                 className={errors.con_code ? "border-red-500" : ""}
               />
               {errors.con_code && <p className="text-sm text-red-500">{errors.con_code}</p>}
@@ -157,7 +159,7 @@ export default function StockAssignedForm() {
             {/* Quantité */}
             <div className="space-y-2">
               <Label htmlFor="sta_qty" className="required">
-                Quantité *
+                {t("Quantité")} *
               </Label>
               <Input
                 id="sta_qty"
@@ -173,29 +175,29 @@ export default function StockAssignedForm() {
 
           {/* Commentaire */}
           <div className="space-y-2">
-            <Label htmlFor="sta_comment">Commentaire</Label>
+            <Label htmlFor="sta_comment">{t("Commentaire")}</Label>
             <Textarea
               id="sta_comment"
               value={formData.sta_comment || ""}
               onChange={(e) => handleInputChange("sta_comment", e.target.value)}
-              placeholder="Entrez tout commentaire pertinent..."
+              placeholder={t("Entrez tout commentaire pertinent...")}
               rows={3}
             />
           </div>
 
           <div className="border-t pt-6">
-            <h3 className="font-semibold mb-4">Références (Sélectionnez selon la catégorie)</h3>
+            <h3 className="font-semibold mb-4">{t("Références (Sélectionnez selon la catégorie)")}</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Numéro de Série Arme */}
               {formData.sta_category === "Arme à feu" && (
                 <div className="space-y-2">
-                  <Label htmlFor="wp_serie">Numéro de Série de l'Arme</Label>
+                  <Label htmlFor="wp_serie">{t("Numéro de Série de l'Arme")}</Label>
                   <Input
                     id="wp_serie"
                     value={formData.wp_serie || ""}
                     onChange={(e) => handleInputChange("wp_serie", e.target.value)}
-                    placeholder="Ex: SN123456"
+                    placeholder={t("Ex: SN123456")}
                   />
                 </div>
               )}
@@ -203,12 +205,12 @@ export default function StockAssignedForm() {
               {/* Série Équipement */}
               {formData.sta_category === "Équipement" && (
                 <div className="space-y-2">
-                  <Label htmlFor="eq_serie">Série de l'Équipement (IMEI)</Label>
+                  <Label htmlFor="eq_serie">{t("Série de l'Équipement (IMEI)")}</Label>
                   <Input
                     id="eq_serie"
                     value={formData.eq_serie || ""}
                     onChange={(e) => handleInputChange("eq_serie", e.target.value)}
-                    placeholder="Ex: 356938095636790"
+                    placeholder={t("Ex: 356938095636790")}
                   />
                 </div>
               )}
@@ -216,12 +218,12 @@ export default function StockAssignedForm() {
               {/* VIN Véhicule */}
               {formData.sta_category === "Véhicule" && (
                 <div className="space-y-2">
-                  <Label htmlFor="vh_vin">VIN du Véhicule</Label>
+                  <Label htmlFor="vh_vin">{t("VIN du Véhicule")}</Label>
                   <Input
                     id="vh_vin"
                     value={formData.vh_vin || ""}
                     onChange={(e) => handleInputChange("vh_vin", e.target.value)}
-                    placeholder="Ex: 1HGCM82646A004352"
+                    placeholder={t("Ex: 1HGCM82646A004352")}
                   />
                 </div>
               )}
@@ -229,13 +231,13 @@ export default function StockAssignedForm() {
               {/* Code Munition */}
               {formData.sta_category === "Munition" && (
                 <div className="space-y-2">
-                  <Label htmlFor="mn_code">Code Munition</Label>
+                  <Label htmlFor="mn_code">{t("Code Munition")}</Label>
                   <Input
                     id="mn_code"
                     type="number"
                     value={formData.mn_code || ""}
                     onChange={(e) => handleInputChange("mn_code", parseInt(e.target.value) || undefined)}
-                    placeholder="Ex: 1"
+                    placeholder={t("Ex: 1")}
                   />
                 </div>
               )}
@@ -243,13 +245,13 @@ export default function StockAssignedForm() {
               {/* Code Matériel */}
               {formData.sta_category === "Autres matériels" && (
                 <div className="space-y-2">
-                  <Label htmlFor="mat_code">Code Matériel</Label>
+                  <Label htmlFor="mat_code">{t("Code Matériel")}</Label>
                   <Input
                     id="mat_code"
                     type="number"
                     value={formData.mat_code || ""}
                     onChange={(e) => handleInputChange("mat_code", parseInt(e.target.value) || undefined)}
-                    placeholder="Ex: 1"
+                    placeholder={t("Ex: 1")}
                   />
                 </div>
               )}
@@ -262,14 +264,14 @@ export default function StockAssignedForm() {
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Sauvegarde en cours...
+                  {t("Sauvegarde en cours...")}
                 </>
               ) : (
-                <>Créer</>
+                <>{t("Créer")}</>
               )}
             </Button>
             <Button type="button" variant="outline" onClick={() => navigate("/inventory/stock-assigned/list")}>
-              Annuler
+              {t("Annuler")}
             </Button>
           </div>
         </form>

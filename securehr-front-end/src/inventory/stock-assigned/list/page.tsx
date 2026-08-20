@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -37,6 +38,7 @@ const CATEGORIES = [
 ];
 
 export default function StockAssignedList() {
+  const { t } = useTranslation(["inventory", "common"]);
   const [assignments, setAssignments] = useState<StockAssigned[]>([]);
   const [filteredAssignments, setFilteredAssignments] = useState<
     StockAssigned[]
@@ -111,12 +113,12 @@ export default function StockAssignedList() {
 
   const exportToCSV = () => {
     const headers = [
-      "Code",
-      "Date",
-      "Catégorie",
-      "Destinataire",
-      "Quantité",
-      "Commentaire",
+      t("Code"),
+      t("Date"),
+      t("Catégorie"),
+      t("Destinataire"),
+      t("Quantité"),
+      t("Commentaire"),
     ];
     const data = filteredAssignments.map((a) => [
       a.sta_code,
@@ -141,11 +143,11 @@ export default function StockAssignedList() {
   return (
     <div className="space-y-6 p-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Assignations de Stock</h1>
+        <h1 className="text-2xl font-bold">{t("Assignations de Stock")}</h1>
         <Button asChild>
           <Link to="/inventory/stock-assigned/new">
             <Plus className="h-4 w-4 mr-2" />
-            Nouvelle Assignation
+            {t("Nouvelle Assignation")}
           </Link>
         </Button>
       </div>
@@ -154,7 +156,7 @@ export default function StockAssignedList() {
       <Card className="p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Date Début</label>
+            <label className="text-sm font-medium">{t("Date Début")}</label>
             <Input
               type="date"
               value={startDate}
@@ -163,7 +165,7 @@ export default function StockAssignedList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Date Fin</label>
+            <label className="text-sm font-medium">{t("Date Fin")}</label>
             <Input
               type="date"
               value={endDate}
@@ -172,16 +174,16 @@ export default function StockAssignedList() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Catégorie</label>
+            <label className="text-sm font-medium">{t("Catégorie")}</label>
             <Select
               value={filterCategory || "all"}
               onValueChange={(v) => setFilterCategory(v === "all" ? "" : v)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Toutes les catégories" />
+                <SelectValue placeholder={t("Toutes les catégories")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les catégories</SelectItem>
+                <SelectItem value="all">{t("Toutes les catégories")}</SelectItem>
                 {CATEGORIES.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
@@ -193,7 +195,7 @@ export default function StockAssignedList() {
 
           <div className="flex items-end gap-2">
             <Button onClick={applyFilters} className="flex-1">
-              Filtrer
+              {t("Filtrer")}
             </Button>
           </div>
         </div>
@@ -208,7 +210,7 @@ export default function StockAssignedList() {
               setFilteredAssignments(assignments);
             }}
           >
-            Réinitialiser
+            {t("Réinitialiser")}
           </Button>
         </div>
       </Card>
@@ -217,7 +219,7 @@ export default function StockAssignedList() {
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={exportToCSV} disabled={isLoading}>
           <Download className="h-4 w-4 mr-2" />
-          Exporter CSV
+          {t("Exporter CSV")}
         </Button>
       </div>
 
@@ -231,14 +233,14 @@ export default function StockAssignedList() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Catégorie</TableHead>
-                <TableHead>Référence</TableHead>
-                <TableHead>Destinataire</TableHead>
-                <TableHead>Quantité</TableHead>
-                <TableHead>Commentaire</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("Code")}</TableHead>
+                <TableHead>{t("Date")}</TableHead>
+                <TableHead>{t("Catégorie")}</TableHead>
+                <TableHead>{t("Référence")}</TableHead>
+                <TableHead>{t("Destinataire")}</TableHead>
+                <TableHead>{t("Quantité")}</TableHead>
+                <TableHead>{t("Commentaire")}</TableHead>
+                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -283,7 +285,7 @@ export default function StockAssignedList() {
                             className="text-red-600"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Supprimer
+                            {t("Supprimer")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -296,7 +298,7 @@ export default function StockAssignedList() {
                     colSpan={8}
                     className="text-center py-8 text-gray-500"
                   >
-                    Aucune assignation trouvée
+                    {t("Aucune assignation trouvée")}
                   </TableCell>
                 </TableRow>
               )}
@@ -309,19 +311,19 @@ export default function StockAssignedList() {
       {showDeleteConfirm && selectedAssignment && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">Confirmer la suppression</h2>
+            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
             <p className="mb-6 text-gray-600">
-              Êtes-vous sûr de vouloir supprimer cette assignation de stock ?
+              {t("Êtes-vous sûr de vouloir supprimer cette assignation de stock ?")}
             </p>
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Annuler
+                {t("Annuler")}
               </Button>
               <Button variant="destructive" onClick={handleDeleteAssignment}>
-                Supprimer
+                {t("Supprimer")}
               </Button>
             </div>
           </Card>
