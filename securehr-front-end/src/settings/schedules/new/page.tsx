@@ -10,10 +10,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { X, Save } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { createScheduleType } from "@/service/schedule-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewSchedulePage() {
     const navigate = useNavigate()
     const { t } = useTranslation(["settings", "common"])
+    const [isSaving, setIsSaving] = useState(false)
+    const [apiError, setApiError] = useState<string | null>(null)
     const [formData, setFormData] = useState({
         name: "",
         abbreviation: "",
@@ -39,8 +43,8 @@ export default function NewSchedulePage() {
     const validateForm = () => {
         const newErrors: Record<string, boolean> = {}
 
-        if (!formData.name.trim()) newErrors.name = true
-        if (!formData.abbreviation.trim() || formData.abbreviation.length > 4) newErrors.abbreviation = true
+        if (!formData.name.trim() || formData.name.length > 30) newErrors.name = true
+        if (!formData.abbreviation.trim() || formData.abbreviation.length > 6) newErrors.abbreviation = true
         if (!formData.startTime) newErrors.startTime = true
         if (!formData.endTime) newErrors.endTime = true
         if (!formData.overtimeStartHour) newErrors.overtimeStartHour = true
@@ -49,10 +53,31 @@ export default function NewSchedulePage() {
         return Object.keys(newErrors).length === 0
     }
 
-    const handleSave = () => {
-        if (validateForm()) {
-            console.log("Saving schedule:", formData)
+    const handleSave = async () => {
+        if (!validateForm()) return
+
+        setIsSaving(true)
+        setApiError(null)
+        try {
+            await createScheduleType({
+                schedName: formData.name.trim(),
+                schedAbrev: formData.abbreviation.trim(),
+                schedDescrip: formData.description.trim() || undefined,
+                startDayInitial: Number(formData.startDay),
+                schedStartTime: formData.startTime,
+                endDayInitial: Number(formData.endDay),
+                schedEndTime: formData.endTime,
+                overtimeStatus: formData.overtimeStatus as "Applicable" | "Non-applicable",
+                overtimeMethod: formData.overtimeMethod as "Journalier" | "Hebdomadaire",
+                overtimeStartHour: Number(formData.overtimeStartHour),
+            })
             navigate("/settings/schedules/list")
+        } catch (err) {
+            setApiError(
+                getApiErrorMessage(err, "Erreur lors de la création de l'horaire"),
+            )
+        } finally {
+            setIsSaving(false)
         }
     }
 
@@ -63,7 +88,7 @@ export default function NewSchedulePage() {
     const isFormValid =
         formData.name.trim() &&
         formData.abbreviation.trim() &&
-        formData.abbreviation.length <= 4 &&
+        formData.abbreviation.length <= 6 &&
         formData.startTime &&
         formData.endTime &&
         formData.overtimeStartHour
@@ -76,6 +101,11 @@ export default function NewSchedulePage() {
                         <CardTitle className="text-2xl font-bold text-[#111827]">{t("Créer un Nouvel Horaire")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
+                        {apiError && (
+                            <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                                {apiError}
+                            </p>
+                        )}
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <Label htmlFor="name" className="text-[#111827] font-semibold">
@@ -99,7 +129,7 @@ export default function NewSchedulePage() {
                                     value={formData.abbreviation}
                                     onChange={(e) => handleChange("abbreviation", e.target.value.toUpperCase())}
                                     placeholder={t("Ex: JR01")}
-                                    maxLength={4}
+                                    maxLength={6}
                                     className={errors.abbreviation ? "border-red-500" : ""}
                                 />
                             </div>
@@ -243,11 +273,11 @@ export default function NewSchedulePage() {
                             </Button>
                             <Button
                                 onClick={handleSave}
-                                disabled={!isFormValid}
+                                disabled={!isFormValid || isSaving}
                                 className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white disabled:opacity-50"
                             >
                                 <Save className="w-4 h-4 mr-2" />
-                                {t("Sauvegarde")}
+                                {isSaving ? t("Enregistrement...") : t("Sauvegarde")}
                             </Button>
                         </div>
                     </CardContent>

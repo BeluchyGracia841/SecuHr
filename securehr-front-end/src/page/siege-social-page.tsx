@@ -9,14 +9,16 @@ import { Label } from "../components/ui/label"
 import { Input } from "../components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select"
 import { Textarea } from "../components/ui/textarea"
+import { getBranches, updateBranch, type Branch } from "@/service/branch-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
+// Maps the "Siège Social" row of the branch table (see the spec, "Structure des
+// données de table branch"). The spec stores the address as a single field and
+// both phones as "(code zone) + numéro", hence the area-code/number split here.
 interface CompanyData {
   companyName: string
   ceoName: string
   address: string
-  city: string
-  postalCode: string
-  country: string
   phoneAreaCode: string
   phoneNumber: string
   faxAreaCode: string
@@ -25,6 +27,16 @@ interface CompanyData {
   website: string
   logo: string
 }
+
+const splitPhone = (phone?: string): { areaCode: string; number: string } => {
+  const match = (phone ?? "").match(/^(\+\d+)\s*(.*)$/)
+  return match
+    ? { areaCode: match[1], number: match[2] }
+    : { areaCode: "", number: phone ?? "" }
+}
+
+const joinPhone = (areaCode: string, number: string): string =>
+  [areaCode, number].filter(Boolean).join(" ").trim()
 
 const areaCodes = [
   { code: "+1", country: "Canada/USA" },
@@ -41,13 +53,13 @@ export default function SiegeSocialPage() {
 
   const [isEditing, setIsEditing] = useState(false)
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [branch, setBranch] = useState<Branch | null>(null)
   const [companyData, setCompanyData] = useState<CompanyData>({
     companyName: "",
     ceoName: "",
     address: "",
-    city: "",
-    postalCode: "",
-    country: "",
     phoneAreaCode: "",
     phoneNumber: "",
     faxAreaCode: "",
@@ -58,18 +70,35 @@ export default function SiegeSocialPage() {
   })
 
   useEffect(() => {
-    // Check authentication
-    const user = localStorage.getItem("user")
-    if (!user) {
-
-      return
-    }
-
-    // Load existing company data if available
-    const savedData = localStorage.getItem("companyData")
-    if (savedData) {
-      setCompanyData(JSON.parse(savedData))
-    }
+    getBranches({ pageSize: 100 })
+      .then((branches) => {
+        const headquarters = branches.find((b) => b.branchType === "Siège Social")
+        if (!headquarters) {
+          setError("Aucune branche de type « Siège Social » n'a été trouvée.")
+          return
+        }
+        const phone = splitPhone(headquarters.branchPhone1)
+        const fax = splitPhone(headquarters.branchPhone2)
+        setBranch(headquarters)
+        setCompanyData({
+          companyName: headquarters.branchName,
+          ceoName: headquarters.branchManager,
+          address: headquarters.branchAddress,
+          phoneAreaCode: phone.areaCode,
+          phoneNumber: phone.number,
+          faxAreaCode: fax.areaCode,
+          faxNumber: fax.number,
+          email: headquarters.branchEmail ?? "",
+          website: headquarters.branchSite ?? "",
+          logo: headquarters.branchLogo ?? "",
+        })
+      })
+      .catch((err) =>
+        setError(
+          getApiErrorMessage(err, "Erreur lors du chargement des informations du siège social"),
+        ),
+      )
+      .finally(() => setLoading(false))
   }, [])
 
   const capitalizeWords = (text: string) => {
@@ -80,7 +109,7 @@ export default function SiegeSocialPage() {
     let processedValue = value
 
     // Auto-capitalize for specific fields
-    if (field === "companyName" || field === "ceoName" || field === "address" || field === "city") {
+    if (field === "companyName" || field === "ceoName" || field === "address") {
       processedValue = capitalizeWords(value)
     }
 
@@ -91,36 +120,28 @@ export default function SiegeSocialPage() {
   }
 
   const validateForm = () => {
-    const requiredFields = ["companyName", "ceoName", "address", "city", "phoneNumber", "email"]
+    // The spec makes branch_name, branch_address, phone1 and branch_manager mandatory.
+    const requiredLabels: Partial<Record<keyof CompanyData, string>> = {
+      companyName: "Nom de la Compagnie",
+      ceoName: "Nom du PDG",
+      address: "Adresse",
+      phoneNumber: "Numéro de téléphone",
+    }
 
-    for (const field of requiredFields) {
+    for (const [field, label] of Object.entries(requiredLabels)) {
       if (!companyData[field as keyof CompanyData]) {
-        setError(
-          `Le champ ${field === "companyName"
-            ? "Nom de la Compagnie"
-            : field === "ceoName"
-              ? "Nom du PDG"
-              : field === "address"
-                ? "Adresse"
-                : field === "city"
-                  ? "Ville"
-                  : field === "phoneNumber"
-                    ? "Numéro de téléphone"
-                    : "Email"
-          } est obligatoire.`,
-        )
+        setError(`Le champ ${label} est obligatoire.`)
         return false
       }
     }
 
-    // Email validation
+    // branch_email is optional in the spec, so only validate it when filled in.
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(companyData.email)) {
+    if (companyData.email && !emailRegex.test(companyData.email)) {
       setError("Format d'email invalide.")
       return false
     }
 
-    // Phone number validation (basic)
     const phoneRegex = /^\d{7,15}$/
     if (!phoneRegex.test(companyData.phoneNumber.replace(/\s/g, ""))) {
       setError("Format de numéro de téléphone invalide.")
@@ -130,17 +151,35 @@ export default function SiegeSocialPage() {
     return true
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setError("")
 
-    if (!validateForm()) {
+    if (!branch || !validateForm()) {
       return
     }
 
-    // Save to localStorage (in real app, this would be an API call)
-    localStorage.setItem("companyData", JSON.stringify(companyData))
-    setIsEditing(false)
-    alert("Données sauvegardées avec succès!")
+    setIsSaving(true)
+    try {
+      const updated = await updateBranch(branch.branchId, {
+        branchName: companyData.companyName.trim(),
+        branchAddress: companyData.address.trim(),
+        branchPhone1: joinPhone(companyData.phoneAreaCode, companyData.phoneNumber),
+        branchPhone2:
+          joinPhone(companyData.faxAreaCode, companyData.faxNumber) || undefined,
+        branchEmail: companyData.email.trim() || undefined,
+        branchSite: companyData.website.trim() || undefined,
+        branchManager: companyData.ceoName.trim(),
+        branchLogo: companyData.logo || undefined,
+      })
+      setBranch(updated)
+      setIsEditing(false)
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, "Erreur lors de l'enregistrement du siège social"),
+      )
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const handleLogoUpload = () => {
@@ -165,9 +204,15 @@ export default function SiegeSocialPage() {
             <CardTitle>Informations Générales de la Compagnie</CardTitle>
             <div className="flex gap-2">
               {isEditing ? (
-                <Button onClick={handleSave}>Enregistrez</Button>
+                <Button onClick={handleSave} disabled={isSaving}>
+                  {isSaving ? "Enregistrement..." : "Enregistrez"}
+                </Button>
               ) : (
-                <Button variant="outline" onClick={() => setIsEditing(true)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setIsEditing(true)}
+                  disabled={loading || !branch}
+                >
                   Modifiez
                 </Button>
               )}
@@ -229,28 +274,6 @@ export default function SiegeSocialPage() {
                   disabled={!isEditing}
                   placeholder="Entrez l'adresse complète"
                   rows={3}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="city">Ville *</Label>
-                <Input
-                  id="city"
-                  value={companyData.city}
-                  onChange={(e) => handleInputChange("city", e.target.value)}
-                  disabled={!isEditing}
-                  placeholder="Entrez la ville"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="postalCode">Code Postal</Label>
-                <Input
-                  id="postalCode"
-                  value={companyData.postalCode}
-                  onChange={(e) => handleInputChange("postalCode", e.target.value)}
-                  disabled={!isEditing}
-                  placeholder="Entrez le code postal"
                 />
               </div>
 

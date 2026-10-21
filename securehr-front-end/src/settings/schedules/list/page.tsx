@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
@@ -9,81 +9,38 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Search, MoreVertical, Plus, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-
-interface Schedule {
-  id: number
-  code: string
-  name: string
-  abbreviation: string
-  description: string
-  startDay: number
-  startTime: string
-  endDay: number
-  endTime: string
-  overtimeStatus: "Applicable" | "Non-applicable"
-  overtimeMethod: "Journalier" | "Hebdomadaire"
-  overtimeStartHour: number
-}
+import { getScheduleTypes, toInputTime, type ScheduleType } from "@/service/schedule-service"
 
 export default function ScheduleListPage() {
    const navigate = useNavigate()
   const { t } = useTranslation(["settings", "common"])
   const [searchTerm, setSearchTerm] = useState("")
+  const [schedules, setSchedules] = useState<ScheduleType[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const [schedules] = useState<Schedule[]>([
-    {
-      id: 1,
-      code: "JR01",
-      name: "Horaire de Jour Standard",
-      abbreviation: "JR01",
-      description: "Horaire de jour pour agents de sécurité réguliers",
-      startDay: 0,
-      startTime: "08:00",
-      endDay: 0,
-      endTime: "16:00",
-      overtimeStatus: "Applicable",
-      overtimeMethod: "Journalier",
-      overtimeStartHour: 8,
-    },
-    {
-      id: 2,
-      code: "NT01",
-      name: "Horaire de Nuit",
-      abbreviation: "NT01",
-      description: "Horaire de nuit pour surveillance nocturne",
-      startDay: 0,
-      startTime: "22:00",
-      endDay: 1,
-      endTime: "06:00",
-      overtimeStatus: "Applicable",
-      overtimeMethod: "Hebdomadaire",
-      overtimeStartHour: 40,
-    },
-    {
-      id: 3,
-      code: "WE01",
-      name: "Horaire de Fin de Semaine",
-      abbreviation: "WE01",
-      description: "Horaire spécial pour les weekends",
-      startDay: 0,
-      startTime: "09:00",
-      endDay: 0,
-      endTime: "17:00",
-      overtimeStatus: "Non-applicable",
-      overtimeMethod: "Journalier",
-      overtimeStartHour: 8,
-    },
-  ])
+  useEffect(() => {
+    getScheduleTypes()
+      .then(setSchedules)
+      .catch((err) =>
+        setError(
+          err?.response?.data?.message ?? "Erreur lors du chargement des horaires",
+        ),
+      )
+      .finally(() => setLoading(false))
+  }, [])
 
-  const filteredSchedules = schedules.filter(
-    (schedule) =>
-      schedule.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      schedule.abbreviation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      schedule.description.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+  const filteredSchedules = schedules.filter((schedule) => {
+    const term = searchTerm.toLowerCase()
+    return (
+      schedule.schedName.toLowerCase().includes(term) ||
+      schedule.schedAbrev.toLowerCase().includes(term) ||
+      (schedule.schedDescrip ?? "").toLowerCase().includes(term)
+    )
+  })
 
-  const handleEdit = (id: number) => {
-   navigate(`/settings/schedules/modify/${id}`)
+  const handleEdit = (schedName: string) => {
+    navigate(`/settings/schedules/modify/${encodeURIComponent(schedName)}`)
   }
 
   const handleClose = () => {
@@ -124,10 +81,17 @@ export default function ScheduleListPage() {
             </div>
           </CardHeader>
           <CardContent>
+            {error && (
+              <p className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {error}
+              </p>
+            )}
+            {loading ? (
+              <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[#111827] font-semibold">{t("Code")}</TableHead>
                   <TableHead className="text-[#111827] font-semibold">{t("Nom")}</TableHead>
                   <TableHead className="text-[#111827] font-semibold">{t("Abréviation")}</TableHead>
                   <TableHead className="text-[#111827] font-semibold">{t("Horaire")}</TableHead>
@@ -138,22 +102,21 @@ export default function ScheduleListPage() {
               </TableHeader>
               <TableBody>
                 {filteredSchedules.map((schedule) => (
-                  <TableRow key={schedule.id}>
-                    <TableCell className="font-medium">{schedule.code}</TableCell>
-                    <TableCell>{schedule.name}</TableCell>
+                  <TableRow key={schedule.schedName}>
+                    <TableCell className="font-medium">{schedule.schedName}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="font-mono">
-                        {schedule.abbreviation}
+                        {schedule.schedAbrev}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
                         <div>
                           {t("Jour {{startDay}}: {{startTime}} - Jour {{endDay}}: {{endTime}}", {
-                            startDay: schedule.startDay,
-                            startTime: schedule.startTime,
-                            endDay: schedule.endDay,
-                            endTime: schedule.endTime,
+                            startDay: schedule.startDayInitial,
+                            startTime: toInputTime(schedule.schedStartTime),
+                            endDay: schedule.endDayInitial,
+                            endTime: toInputTime(schedule.schedEndTime),
                           })}
                         </div>
                       </div>
@@ -184,7 +147,7 @@ export default function ScheduleListPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEdit(schedule.id)}>{t("Edit")}</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleEdit(schedule.schedName)}>{t("Edit")}</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -192,6 +155,7 @@ export default function ScheduleListPage() {
                 ))}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
       </main>

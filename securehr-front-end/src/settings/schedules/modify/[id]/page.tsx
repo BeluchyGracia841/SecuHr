@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
@@ -9,25 +9,60 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { X, Save, Edit } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+    getScheduleTypeByName,
+    updateScheduleType,
+    toInputTime,
+} from "@/service/schedule-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifySchedulePage() {
     const navigate = useNavigate()
     const { id } = useParams()
+    const schedName = id ? decodeURIComponent(id) : ""
     const { t } = useTranslation(["settings", "common"])
     const [isEditing, setIsEditing] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [isSaving, setIsSaving] = useState(false)
+    const [apiError, setApiError] = useState<string | null>(null)
 
     const [formData, setFormData] = useState({
-        name: "Horaire de Jour Standard",
-        abbreviation: "JR01",
-        description: "Horaire de jour pour agents de sécurité réguliers",
+        name: "",
+        abbreviation: "",
+        description: "",
         startDay: "0",
-        startTime: "08:00",
+        startTime: "",
         endDay: "0",
-        endTime: "16:00",
+        endTime: "",
         overtimeStatus: "Applicable",
         overtimeMethod: "Journalier",
-        overtimeStartHour: "8",
+        overtimeStartHour: "",
     })
+
+    useEffect(() => {
+        if (!schedName) return
+        getScheduleTypeByName(schedName)
+            .then((schedule) =>
+                setFormData({
+                    name: schedule.schedName,
+                    abbreviation: schedule.schedAbrev,
+                    description: schedule.schedDescrip ?? "",
+                    startDay: String(schedule.startDayInitial),
+                    startTime: toInputTime(schedule.schedStartTime),
+                    endDay: String(schedule.endDayInitial),
+                    endTime: toInputTime(schedule.schedEndTime),
+                    overtimeStatus: schedule.overtimeStatus,
+                    overtimeMethod: schedule.overtimeMethod,
+                    overtimeStartHour: String(schedule.overtimeStartHour),
+                }),
+            )
+            .catch((err) =>
+                setApiError(
+                    getApiErrorMessage(err, "Erreur lors du chargement de l'horaire"),
+                ),
+            )
+            .finally(() => setLoading(false))
+    }, [schedName])
 
     const handleChange = (field: string, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }))
@@ -37,10 +72,32 @@ export default function ModifySchedulePage() {
         setIsEditing(true)
     }
 
-    const handleSave = () => {
-    console.log("Saving schedule modifications for ID:", id, formData)
-    setIsEditing(false)
-  }
+    const handleSave = async () => {
+        setIsSaving(true)
+        setApiError(null)
+        try {
+            await updateScheduleType(schedName, {
+                schedName: formData.name.trim(),
+                schedAbrev: formData.abbreviation.trim(),
+                schedDescrip: formData.description.trim() || undefined,
+                startDayInitial: Number(formData.startDay),
+                schedStartTime: formData.startTime,
+                endDayInitial: Number(formData.endDay),
+                schedEndTime: formData.endTime,
+                overtimeStatus: formData.overtimeStatus as "Applicable" | "Non-applicable",
+                overtimeMethod: formData.overtimeMethod as "Journalier" | "Hebdomadaire",
+                overtimeStartHour: Number(formData.overtimeStartHour),
+            })
+            setIsEditing(false)
+            navigate("/settings/schedules/list")
+        } catch (err) {
+            setApiError(
+                getApiErrorMessage(err, "Erreur lors de la mise à jour de l'horaire"),
+            )
+        } finally {
+            setIsSaving(false)
+        }
+    }
 
     const handleClose = () => {
         navigate("/settings/schedules/list")
@@ -54,6 +111,14 @@ export default function ModifySchedulePage() {
                         <CardTitle className="text-2xl font-bold text-[#111827]">{t("Modifier l'Horaire")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
+                        {apiError && (
+                            <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                                {apiError}
+                            </p>
+                        )}
+                        {loading && (
+                            <p className="text-sm text-muted-foreground">{t("Chargement...")}</p>
+                        )}
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <Label htmlFor="name" className="text-[#111827] font-semibold">
@@ -190,9 +255,13 @@ export default function ModifySchedulePage() {
                                     {t("Modifie")}
                                 </Button>
                             ) : (
-                                <Button onClick={handleSave} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
+                                <Button
+                                    onClick={handleSave}
+                                    disabled={isSaving}
+                                    className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white disabled:opacity-50"
+                                >
                                     <Save className="w-4 h-4 mr-2" />
-                                    {t("Sauvegarde")}
+                                    {isSaving ? t("Enregistrement...") : t("Sauvegarde")}
                                 </Button>
                             )}
                         </div>
