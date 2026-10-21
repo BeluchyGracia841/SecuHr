@@ -31,6 +31,7 @@ import {
   type ThirdReference,
 } from "@/service/reference-service";
 import axiosInstance from "@/api/axiosInstance";
+import { getApiErrorData, getApiErrorMessage } from "@/lib/api-error"
 
 const REQUIRED_FILES = [
   "Carte d'identité",
@@ -39,6 +40,14 @@ const REQUIRED_FILES = [
   "Certificat médical",
   "Photo d'identité",
 ];
+
+// Raw row from GET /Reference/applicant/{apCode}. The backend has been seen to
+// answer with either casing, hence the two spellings of the name field.
+interface LinkedReferenceRow {
+  trefCode: number;
+  trefName?: string;
+  TrefName?: string;
+}
 
 interface LinkedReference {
   trefCode: number;
@@ -119,7 +128,7 @@ export default function ModifyApplicantPage() {
       .then((res) => {
         const items = res.data?.data?.items ?? res.data?.data ?? [];
         setLinkedReferences(
-          items.map((r: any) => ({
+          items.map((r: LinkedReferenceRow) => ({
             trefCode: r.trefCode,
             name: r.trefName || r.TrefName || "Référence",
           })),
@@ -143,8 +152,8 @@ export default function ModifyApplicantPage() {
       });
       setInfoSaved(true);
       setTimeout(() => setInfoSaved(false), 3000);
-    } catch (err: any) {
-      const responseData = err?.response?.data;
+    } catch (err) {
+      const responseData = getApiErrorData(err);
       let message = responseData?.message;
       if (!message && responseData?.errors) {
         message = Object.values(responseData.errors as Record<string, string[]>)
@@ -168,11 +177,10 @@ export default function ModifyApplicantPage() {
       await submitApplicantFiles(id, fileList);
       setFilesSaved(true);
       setTimeout(() => setFilesSaved(false), 3000);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Erreur lors de la soumission des fichiers:", err);
       alert(
-        err?.response?.data?.message ||
-          t("Erreur lors de la soumission des documents."),
+        getApiErrorMessage(err, t("Erreur lors de la soumission des documents.")),
       );
     } finally {
       setSavingFiles(false);
@@ -193,11 +201,10 @@ export default function ModifyApplicantPage() {
       setApplicant((prev) => (prev ? { ...prev, status: finalStatus } : prev));
       setEvalSaved(true);
       setTimeout(() => setEvalSaved(false), 3000);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Erreur lors de l'évaluation:", err);
       alert(
-        err?.response?.data?.message ||
-          t("Erreur lors de l'enregistrement de l'évaluation."),
+        getApiErrorMessage(err, t("Erreur lors de l'enregistrement de l'évaluation.")),
       );
     } finally {
       setSavingEval(false);
@@ -217,9 +224,9 @@ export default function ModifyApplicantPage() {
       await hireApplicant(id);
       alert(t("Aspirant embauché avec succès !"));
       navigate("/hr/employees/list");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Erreur lors de l'embauche:", err);
-      alert(err?.response?.data?.message || t("Erreur lors de l'embauche."));
+      alert(getApiErrorMessage(err, t("Erreur lors de l'embauche.")));
     } finally {
       setHiring(false);
     }
@@ -237,10 +244,9 @@ export default function ModifyApplicantPage() {
         { trefCode, name: ref.fullName },
       ]);
       setSelectedReference("");
-    } catch (err: any) {
+    } catch (err) {
       alert(
-        err?.response?.data?.message ||
-          t("Erreur lors de l'ajout de la référence."),
+        getApiErrorMessage(err, t("Erreur lors de l'ajout de la référence.")),
       );
     }
   };
@@ -252,10 +258,9 @@ export default function ModifyApplicantPage() {
       setLinkedReferences(
         linkedReferences.filter((r) => r.trefCode !== trefCode),
       );
-    } catch (err: any) {
+    } catch (err) {
       alert(
-        err?.response?.data?.message ||
-          t("Erreur lors du retrait de la référence."),
+        getApiErrorMessage(err, t("Erreur lors du retrait de la référence.")),
       );
     }
   };

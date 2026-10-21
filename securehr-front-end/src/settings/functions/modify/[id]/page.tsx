@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { getFunctionById, updateFunction } from "@/service/function-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifyFunctionPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -37,7 +38,7 @@ export default function ModifyFunctionPage() {
           funcDescrip: func.funcDescrip,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de la fonction")))
+      .catch((err) => setApiError(getApiErrorMessage(err, t("Erreur lors du chargement de la fonction"))))
       .finally(() => setLoading(false))
   }, [funcCode])
 
@@ -84,8 +85,8 @@ export default function ModifyFunctionPage() {
       })
       setIsEditing(false)
       navigate("/settings/functions/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour de la fonction"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la mise à jour de la fonction")))
     } finally {
       setSaving(false)
     }

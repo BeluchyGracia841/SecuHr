@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { createFunction } from "@/service/function-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewFunctionPage() {
     const { t } = useTranslation(["settings", "common"])
@@ -59,8 +60,8 @@ export default function NewFunctionPage() {
         try {
             await createFunction(formData)
             navigate("/settings/functions/list")
-        } catch (err: any) {
-            setApiError(err.response?.data?.message ?? t("Erreur lors de la création de la fonction"))
+        } catch (err) {
+            setApiError(getApiErrorMessage(err, t("Erreur lors de la création de la fonction")))
         } finally {
             setSaving(false)
         }

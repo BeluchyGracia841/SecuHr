@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getReferenceById, updateReference } from "@/service/reference-service"
+import { getApiErrorData } from "@/lib/api-error"
 
 interface ReferenceForm {
   referent: string
@@ -109,9 +110,9 @@ export default function ModifyReferencePage() {
       })
       setSaved(true)
       setEditable(false)
-    } catch (err: any) {
+    } catch (err) {
       console.error("Erreur lors de la mise à jour de la référence:", err)
-      const responseData = err?.response?.data
+      const responseData = getApiErrorData(err)
       let message = responseData?.message
       if (!message && responseData?.errors) {
         message = Object.values(responseData.errors as Record<string, string[]>).flat().join(" ")

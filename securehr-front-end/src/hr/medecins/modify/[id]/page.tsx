@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { getDoctorById, updateDoctor } from "@/service/medecin-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 interface DoctorForm {
   empCode: string
@@ -63,8 +64,8 @@ export default function ModifyDoctorPage() {
       await updateDoctor(docCode, { docName: form.docName, docPhone: form.docPhone })
       setSaved(true)
       setEditable(false)
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la sauvegarde"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la sauvegarde")))
     } finally {
       setSaving(false)
     }

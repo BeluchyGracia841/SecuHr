@@ -41,7 +41,7 @@ export function LoginForm() {
 
       // ✅ navigate after successful login
       navigate("/dashboard")
-    } catch (err) {
+    } catch {
       setError("Login failed, please try again")
     } finally {
       setIsLoading(false)

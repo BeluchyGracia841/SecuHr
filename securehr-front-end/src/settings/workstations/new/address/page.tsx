@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createAddress } from "@/service/address-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 const ADDRESS_CODE_KEY = "workstationAddressCode"
 
@@ -67,8 +68,8 @@ export default function AddAddressPage() {
       })
       sessionStorage.setItem(ADDRESS_CODE_KEY, String(address.addressCode))
       navigate("/settings/workstations/new")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la création de l'adresse"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la création de l'adresse")))
     } finally {
       setSaving(false)
     }

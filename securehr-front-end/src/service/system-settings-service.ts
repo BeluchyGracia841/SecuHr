@@ -9,6 +9,15 @@ interface ApiResponse<T> {
 }
 
 // System Settings Types
+export interface SystemHealth {
+  status: "healthy" | "warning" | "critical"
+  diskUsage: number
+  memoryUsage: number
+  databaseSize: string
+  lastBackup: string
+  activeConnections: number
+}
+
 export interface SystemConfig {
   id: number
   organizationName: string
@@ -172,15 +181,8 @@ class SystemSettingsService {
   }
 
   // System Health Check
-  async getSystemHealth(): Promise<{
-    status: "healthy" | "warning" | "critical"
-    diskUsage: number
-    memoryUsage: number
-    databaseSize: string
-    lastBackup: string
-    activeConnections: number
-  }> {
-    const { data } = await axiosInstance.get<ApiResponse<any>>("/admin/system-settings/health")
+  async getSystemHealth(): Promise<SystemHealth> {
+    const { data } = await axiosInstance.get<ApiResponse<SystemHealth>>("/admin/system-settings/health")
     return data.data
   }
 }

@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useNavigate} from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { createBenefit } from "@/service/benefit-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewBenefitPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -48,8 +49,8 @@ export default function NewBenefitPage() {
     try {
       await createBenefit(formData)
       navigate("/settings/benefits/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la création du bénéfice"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la création du bénéfice")))
     } finally {
       setSaving(false)
     }

@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { createLoan } from "@/service/loan-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewLoanPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -45,8 +46,8 @@ export default function NewLoanPage() {
     try {
       await createLoan(formData)
       navigate("/settings/loans/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la création du prêt/avance"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la création du prêt/avance")))
     } finally {
       setSaving(false)
     }

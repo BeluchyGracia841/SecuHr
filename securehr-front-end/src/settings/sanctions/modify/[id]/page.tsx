@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { getSanctionById, updateSanction } from "@/service/sanction-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifySanctionPage() {
   const { t } = useTranslation(["settings", "common"]);
@@ -34,7 +35,7 @@ export default function ModifySanctionPage() {
           sancValue: sanction.sancValue,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de la sanction")))
+      .catch((err) => setApiError(getApiErrorMessage(err, t("Erreur lors du chargement de la sanction"))))
       .finally(() => setLoading(false))
   }, [sancCode])
 
@@ -53,8 +54,8 @@ export default function ModifySanctionPage() {
       await updateSanction(sancCode, formData)
       setIsEditing(false)
       navigate("/settings/sanctions/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour de la sanction"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la mise à jour de la sanction")))
     } finally {
       setSaving(false)
     }

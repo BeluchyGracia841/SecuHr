@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2 } from "lucide-react"
 import { getWorkStationById } from "@/service/workstation-service"
 import { getAddressById, updateAddress, createAddress } from "@/service/address-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 interface AddressFormData {
   number: string
@@ -78,9 +79,9 @@ export default function ModifyAddressPage() {
             ),
           )
         }
-      } catch (err: any) {
+      } catch (err) {
         if (!cancelled) {
-          setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de l'adresse"))
+          setApiError(getApiErrorMessage(err, t("Erreur lors du chargement de l'adresse")))
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -153,8 +154,8 @@ export default function ModifyAddressPage() {
         )
       }
       setIsEditing(false)
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de l'enregistrement de l'adresse"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de l'enregistrement de l'adresse")))
     } finally {
       setSaving(false)
     }

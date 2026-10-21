@@ -28,6 +28,7 @@ import { ChevronDown, Download, ArrowLeft } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { EmployeePayroll } from "@/types/payroll";
 import { payrollService } from "@/service/payroll-service";
+import { getApiErrorMessage } from "@/lib/api-error"
 
 interface EmployeePayrollDetailState {
   employees: EmployeePayroll[];
@@ -237,8 +238,11 @@ export default function PayrollDetailPage() {
             <div className="grid grid-cols-5 gap-4 items-end">
               <Select
                 value={state.searchField}
-                onValueChange={(value: any) =>
-                  setState((prev) => ({ ...prev, searchField: value }))
+                onValueChange={(value) =>
+                  setState((prev) => ({
+                    ...prev,
+                    searchField: value as EmployeePayrollDetailState["searchField"],
+                  }))
                 }
               >
                 <SelectTrigger>
@@ -359,11 +363,10 @@ export default function PayrollDetailPage() {
                           payrollStatus: "Finalisée",
                         }));
                         alert(t("Paie postée avec succès!"));
-                      } catch (err: any) {
+                      } catch (err) {
                         console.error("Erreur lors du posting:", err);
                         alert(
-                          err?.response?.data?.message ||
-                            t("Erreur lors du posting de la paie."),
+                          getApiErrorMessage(err, t("Erreur lors du posting de la paie.")),
                         );
                       }
                     }}

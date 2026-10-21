@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { User, Mail } from "lucide-react"
 import { inviteUser, type UserRole, type UserStatus } from "@/service/user-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewUserPage() {
   const navigate = useNavigate()
@@ -55,8 +56,8 @@ export default function NewUserPage() {
       navigate(
         `/settings/invite/users?email=${encodeURIComponent(formData.email)}&firstName=${encodeURIComponent(formData.firstName)}&lastName=${encodeURIComponent(formData.lastName)}`,
       )
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? "Erreur lors de la création de l'invitation")
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, "Erreur lors de la création de l'invitation"))
     } finally {
       setIsSubmitting(false)
     }

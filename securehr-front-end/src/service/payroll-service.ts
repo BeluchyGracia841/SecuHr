@@ -226,7 +226,7 @@ export const payrollService = {
 
   // NOTE: le backend n'a aucun endpoint pour les "worktimes" de la page d'activation.
   // Ces méthodes restent en mock en attendant que ce endpoint soit créé côté backend.
-  async getWorktimeRecords(_pyrCode: string): Promise<any[]> {
+  async getWorktimeRecords(_pyrCode: string): Promise<unknown[]> {
     return Promise.resolve([]);
   },
   async reactivateWorktime(

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createWorkStation } from "@/service/workstation-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 // Le brouillon est conservé en sessionStorage le temps que l'utilisateur navigue
 // vers la sous-page "Adresse" et en revienne, sans perdre sa saisie.
@@ -125,9 +126,9 @@ export default function NewWorkStationPage() {
       sessionStorage.removeItem(DRAFT_KEY)
       sessionStorage.removeItem(ADDRESS_CODE_KEY)
       navigate("/settings/workstations/list")
-    } catch (err: any) {
+    } catch (err) {
       setApiError(
-        err.response?.data?.message ?? t("Erreur lors de la création du poste de travail"),
+        getApiErrorMessage(err, t("Erreur lors de la création du poste de travail")),
       )
     } finally {
       setSaving(false)

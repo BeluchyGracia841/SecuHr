@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { authService } from "@/service/auth-service";
 import logo from "@/assets/SecuHR-logo.png";
+import { getApiErrorData, getApiErrorStatus } from "@/lib/api-error"
 
 export default function LoginPage() {
   const { t } = useTranslation("auth");
@@ -35,10 +36,10 @@ export default function LoginPage() {
     try {
       await authService.login(username, password);
       navigate("/dashboard");
-    } catch (err: any) {
+    } catch (err) {
       const message =
-        err?.response?.data?.message ||
-        (err?.response?.status === 401
+        getApiErrorData(err)?.message ||
+        (getApiErrorStatus(err) === 401
           ? t("Identifiant ou mot de passe incorrect.")
           : t("Impossible de se connecter au serveur. Réessayez."));
       setError(message);

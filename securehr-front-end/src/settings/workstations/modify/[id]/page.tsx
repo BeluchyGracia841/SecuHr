@@ -14,6 +14,7 @@ import {
   getWorkStationEmployeeCount,
   type WorkStation,
 } from "@/service/workstation-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 interface EditableFields {
   sname: string
@@ -74,9 +75,9 @@ export default function ModifyWorkStationPage() {
         } catch {
           if (!cancelled) setEmployeeCount(null)
         }
-      } catch (err: any) {
+      } catch (err) {
         if (!cancelled) {
-          setApiError(err.response?.data?.message ?? t("Poste de travail non trouvé"))
+          setApiError(getApiErrorMessage(err, t("Poste de travail non trouvé")))
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -131,8 +132,8 @@ export default function ModifyWorkStationPage() {
       })
       setStation(updated)
       setIsEditing(false)
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du poste de travail"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la mise à jour du poste de travail")))
     } finally {
       setSaving(false)
     }

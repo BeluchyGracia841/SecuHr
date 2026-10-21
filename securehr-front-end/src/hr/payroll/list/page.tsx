@@ -296,8 +296,11 @@ export default function PayrollListPage() {
             <div className="grid grid-cols-5 gap-4 items-end">
               <Select
                 value={state.searchField}
-                onValueChange={(value: any) =>
-                  setState((prev) => ({ ...prev, searchField: value }))
+                onValueChange={(value) =>
+                  setState((prev) => ({
+                    ...prev,
+                    searchField: value as PayrollListState["searchField"],
+                  }))
                 }
               >
                 <SelectTrigger>
@@ -404,8 +407,11 @@ export default function PayrollListPage() {
             <div className="grid grid-cols-5 gap-4 items-end">
               <Select
                 value={state.searchField}
-                onValueChange={(value: any) =>
-                  setState((prev) => ({ ...prev, searchField: value }))
+                onValueChange={(value) =>
+                  setState((prev) => ({
+                    ...prev,
+                    searchField: value as PayrollListState["searchField"],
+                  }))
                 }
               >
                 <SelectTrigger>

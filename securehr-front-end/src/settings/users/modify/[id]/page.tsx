@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { User, Edit3, Save, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getUserByUsername, updateUser, type UserInfo, type UserRole, type UserStatus } from "@/service/user-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifyUserPage() {
   const navigate = useNavigate()
@@ -37,7 +38,7 @@ export default function ModifyUserPage() {
           userStatus: user.userStatus,
         })
       })
-      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement de l'utilisateur")))
+      .catch((err) => setApiError(getApiErrorMessage(err, t("Erreur lors du chargement de l'utilisateur"))))
       .finally(() => setLoading(false))
   }, [username])
 
@@ -56,8 +57,8 @@ export default function ModifyUserPage() {
     try {
       await updateUser(username, formData)
       navigate("/settings/users/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la sauvegarde"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la sauvegarde")))
     } finally {
       setIsSaving(false)
     }

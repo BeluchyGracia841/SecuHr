@@ -15,7 +15,7 @@ const CALIBERS = ["9mm", "12ga", "38mm", "357 magnum", "380 ACP", "40 S&W"]
 const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"]
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"]
 
-interface WeaponFormData extends Omit<Weapon, "created_at" | "updated_at"> {}
+type WeaponFormData = Omit<Weapon, "created_at" | "updated_at">
 
 export default function WeaponForm() {
   const { t } = useTranslation(["inventory", "common"])
@@ -103,7 +103,7 @@ export default function WeaponForm() {
     }
   }
 
-  const handleInputChange = (field: keyof WeaponFormData, value: any) => {
+  const handleInputChange = (field: keyof WeaponFormData, value: string | number | boolean | undefined) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -209,7 +209,7 @@ export default function WeaponForm() {
               <Label htmlFor="wp_type" className="required">
                 {t("Type")} *
               </Label>
-              <Select value={formData.wp_type} onValueChange={(value: any) => handleInputChange("wp_type", value)} disabled={!isEditable}>
+              <Select value={formData.wp_type} onValueChange={(value) => handleInputChange("wp_type", value)} disabled={!isEditable}>
                 <SelectTrigger id="wp_type" className={errors.wp_type ? "border-red-500" : ""}>
                   <SelectValue />
                 </SelectTrigger>
@@ -227,7 +227,7 @@ export default function WeaponForm() {
             {/* État */}
             <div className="space-y-2">
               <Label htmlFor="wp_condition">{t("État")}</Label>
-              <Select value={formData.wp_condition} onValueChange={(value: any) => handleInputChange("wp_condition", value)} disabled={!isEditable}>
+              <Select value={formData.wp_condition} onValueChange={(value) => handleInputChange("wp_condition", value)} disabled={!isEditable}>
                 <SelectTrigger id="wp_condition">
                   <SelectValue />
                 </SelectTrigger>
@@ -244,7 +244,7 @@ export default function WeaponForm() {
             {/* Statut */}
             <div className="space-y-2">
               <Label htmlFor="wp_status">{t("Statut")}</Label>
-              <Select value={formData.wp_status} onValueChange={(value: any) => handleInputChange("wp_status", value)} disabled={!isEditable}>
+              <Select value={formData.wp_status} onValueChange={(value) => handleInputChange("wp_status", value)} disabled={!isEditable}>
                 <SelectTrigger id="wp_status">
                   <SelectValue />
                 </SelectTrigger>

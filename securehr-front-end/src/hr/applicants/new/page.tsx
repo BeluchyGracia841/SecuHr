@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next"
 import { createApplicant, getApplicants } from "@/service/applicant-service"
 import { getThirdReferences, type ThirdReference } from "@/service/reference-service"
 import axiosInstance from "@/api/axiosInstance"
+import { getApiErrorData, getApiErrorMessage } from "@/lib/api-error"
 
 interface Reference {
     id: string
@@ -94,9 +95,9 @@ export default function NewApplicantPage() {
             })
             setApplicantCode(code)
             setSaved(true)
-        } catch (err: any) {
+        } catch (err) {
             console.error("Erreur lors de la création de l'aspirant:", err)
-            const responseData = err?.response?.data
+            const responseData = getApiErrorData(err)
             let message = responseData?.message
             if (!message && responseData?.errors) {
                 message = Object.values(responseData.errors as Record<string, string[]>).flat().join(" ")
@@ -116,9 +117,9 @@ export default function NewApplicantPage() {
             await axiosInstance.post(`/Applicant/${applicantCode}/reference/${trefCode}`)
             setReferences([...references, { id: Date.now().toString(), trefCode, name: ref.fullName }])
             setSelectedReference("")
-        } catch (err: any) {
+        } catch (err) {
             console.error("Erreur lors de l'ajout de la référence:", err)
-            alert(err?.response?.data?.message || t("Erreur lors de l'ajout de la référence."))
+            alert(getApiErrorMessage(err, t("Erreur lors de l'ajout de la référence.")))
         }
     }
 
@@ -127,9 +128,9 @@ export default function NewApplicantPage() {
         try {
             await axiosInstance.delete(`/Applicant/${applicantCode}/reference/${trefCode}`)
             setReferences(references.filter((ref) => ref.id !== id))
-        } catch (err: any) {
+        } catch (err) {
             console.error("Erreur lors de la suppression de la référence:", err)
-            alert(err?.response?.data?.message || t("Erreur lors de la suppression de la référence."))
+            alert(getApiErrorMessage(err, t("Erreur lors de la suppression de la référence.")))
         }
     }
 
@@ -212,7 +213,7 @@ export default function NewApplicantPage() {
                             <label className="block text-sm font-medium text-[#111827] mb-2">{t("Formation")}</label>
                             <Select
                                 value={formData.training}
-                                onValueChange={(value) => setFormData((prev) => ({ ...prev, training: value as any }))}
+                                onValueChange={(value) => setFormData((prev) => ({ ...prev, training: value as "Qualifié" | "À former" }))}
                             >
                                 <SelectTrigger>
                                     <SelectValue />

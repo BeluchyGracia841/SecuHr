@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Users, Search, Plus, Download, MoreVertical, Edit, RotateCcw } from "lucide-react"
 import { Button } from "../../../components/ui/button"
 import { getUsers, resetUserPassword, type UserInfo } from "@/service/user-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function UserListPage() {
   const navigate = useNavigate()
@@ -26,7 +27,7 @@ export default function UserListPage() {
         setUsers(data)
         setFilteredUsers(data)
       })
-      .catch((err) => setError(err.response?.data?.message ?? t("Erreur lors du chargement des utilisateurs")))
+      .catch((err) => setError(getApiErrorMessage(err, t("Erreur lors du chargement des utilisateurs"))))
       .finally(() => setLoading(false))
   }, [])
 
@@ -89,8 +90,8 @@ export default function UserListPage() {
     try {
       await resetUserPassword(user.username)
       alert(t("Le mot de passe a été réinitialisé et un email a été envoyé à l'utilisateur."))
-    } catch (error: any) {
-      alert(error.response?.data?.message ?? t("Erreur lors de la réinitialisation du mot de passe."))
+    } catch (error) {
+      alert(getApiErrorMessage(error, t("Erreur lors de la réinitialisation du mot de passe.")))
     }
   }
 

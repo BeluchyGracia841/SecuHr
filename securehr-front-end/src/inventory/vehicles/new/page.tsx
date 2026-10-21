@@ -343,7 +343,7 @@ export default function VehicleForm() {
               </Label>
               <Select
                 value={formData.vh_type}
-                onValueChange={(value: any) =>
+                onValueChange={(value) =>
                   handleInputChange("vh_type", value)
                 }
               >
@@ -365,7 +365,7 @@ export default function VehicleForm() {
               <Label htmlFor="vh_condition">{t("État")}</Label>
               <Select
                 value={formData.vh_condition}
-                onValueChange={(value: any) =>
+                onValueChange={(value) =>
                   handleInputChange("vh_condition", value)
                 }
               >
@@ -387,7 +387,7 @@ export default function VehicleForm() {
               <Label htmlFor="vh_status">{t("Statut")}</Label>
               <Select
                 value={formData.vh_status}
-                onValueChange={(value: any) =>
+                onValueChange={(value) =>
                   handleInputChange("vh_status", value)
                 }
               >

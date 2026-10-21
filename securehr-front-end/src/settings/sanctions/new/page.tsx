@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { createSanction } from "@/service/sanction-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewSanctionPage() {
     const { t } = useTranslation(["settings", "common"]);
@@ -47,8 +48,8 @@ export default function NewSanctionPage() {
     try {
       await createSanction(formData)
       navigate("/settings/sanctions/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la création de la sanction"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la création de la sanction")))
     } finally {
       setSaving(false)
     }

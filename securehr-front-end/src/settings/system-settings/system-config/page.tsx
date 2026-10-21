@@ -66,7 +66,9 @@ export default function SystemConfigPage() {
         return {
           ...prev,
           [parent]: {
-            ...(prev as any)[parent],
+            ...(prev as unknown as Record<string, Record<string, unknown>>)[
+              parent
+            ],
             [child]: value,
           },
         }

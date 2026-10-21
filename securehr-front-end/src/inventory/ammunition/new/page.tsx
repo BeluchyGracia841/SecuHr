@@ -14,7 +14,7 @@ const PACKAGES = ["Boîte", "Caisse", "Palette", "Sac"]
 const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"]
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"]
 
-interface AmmunitionFormData extends Omit<Ammunition, "mnt_code" | "created_at" | "updated_at"> {}
+type AmmunitionFormData = Omit<Ammunition, "mnt_code" | "created_at" | "updated_at">
 
 export default function AmmunitionForm() {
   const { t } = useTranslation(["inventory", "common"])
@@ -95,7 +95,7 @@ export default function AmmunitionForm() {
     }
   }
 
-  const handleInputChange = (field: keyof AmmunitionFormData, value: any) => {
+  const handleInputChange = (field: keyof AmmunitionFormData, value: string | number | boolean | undefined) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,

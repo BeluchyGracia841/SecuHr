@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { getLoanById, updateLoan } from "@/service/loan-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifyLoanPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -37,7 +38,7 @@ export default function ModifyLoanPage() {
           slEligibility: loan.slEligibility ?? "",
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du prêt/avance")))
+      .catch((err) => setApiError(getApiErrorMessage(err, t("Erreur lors du chargement du prêt/avance"))))
       .finally(() => setLoading(false))
   }, [slCode])
 
@@ -67,8 +68,8 @@ export default function ModifyLoanPage() {
       await updateLoan(slCode, formData)
       setIsEditing(false)
       navigate("/settings/loans/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du prêt/avance"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la mise à jour du prêt/avance")))
     } finally {
       setSaving(false)
     }

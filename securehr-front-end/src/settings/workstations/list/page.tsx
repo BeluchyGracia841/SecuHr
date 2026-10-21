@@ -11,6 +11,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical, MapPin, Download, Loader2 } from "lucide-react"
 import { getWorkStations, type WorkStation } from "@/service/workstation-service"
 
+// One line of the two-criteria search bar: which column, which operator, which value.
+interface FilterCriteria {
+  field: string
+  operator: string
+  value: string
+}
+
 export default function WorkStationListPage() {
   const { t } = useTranslation(["settings", "common"])
   const [loading, setLoading] = useState(true)
@@ -73,8 +80,11 @@ export default function WorkStationListPage() {
     closureDate: ["before", "after", "between", "equals"],
   }
 
-  const applyFilter = (station: any, criteria: any): boolean => {
-    const value = station[criteria.field]?.toString().toLowerCase() || ""
+  const applyFilter = (station: WorkStation, criteria: FilterCriteria): boolean => {
+    const value =
+      String(
+        (station as unknown as Record<string, unknown>)[criteria.field] ?? "",
+      ).toLowerCase() || ""
     const searchValue = criteria.value.toLowerCase()
 
     switch (criteria.operator) {

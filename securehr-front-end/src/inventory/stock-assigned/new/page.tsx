@@ -13,7 +13,7 @@ import { stockAssignedService } from "@/service/inventory-service"
 
 const CATEGORIES = ["Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels"]
 
-interface StockAssignedFormData extends Omit<StockAssigned, "sta_code" | "created_at" | "updated_at"> {}
+type StockAssignedFormData = Omit<StockAssigned, "sta_code" | "created_at" | "updated_at">
 
 export default function StockAssignedForm() {
   const { t } = useTranslation(["inventory", "common"])
@@ -73,7 +73,7 @@ export default function StockAssignedForm() {
     }
   }
 
-  const handleInputChange = (field: keyof StockAssignedFormData, value: any) => {
+  const handleInputChange = (field: keyof StockAssignedFormData, value: string | number | boolean | undefined) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -122,7 +122,7 @@ export default function StockAssignedForm() {
               </Label>
               <Select
                 value={formData.sta_category}
-                onValueChange={(value: any) => handleInputChange("sta_category", value)}
+                onValueChange={(value) => handleInputChange("sta_category", value)}
               >
                 <SelectTrigger id="sta_category" className={errors.sta_category ? "border-red-500" : ""}>
                   <SelectValue />

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { getBenefitById, updateBenefit } from "@/service/benefit-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifyBenefitPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -35,7 +36,7 @@ export default function ModifyBenefitPage() {
           benefitEligibility: benefit.benefitEligibility,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du bénéfice")))
+      .catch((err) => setApiError(getApiErrorMessage(err, t("Erreur lors du chargement du bénéfice"))))
       .finally(() => setLoading(false))
   }, [benefitCode])
 
@@ -71,8 +72,8 @@ export default function ModifyBenefitPage() {
       await updateBenefit(benefitCode, formData)
       setIsEditing(false)
       navigate("/settings/benefits/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du bénéfice"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la mise à jour du bénéfice")))
     } finally {
       setSaving(false)
     }

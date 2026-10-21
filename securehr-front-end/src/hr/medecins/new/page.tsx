@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { createDoctor } from "@/service/medecin-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 interface DoctorForm {
   empCode: string
@@ -50,8 +51,8 @@ export default function NewDoctorPage() {
     try {
       await createDoctor(form)
       navigate("/hr/medecins/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la création du médecin"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la création du médecin")))
     } finally {
       setSaving(false)
     }

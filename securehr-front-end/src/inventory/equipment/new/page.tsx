@@ -14,7 +14,7 @@ const EQUIPMENT_TYPES = ["Téléphone", "Radio", "Ordinateur de bureau", "Laptop
 const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"]
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"]
 
-interface EquipmentFormData extends Omit<Equipment, "created_at" | "updated_at"> {}
+type EquipmentFormData = Omit<Equipment, "created_at" | "updated_at">
 
 export default function EquipmentForm() {
   const { t } = useTranslation(["inventory", "common"])
@@ -98,7 +98,7 @@ export default function EquipmentForm() {
     }
   }
 
-  const handleInputChange = (field: keyof EquipmentFormData, value: any) => {
+  const handleInputChange = (field: keyof EquipmentFormData, value: string | number | boolean | undefined) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -198,7 +198,7 @@ export default function EquipmentForm() {
               </Label>
               <Select
                 value={formData.eq_type}
-                onValueChange={(value: any) => handleInputChange("eq_type", value)}
+                onValueChange={(value) => handleInputChange("eq_type", value)}
               >
                 <SelectTrigger id="eq_type" className={errors.eq_type ? "border-red-500" : ""}>
                   <SelectValue />
@@ -219,7 +219,7 @@ export default function EquipmentForm() {
               <Label htmlFor="ep_condition">{t("État")}</Label>
               <Select
                 value={formData.ep_condition}
-                onValueChange={(value: any) => handleInputChange("ep_condition", value)}
+                onValueChange={(value) => handleInputChange("ep_condition", value)}
               >
                 <SelectTrigger id="ep_condition">
                   <SelectValue />
@@ -239,7 +239,7 @@ export default function EquipmentForm() {
               <Label htmlFor="eq_status">{t("Statut")}</Label>
               <Select
                 value={formData.eq_status}
-                onValueChange={(value: any) => handleInputChange("eq_status", value)}
+                onValueChange={(value) => handleInputChange("eq_status", value)}
               >
                 <SelectTrigger id="eq_status">
                   <SelectValue />

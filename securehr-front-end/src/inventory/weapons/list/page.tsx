@@ -166,7 +166,7 @@ export default function WeaponsList() {
             <label className="text-sm font-medium">{t("Rechercher par")}</label>
             <Select
               value={searchField}
-              onValueChange={(value: any) => setSearchField(value)}
+              onValueChange={(value) => setSearchField(value as keyof Weapon)}
             >
               <SelectTrigger>
                 <SelectValue />

@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Save, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { createDepartment } from "@/service/department-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewDepartmentPage() {
     const { t } = useTranslation(["settings", "common"])
@@ -43,8 +44,8 @@ export default function NewDepartmentPage() {
         try {
             await createDepartment(formData)
             navigate("/settings/departments/list")
-        } catch (err: any) {
-            setApiError(err.response?.data?.message ?? t("Erreur lors de la création du département"))
+        } catch (err) {
+            setApiError(getApiErrorMessage(err, t("Erreur lors de la création du département")))
         } finally {
             setSaving(false)
         }

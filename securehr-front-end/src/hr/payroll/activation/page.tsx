@@ -14,6 +14,7 @@ import { Loader2, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { payrollService } from "@/service/payroll-service";
 import type { Payroll } from "@/types/payroll";
+import { getApiErrorMessage } from "@/lib/api-error"
 
 interface ActivationState {
   activationType: "Aucun" | "Présence" | "Paie";
@@ -88,11 +89,11 @@ export default function ActivationPage() {
           name: selectedPayroll.pyr_name,
         }),
       }));
-    } catch (err: any) {
+    } catch (err) {
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        error: err.response?.data?.message ?? t("Erreur lors de la réactivation"),
+        error: getApiErrorMessage(err, t("Erreur lors de la réactivation")),
       }));
     }
   };
@@ -112,11 +113,11 @@ export default function ActivationPage() {
           name: selectedPayroll.pyr_name,
         }),
       }));
-    } catch (err: any) {
+    } catch (err) {
       setState((prev) => ({
         ...prev,
         isLoading: false,
-        error: err.response?.data?.message ?? t("Erreur lors de la finalisation"),
+        error: getApiErrorMessage(err, t("Erreur lors de la finalisation")),
       }));
     }
   };

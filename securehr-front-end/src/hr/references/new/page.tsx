@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createReference } from "@/service/reference-service"
+import { getApiErrorData } from "@/lib/api-error"
 
 interface ReferenceForm {
   referent: string
@@ -73,9 +74,9 @@ export default function NewReferencePage() {
         address: `${form.address} (${form.country})`,
       })
       setSaved(true)
-    } catch (err: any) {
+    } catch (err) {
       console.error("Erreur lors de la création de la référence:", err)
-      const responseData = err?.response?.data
+      const responseData = getApiErrorData(err)
       let message = responseData?.message
       if (!message && responseData?.errors) {
         message = Object.values(responseData.errors as Record<string, string[]>).flat().join(" ")

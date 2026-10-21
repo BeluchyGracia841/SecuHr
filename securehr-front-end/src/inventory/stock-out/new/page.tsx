@@ -12,7 +12,7 @@ import { stockOutService } from "@/service/inventory-service"
 
 const CATEGORIES = ["Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels"]
 
-interface StockOutFormData extends Omit<StockOut, "sto_code" | "created_at" | "updated_at"> {}
+type StockOutFormData = Omit<StockOut, "sto_code" | "created_at" | "updated_at">
 
 export default function StockOutForm() {
   const { t } = useTranslation(["inventory", "common"])
@@ -67,7 +67,7 @@ export default function StockOutForm() {
     }
   }
 
-  const handleInputChange = (field: keyof StockOutFormData, value: any) => {
+  const handleInputChange = (field: keyof StockOutFormData, value: string | number | boolean | undefined) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -116,7 +116,7 @@ export default function StockOutForm() {
               </Label>
               <Select
                 value={formData.sto_category}
-                onValueChange={(value: any) => handleInputChange("sto_category", value)}
+                onValueChange={(value) => handleInputChange("sto_category", value)}
               >
                 <SelectTrigger id="sto_category" className={errors.sto_category ? "border-red-500" : ""}>
                   <SelectValue />

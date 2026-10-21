@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Save, X } from "lucide-react"
 import { createLeave } from "@/service/leave-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewLeavePage() {
   const { t } = useTranslation(["settings", "common"]);
@@ -60,8 +61,8 @@ export default function NewLeavePage() {
         lvCumulent: 0,
       })
       navigate("/settings/leaves/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la création du type de congé"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la création du type de congé")))
     } finally {
       setSaving(false)
     }

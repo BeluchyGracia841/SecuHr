@@ -12,7 +12,7 @@ const axiosInstance: AxiosInstance = axios.create({
 // du JSON en PascalCase (Success, Data, User, Token, Username...) au lieu du camelCase
 // habituel. On convertit récursivement toutes les réponses en camelCase ici, une seule
 // fois, pour que tous les services frontend puissent utiliser du camelCase normalement.
-function toCamelCase(input: any): any {
+function toCamelCase(input: unknown): unknown {
   if (Array.isArray(input)) {
     return input.map(toCamelCase);
   }

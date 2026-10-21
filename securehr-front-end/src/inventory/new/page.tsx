@@ -165,7 +165,7 @@ export default function InventoryNewPage() {
     return Object.keys(validationErrors).length === 0
   }
 
-  const handleInputChange = (field: keyof InventoryMoveFormData, value: any) => {
+  const handleInputChange = (field: keyof InventoryMoveFormData, value: string | number | boolean | undefined) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -313,7 +313,7 @@ export default function InventoryNewPage() {
               </Label>
               <Select
                 value={formData.gestion}
-                onValueChange={(value: any) => handleInputChange("gestion", value)}
+                onValueChange={(value) => handleInputChange("gestion", value)}
               >
                 <SelectTrigger id="gestion" className={errors.gestion ? "border-red-500" : ""}>
                   <SelectValue />
@@ -335,7 +335,7 @@ export default function InventoryNewPage() {
               </Label>
               <Select
                 value={formData.category}
-                onValueChange={(value: any) => handleInputChange("category", value)}
+                onValueChange={(value) => handleInputChange("category", value)}
               >
                 <SelectTrigger id="category" className={errors.category ? "border-red-500" : ""}>
                   <SelectValue />
@@ -428,7 +428,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="wp_type">{t("Type")}</Label>
                     <Select
                       value={formData.wp_type || "Pistolet"}
-                      onValueChange={(value: any) => handleInputChange("wp_type", value)}
+                      onValueChange={(value) => handleInputChange("wp_type", value)}
                     >
                       <SelectTrigger id="wp_type"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -453,7 +453,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
-                      onValueChange={(value: any) => handleInputChange("condition", value)}
+                      onValueChange={(value) => handleInputChange("condition", value)}
                     >
                       <SelectTrigger id="condition"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -502,7 +502,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
-                      onValueChange={(value: any) => handleInputChange("condition", value)}
+                      onValueChange={(value) => handleInputChange("condition", value)}
                     >
                       <SelectTrigger id="condition"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -550,7 +550,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="eq_type">{t("Type")}</Label>
                     <Select
                       value={formData.eq_type || "Téléphone"}
-                      onValueChange={(value: any) => handleInputChange("eq_type", value)}
+                      onValueChange={(value) => handleInputChange("eq_type", value)}
                     >
                       <SelectTrigger id="eq_type"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -575,7 +575,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
-                      onValueChange={(value: any) => handleInputChange("condition", value)}
+                      onValueChange={(value) => handleInputChange("condition", value)}
                     >
                       <SelectTrigger id="condition"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -614,7 +614,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="vh_type">{t("Type")}</Label>
                     <Select
                       value={formData.vh_type || "Voiture"}
-                      onValueChange={(value: any) => handleInputChange("vh_type", value)}
+                      onValueChange={(value) => handleInputChange("vh_type", value)}
                     >
                       <SelectTrigger id="vh_type"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -678,7 +678,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
-                      onValueChange={(value: any) => handleInputChange("condition", value)}
+                      onValueChange={(value) => handleInputChange("condition", value)}
                     >
                       <SelectTrigger id="condition"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -727,7 +727,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="condition">{t("Condition")}</Label>
                     <Select
                       value={formData.condition || "Bon"}
-                      onValueChange={(value: any) => handleInputChange("condition", value)}
+                      onValueChange={(value) => handleInputChange("condition", value)}
                     >
                       <SelectTrigger id="condition"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -752,7 +752,7 @@ export default function InventoryNewPage() {
                   <Label htmlFor="output_type">{t("Type de sortie")}</Label>
                   <Select
                     value={formData.output_type || "Assignation"}
-                    onValueChange={(value: any) => handleInputChange("output_type", value)}
+                    onValueChange={(value) => handleInputChange("output_type", value)}
                   >
                     <SelectTrigger id="output_type"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -768,7 +768,7 @@ export default function InventoryNewPage() {
                   <Label htmlFor="description">{t("Description")}</Label>
                   <Select
                     value={formData.description || descriptionOptions[0] || ""}
-                    onValueChange={(value: any) => handleInputChange("description", value)}
+                    onValueChange={(value) => handleInputChange("description", value)}
                   >
                     <SelectTrigger id="description"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -787,7 +787,7 @@ export default function InventoryNewPage() {
                   <Label htmlFor="status_after">{t("Etat actuel")}</Label>
                   <Select
                     value={formData.status_after || "Bon"}
-                    onValueChange={(value: any) => handleInputChange("status_after", value)}
+                    onValueChange={(value) => handleInputChange("status_after", value)}
                   >
                     <SelectTrigger id="status_after"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -844,7 +844,7 @@ export default function InventoryNewPage() {
                     <Label htmlFor="cons_type">{t("Type de consignataire")}</Label>
                     <Select
                       value={formData.cons_type || "Employé"}
-                      onValueChange={(value: any) => handleInputChange("cons_type", value)}
+                      onValueChange={(value) => handleInputChange("cons_type", value)}
                     >
                       <SelectTrigger id="cons_type"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -891,7 +891,7 @@ export default function InventoryNewPage() {
                   <Label htmlFor="description">{t("Description")}</Label>
                   <Select
                     value={formData.description || descriptionOptions[0] || ""}
-                    onValueChange={(value: any) => handleInputChange("description", value)}
+                    onValueChange={(value) => handleInputChange("description", value)}
                   >
                     <SelectTrigger id="description"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -908,7 +908,7 @@ export default function InventoryNewPage() {
                   <Label htmlFor="status_before">{t("État initial")}</Label>
                   <Select
                     value={formData.status_before || "Bon"}
-                    onValueChange={(value: any) => handleInputChange("status_before", value)}
+                    onValueChange={(value) => handleInputChange("status_before", value)}
                   >
                     <SelectTrigger id="status_before"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -950,7 +950,7 @@ export default function InventoryNewPage() {
                   <Label htmlFor="status_after">{t("État actuel")}</Label>
                   <Select
                     value={formData.status_after || "Bon"}
-                    onValueChange={(value: any) => handleInputChange("status_after", value)}
+                    onValueChange={(value) => handleInputChange("status_after", value)}
                   >
                     <SelectTrigger id="status_after"><SelectValue /></SelectTrigger>
                     <SelectContent>

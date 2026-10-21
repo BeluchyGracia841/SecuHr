@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Save, X, Edit } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getDepartmentById, updateDepartment } from "@/service/department-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifyDepartmentPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -41,7 +42,7 @@ export default function ModifyDepartmentPage() {
           deptLead: dept.deptLead ?? "",
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du département")))
+      .catch((err) => setApiError(getApiErrorMessage(err, t("Erreur lors du chargement du département"))))
       .finally(() => setLoading(false))
   }, [deptCode])
 
@@ -63,8 +64,8 @@ export default function ModifyDepartmentPage() {
       await updateDepartment(deptCode, formData)
       setIsEditing(false)
       navigate("/settings/departments/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du département"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la mise à jour du département")))
     } finally {
       setSaving(false)
     }

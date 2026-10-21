@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Save, X, Edit } from "lucide-react"
 import { getLeaveById, updateLeave } from "@/service/leave-service"
+import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function ModifyLeavePage() {
  const { t } = useTranslation(["settings", "common"]);
@@ -44,7 +45,7 @@ export default function ModifyLeavePage() {
           cumulent: leave.lvCumulent,
         }),
       )
-      .catch((err) => setApiError(err.response?.data?.message ?? t("Erreur lors du chargement du type de congé")))
+      .catch((err) => setApiError(getApiErrorMessage(err, t("Erreur lors du chargement du type de congé"))))
       .finally(() => setLoading(false))
   }, [lvCode])
 
@@ -84,8 +85,8 @@ export default function ModifyLeavePage() {
       })
       setIsEditing(false)
       navigate("/settings/leaves/list")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message ?? t("Erreur lors de la mise à jour du type de congé"))
+    } catch (err) {
+      setApiError(getApiErrorMessage(err, t("Erreur lors de la mise à jour du type de congé")))
     } finally {
       setSaving(false)
     }
