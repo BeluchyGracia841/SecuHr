@@ -39,7 +39,6 @@ export interface PersonalInfoTabsProps {
 }
 
 export function PersonalInfoTabs({
-  employeeId,
   formData,
   emergencyContact,
   address,

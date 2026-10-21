@@ -44,7 +44,6 @@ const VEHICLE_TYPES = [
   "Pickup",
   "Poids Lourd",
 ];
-const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"];
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"];
 
 export default function VehiclesList() {

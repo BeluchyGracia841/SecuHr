@@ -161,8 +161,17 @@ export default function SiegeSocialPage() {
         )}
 
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
             <CardTitle>Informations Générales de la Compagnie</CardTitle>
+            <div className="flex gap-2">
+              {isEditing ? (
+                <Button onClick={handleSave}>Enregistrez</Button>
+              ) : (
+                <Button variant="outline" onClick={() => setIsEditing(true)}>
+                  Modifiez
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center gap-4">

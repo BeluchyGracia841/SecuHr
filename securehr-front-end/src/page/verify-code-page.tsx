@@ -6,7 +6,6 @@ import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
 import { Mail, Timer } from "lucide-react"
-import { authService } from "../service/auth-service"
 
 export default function VerifyCodePage() {
   const [code, setCode] = useState(["", "", "", "", "", ""])
@@ -58,22 +57,12 @@ export default function VerifyCodePage() {
     setIsLoading(true)
     const enteredCode = code.join("")
 
-    try {
-      const result = await authService.verifyCode("user@example.com", enteredCode)
-      if (result.success && result.user) {
-        localStorage.setItem("isAuthenticated", "true")
-        localStorage.setItem("userEmail", result.user.email)
-        navigate("/dashboard")
-      } else {
-        const errorType = result.error?.includes("expired") ? "expired" : "invalid"
-        navigate(`/auth/error?type=${errorType}`)
-      }
-    } catch (error) {
-      console.error("[v0] Code verification error:", error)
-      navigate("/auth/error?type=invalid")
-    } finally {
-      setIsLoading(false)
-    }
+    // The API exposes no "verify code only" endpoint: the reset code is checked by
+    // POST /Auth/reset-password, which also requires the new password. This screen
+    // therefore only collects the code and hands it to the next step of the flow,
+    // which still has to be built (see recovery flow TODO).
+    navigate(`/auth/recovery?code=${encodeURIComponent(enteredCode)}`)
+    setIsLoading(false)
   }
 
   return (

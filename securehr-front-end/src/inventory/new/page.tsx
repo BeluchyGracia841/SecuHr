@@ -187,9 +187,6 @@ export default function InventoryNewPage() {
 
     try {
       setIsSaving(true)
-      const isReception = formData.gestion === "Réception"
-      const isSortie = formData.gestion === "Sortie"
-      const isStatus = formData.gestion === "Statut"
       const defaultStatus = "En stock"
       const articleDescription =
         formData.category === "Véhicule"

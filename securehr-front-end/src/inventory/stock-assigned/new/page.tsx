@@ -12,7 +12,6 @@ import type { StockAssigned } from "@/types/inventory"
 import { stockAssignedService } from "@/service/inventory-service"
 
 const CATEGORIES = ["Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels"]
-const CONSIGNEE_TYPES = ["Employé", "Poste d'affectation"]
 
 interface StockAssignedFormData extends Omit<StockAssigned, "sta_code" | "created_at" | "updated_at"> {}
 

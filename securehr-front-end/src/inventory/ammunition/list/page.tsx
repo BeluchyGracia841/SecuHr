@@ -31,7 +31,7 @@ import {
   Edit2,
   Trash2,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { Ammunition } from "@/types/inventory";
 import { ammunitionService } from "@/service/inventory-service";
 
@@ -39,7 +39,6 @@ const CALIBERS = ["9mm", "12ga", "38mm", "357 magnum", "380 ACP", "40 S&W"];
 
 export default function AmmunitionList() {
   const { t } = useTranslation(["inventory", "common"]);
-  const navigate = useNavigate();
   const [ammunition, setAmmunition] = useState<Ammunition[]>([]);
   const [filteredAmmunition, setFilteredAmmunition] = useState<Ammunition[]>(
     [],

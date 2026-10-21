@@ -24,7 +24,7 @@ export default function AmmunitionForm() {
 
   const [isLoading, setIsLoading] = useState(isEditing)
   const [isSaving, setIsSaving] = useState(false)
-  const [isEditable, setIsEditable] = useState(!isEditing)
+  const [isEditable] = useState(!isEditing)
   const [formData, setFormData] = useState<AmmunitionFormData>({
     mnt_caliber: "",
     mnt_package: "Boîte",

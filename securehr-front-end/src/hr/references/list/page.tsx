@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Download, Plus, Eye, Edit3 } from "lucide-react"
-import { useTranslation } from "react-i18next"
 import { getReferences, type Reference } from "@/service/reference-service"
 
 const SEARCH_FIELDS = [
@@ -99,7 +98,6 @@ const generateCSV = (references: Reference[]): string => {
 
 export default function ReferenceListPage() {
   const navigate = useNavigate()
-  const { t } = useTranslation(["hrPeople", "common"])
 
   const [references, setReferences] = useState<Reference[]>([])
   const [loading, setLoading] = useState(true)

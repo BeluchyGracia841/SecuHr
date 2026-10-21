@@ -42,7 +42,6 @@ export default function HRDashboard() {
   const [selectedBranch, setSelectedBranch] = useState("all");
   const [userRole] = useState<UserRole>("admin");
   const [branchesData, setBranchesData] = useState<BranchDashboardData[]>([]);
-  const [loading, setLoading] = useState(true);
   const [recentEmployees, setRecentEmployees] = useState<Employee[]>([]);
 
   // Fetch branches from backend
@@ -55,8 +54,6 @@ export default function HRDashboard() {
         setRecentEmployees(employees.slice(-5).reverse());
       } catch (error) {
         console.error("Erreur lors du chargement des branches:", error);
-      } finally {
-        setLoading(false);
       }
     };
     fetchBranches();

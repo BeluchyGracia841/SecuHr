@@ -32,7 +32,7 @@ import {
   Edit2,
   Trash2,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { Weapon } from "@/types/inventory";
 import { weaponService } from "@/service/inventory-service";
 
@@ -43,13 +43,11 @@ const WEAPON_TYPES = [
   "Fusil d'assaut",
   "Fusil de précision",
 ];
-const CALIBERS = ["9mm", "12ga", "38mm", "357 magnum", "380 ACP", "40 S&W"];
 const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"];
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"];
 
 export default function WeaponsList() {
   const { t } = useTranslation(["inventory", "common"]);
-  const navigate = useNavigate();
   const [weapons, setWeapons] = useState<Weapon[]>([]);
   const [filteredWeapons, setFilteredWeapons] = useState<Weapon[]>([]);
   const [isLoading, setIsLoading] = useState(true);

@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Printer, ArrowLeft, Download } from "lucide-react"
 import type { Payroll } from "@/types/payroll"
 import { payrollService } from "@/service/payroll-service"

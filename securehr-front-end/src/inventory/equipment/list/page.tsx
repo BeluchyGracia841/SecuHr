@@ -45,7 +45,6 @@ const EQUIPMENT_TYPES = [
   "Routeur",
   "Antenne",
 ];
-const CONDITIONS = ["Acceptable", "Bon", "Excellent", "Endommagé"];
 const STATUSES = ["En stock", "Assigné", "Détruit", "Rebut"];
 
 export default function EquipmentList() {
