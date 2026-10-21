@@ -4,3 +4,7 @@ graphify-out
 # Sorties de build .NET (chaque projet a son propre bin/ et obj/)
 Poject-backend/**/bin/
 Poject-backend/**/obj/
+
+# Documents de travail non versionnés (fournis hors dépôt)
+secuHR-frontend-main.zip
+SecuHR - Cadre Conceptuel.pdf
