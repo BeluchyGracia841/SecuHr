@@ -42,6 +42,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -666,15 +669,12 @@ const SidebarNestedMenuGroup = ({
           {entries.map((entry, index) => {
             const paths = entry.paths;
             return (
-              <DropdownMenu key={index}>
-                <DropdownMenuTrigger asChild>
-                  <DropdownMenuItem className="cursor-pointer">
-                    <entry.icon className="w-4 h-4 mr-2" />
-                    {t(entry.label)}
-                    <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
-                  </DropdownMenuItem>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="right" className="w-48">
+              <DropdownMenuSub key={index}>
+                <DropdownMenuSubTrigger>
+                  <entry.icon className="w-4 h-4 mr-2" />
+                  {t(entry.label)}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-48">
                   {"path" in paths ? (
                     <DropdownMenuItem onClick={() => navigate(paths.path)}>
                       <ListTodo className="w-4 h-4 mr-2" />
@@ -692,28 +692,25 @@ const SidebarNestedMenuGroup = ({
                       </DropdownMenuItem>
                     </>
                   )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
             );
           })}
           {extraGroups?.map((group, gIndex) => (
-            <DropdownMenu key={`extra-${gIndex}`}>
-              <DropdownMenuTrigger asChild>
-                <DropdownMenuItem className="cursor-pointer">
-                  <group.icon className="w-4 h-4 mr-2" />
-                  {t(group.label)}
-                  <ChevronDown className="w-4 h-4 ml-auto -rotate-90" />
-                </DropdownMenuItem>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="right" className="w-48">
+            <DropdownMenuSub key={`extra-${gIndex}`}>
+              <DropdownMenuSubTrigger>
+                <group.icon className="w-4 h-4 mr-2" />
+                {t(group.label)}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-48">
                 {group.items.map((item, iIndex) => (
                   <DropdownMenuItem key={iIndex} onClick={() => navigate(item.path)}>
                     <item.icon className="w-4 h-4 mr-2" />
                     {t(item.label)}
                   </DropdownMenuItem>
                 ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
