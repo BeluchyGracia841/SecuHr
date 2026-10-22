@@ -53,16 +53,19 @@ Vérifie que le conteneur tourne : `docker ps`
 
 ### 2. Configurer la chaîne de connexion
 
-Dans `SecuHR.API/appsettings.Development.json` :
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost,1433;Database=SecuHR;User Id=sa;Password=VOTRE_MOT_DE_PASSE;TrustServerCertificate=True;Encrypt=False"
-  }
-}
+`appsettings.Development.json` est **ignoré par git** (il contient la chaîne de
+connexion et le secret JWT). Partez du modèle versionné :
+
+```bash
+cd SecuHR.API
+cp appsettings.Development.example.json appsettings.Development.json
 ```
 
-> Ce fichier ne doit **jamais** être commité avec un vrai mot de passe — voir `.gitignore`.
+Puis remplacez-y `REMPLACEZ_MOI` par le mot de passe `sa` de votre instance, et
+`REMPLACEZ_MOI_PAR_UN_SECRET_LONG_ET_ALEATOIRE` par un secret JWT que vous
+générez (par exemple `openssl rand -base64 48`).
+
+> Ce fichier ne doit **jamais** être commité — voir `.gitignore`.
 
 ### 3. Créer les tables (migrations EF Core)
 
@@ -121,23 +124,45 @@ Accessible sur `http://localhost:5173`.
 
 ## Statut des modules
 
-Certains modules du cadre conceptuel n'ont pas encore de Controller backend exposé — leurs services `.NET` existent (`SecuHR.Services`) mais aucune route HTTP ne les relie encore au frontend.
+Le backend expose **28 Controllers**. Aucun écran du frontend ne lit de données
+simulées : la seule clé `localStorage` encore utilisée est `sidebarCollapsed`
+(préférence d'affichage).
 
 | Module | Backend | Frontend |
 |---|---|---|
-| Authentification | ✅ | ✅ Connecté |
-| Branches | ✅ | ✅ Connecté |
-| Départements | ✅ | ✅ Connecté |
-| Fonctions | ✅ | ✅ Connecté |
-| Employés | ✅ | ✅ Connecté |
-| Paie | ✅ | ✅ Connecté |
-| Inventaire (armes, munitions, équipements, véhicules) | ✅ | ✅ Connecté (modif/suppression limitées à certains types — voir contraintes API) |
-| Aspirants (RH) | ✅ | ✅ Connecté |
-| Tierce Référence | ✅ | ✅ Connecté |
-| Médecins de famille | ❌ (sous-entité de l'Employé, pas de module autonome) | ⏳ À revoir |
-| Utilisateurs / Paramètres | ❌ | ⏳ Mock |
-| Postes de travail, Horaires, Bénéfices, Prêts, Déductibles, Sanctions, Congés | ❌ | ⏳ Mock |
-| Paramètres système | ❌ | ⏳ Mock |
+| Authentification | ✅ `Auth` | ✅ Connecté (sauf récupération de mot de passe, voir plus bas) |
+| Branches / Siège social | ✅ `Branch` | ✅ Connecté |
+| Départements | ✅ `Department` | ✅ Connecté |
+| Fonctions | ✅ `Function` | ✅ Connecté |
+| Employés | ✅ `Employee` + 6 Controllers `Employee*` | ✅ Connecté |
+| Médecins de famille | ✅ sous `Employee` (`/Employee/doctors`) | ✅ Connecté |
+| Aspirants (RH) | ✅ `Applicant` | ✅ Connecté |
+| Tierce Référence | ✅ `Reference` | ✅ Connecté |
+| Paie | ✅ `Payroll` | ✅ Connecté (sauf *worktimes*, voir plus bas) |
+| Inventaire | ✅ `Inventory` | ✅ Connecté |
+| Postes de travail | ✅ `Station` | ✅ Connecté |
+| Horaires | ✅ `Schedule` | ✅ Connecté |
+| Bénéfices et avantages | ✅ `Benefit` | ✅ Connecté |
+| Prêts et avances | ✅ `Loan` | ✅ Connecté |
+| Congés | ✅ `Leave` | ✅ Connecté |
+| Sanctions | ✅ `Sanction` | ✅ Connecté |
+| Communication | ✅ `Communication` | ✅ Connecté |
+| Utilisateurs | ✅ `User` | ✅ Connecté |
+| Paramètres système | ✅ `SystemSettings` | ✅ Connecté |
+| Adresses | ✅ `Address` | ✅ Connecté |
+| Déductibles | ✅ `Deductible` | ❌ Aucun service frontend |
+| Heures supplémentaires | ✅ `Overtime` | ❌ Aucun service frontend |
+
+### Manques connus
+
+| Sujet | Référence cadre | État |
+|---|---|---|
+| Droits d'accès (11 rôles) | §IX, p.231 | ❌ Le backend ne connaît que `super_admin` et `admin`. La colonne `UserRole` est en `StringLength(13)`, trop courte pour `dispatch_clerk` et `logistic_clerk` (14 car.). Aucun contrôle d'accès côté frontend. |
+| Documentation | §VII, p.215 | ❌ Aucun endpoint. Le cadre impose un stockage **serveur** (`host\...\Documents`). |
+| Import de données en vrac | §VIII | ❌ Aucun endpoint. |
+| Bénéfices / Déductibles **par employé** | §IV.5, p.113 | ❌ Les modèles `EmployeeBenefit` et `EmployeeDeductible` existent, mais aucun Controller ne les expose (`BenefitService` et `DeductibleService` gèrent le *catalogue*, pas les affectations). |
+| *Worktimes* de la page d'activation de la paie | §V | ❌ Aucun endpoint (voir la note dans `payroll-service.ts`). |
+| Récupération de mot de passe | §I | ❌ `/auth/recovery` et `/auth/verify-code` sont injoignables et il n'existe pas d'écran de nouveau mot de passe. L'API vérifie le code via `POST /Auth/reset-password`, qui exige aussi le nouveau mot de passe — il n'y a pas d'endpoint de vérification seule. |
 
 ---
 
@@ -145,7 +170,7 @@ Certains modules du cadre conceptuel n'ont pas encore de Controller backend expo
 
 - **Rôles requis** : la plupart des endpoints acceptent `admin` et `super_admin`, mais la création/modification/suppression de **branches** exige spécifiquement `super_admin`.
 - **Formats stricts** : le VIN d'un véhicule doit faire exactement 17 caractères ; le code de paie suit le format `YYYY.MM.NN`.
-- **Limitations connues de l'API Inventaire** : pas d'endpoint de modification/suppression pour Équipements, Véhicules, Munitions, Entrées/Sorties de stock (seules les Armes ont un CRUD complet).
+- **API Inventaire** : les cinq catégories (Armes, Munitions, Équipements, Véhicules, Matériels) ont `GET`, `POST` et `PUT`. Seules les **Armes** ont un `DELETE`.
 
 ---
 
@@ -153,3 +178,4 @@ Certains modules du cadre conceptuel n'ont pas encore de Controller backend expo
 
 - Ne jamais commiter `appsettings.Development.json` ni `.env` avec de vraies valeurs (voir `.gitignore` de chaque projet).
 - Le mot de passe SQL Server par défaut du `docker-compose.yml` doit être changé avant tout déploiement réel.
+- Le secret JWT d'`appsettings.Development.json` signe les jetons d'authentification : qui le détient peut forger un jeton `super_admin`. Il doit être différent en production et ne jamais être versionné.
