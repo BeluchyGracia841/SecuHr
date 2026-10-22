@@ -39,6 +39,7 @@ const joinPhone = (areaCode: string, number: string): string =>
   [areaCode, number].filter(Boolean).join(" ").trim()
 
 const areaCodes = [
+  { code: "+509", country: "Haïti" },
   { code: "+1", country: "Canada/USA" },
   { code: "+33", country: "France" },
   { code: "+44", country: "UK" },
