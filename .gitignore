@@ -8,3 +8,6 @@ Poject-backend/**/obj/
 # Documents de travail non versionnés (fournis hors dépôt)
 secuHR-frontend-main.zip
 SecuHR - Cadre Conceptuel.pdf
+
+# Secrets de développement (chaîne de connexion, secret JWT)
+Poject-backend/SecuHR.API/appsettings.Development.json
