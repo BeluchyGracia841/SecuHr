@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.ApplicantRead)]
      public class ApplicantController : BaseApiController
      {
           private readonly IApplicantService _applicantService;
@@ -52,7 +53,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> Create([FromBody] CreateApplicantDto createDto)
           {
                try
@@ -67,7 +68,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{code}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> Update(string code, [FromBody] UpdateApplicantDto updateDto)
           {
                try
@@ -82,7 +83,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPatch("{code}/status")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> UpdateStatus(string code, [FromBody] UpdateApplicantStatusDto statusDto)
           {
                try
@@ -99,7 +100,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{code}/reference/{trefCode}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> AddReference(string code, int trefCode)
           {
                try
@@ -116,7 +117,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{code}/reference/{trefCode}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> RemoveReference(string code, int trefCode)
           {
                try
@@ -133,7 +134,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{code}/files")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> SubmitFiles(string code, [FromBody] SubmitApplicantFilesDto filesDto)
           {
                try
@@ -150,7 +151,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{code}/evaluate")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> Evaluate(string code, [FromBody] EvaluateApplicantDto evalDto)
           {
                try
@@ -167,7 +168,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{code}/hire")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.ApplicantWrite)]
           public async Task<IActionResult> Hire(string code)
           {
                try
@@ -184,7 +185,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{code}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(string code)
           {
                try

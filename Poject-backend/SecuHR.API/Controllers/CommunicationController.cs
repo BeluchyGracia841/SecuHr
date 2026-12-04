@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.CommunicationRead)]
      public class CommunicationController : BaseApiController
      {
           private readonly ICommunicationService _service;
@@ -105,7 +106,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("announcements")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.CommunicationWrite)]
           public async Task<IActionResult> CreateAnnouncement([FromBody] CreateAnnouncementDto dto)
           {
                try
@@ -120,7 +121,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("announcements/{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.CommunicationWrite)]
           public async Task<IActionResult> UpdateAnnouncement(int id, [FromBody] UpdateAnnouncementDto dto)
           {
                try
@@ -139,7 +140,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("announcements/{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.CommunicationWrite)]
           public async Task<IActionResult> DeleteAnnouncement(int id)
           {
                var result = await _service.DeleteAnnouncementAsync(id);

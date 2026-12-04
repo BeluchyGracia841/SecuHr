@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.HrRead)]
      public class EmployeeController : BaseApiController
      {
           private readonly IEmployeeService _employeeService;
@@ -66,7 +67,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpGet("dashboard")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> GetDashboard()
           {
                var dashboard = await _employeeService.GetEmployeeDashboardAsync();
@@ -74,7 +75,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Create([FromBody] CreateEmployeeDto createDto)
           {
                try
@@ -89,7 +90,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Update(string id, [FromBody] UpdateEmployeeDto updateDto)
           {
                try
@@ -104,7 +105,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPatch("{id}/status")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> UpdateStatus(string id, [FromBody] UpdateStatusDto statusDto)
           {
                try
@@ -121,7 +122,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/contact-urgence")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> AddContactUrgence(string id, [FromBody] CreateEmployeeDto contactDto)
           {
                try
@@ -136,7 +137,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/health-status")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> AddHealthStatus(string id, [FromBody] EmployeeHealthStatusDto healthDto)
           {
                try
@@ -151,7 +152,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/doctor")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> AddDoctor(string id, [FromBody] CreateEmployeeDoctorDto doctorDto)
           {
                try
@@ -187,7 +188,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("doctors/{docCode}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> UpdateDoctor(int docCode, [FromBody] CreateEmployeeDoctorDto doctorDto)
           {
                try
@@ -202,7 +203,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("doctors/{docCode}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> DeleteDoctor(int docCode)
           {
                try
@@ -219,7 +220,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/dependent")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> AddDependent(string id, [FromBody] CreateEmployeeDependentDto dependentDto)
           {
                try
@@ -234,7 +235,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/qualification")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> AddQualification(string id, [FromBody] CreateEmployeeQualificationDto qualificationDto)
           {
                try
@@ -249,7 +250,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/experience")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> AddExperience(string id, [FromBody] CreateEmployeeExperienceDto experienceDto)
           {
                try
@@ -264,7 +265,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/onboard")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Onboard(string id, [FromBody] CreateEmployeeOnboardingDto onboardingDto)
           {
                try
@@ -279,7 +280,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/promote")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Promote(string id, [FromBody] CreateEmployeePromotionDto promotionDto)
           {
                try
@@ -294,7 +295,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/offboard")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Offboard(string id, [FromBody] CreateEmployeeOffboardingDto offboardingDto)
           {
                try
@@ -309,7 +310,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(string id)
           {
                try

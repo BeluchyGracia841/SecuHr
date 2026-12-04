@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.HrRead)]
      public class EmployeeAssignmentController : BaseApiController
      {
           private readonly IEmployeeAssignmentService _employeeAssignmentService;
@@ -52,7 +53,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Create([FromBody] CreateEmployeeAssignmentDto createDto)
           {
                try
@@ -67,7 +68,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Update(int id, [FromBody] UpdateEmployeeAssignmentDto updateDto)
           {
                try
@@ -82,7 +83,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/end")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> EndAssignment(int id)
           {
                try
@@ -99,7 +100,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(int id)
           {
                try

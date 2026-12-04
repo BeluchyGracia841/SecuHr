@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize(Roles = "super_admin,admin")]
+     [Authorize(Roles = AccessRoles.InventoryRead)]
      public class InventoryController : BaseApiController
      {
           private readonly IInventoryService _inventoryService;
@@ -82,6 +83,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("weapons")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> CreateWeapon([FromBody] CreateWeaponDto createDto)
           {
                try
@@ -96,6 +98,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("weapons/{serie}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> UpdateWeapon(string serie, [FromBody] UpdateWeaponDto updateDto)
           {
                try
@@ -110,6 +113,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("weapons/{serie}/assign/{empCode}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> AssignWeapon(string serie, string empCode)
           {
                try
@@ -124,6 +128,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("weapons/{serie}/return")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> ReturnWeapon(string serie)
           {
                try
@@ -138,6 +143,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("weapons/{serie}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> DeleteWeapon(string serie)
           {
                try
@@ -171,6 +177,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("munitions")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> CreateMunition([FromBody] CreateMunitionDto createDto)
           {
                try
@@ -185,6 +192,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("munitions/{id}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> UpdateMunition(int id, [FromBody] UpdateMunitionDto updateDto)
           {
                try
@@ -199,6 +207,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("munitions/{id}/add-stock")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> AddMunitionStock(int id, [FromBody] AddStockQuantityDto quantityDto)
           {
                try
@@ -213,6 +222,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("munitions/{id}/consume")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> ConsumeMunition(int id, [FromBody] AddStockQuantityDto quantityDto)
           {
                try
@@ -251,6 +261,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("equipments")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> CreateEquipment([FromBody] CreateEquipmentDto createDto)
           {
                try
@@ -265,6 +276,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("equipments/{serie}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> UpdateEquipment(string serie, [FromBody] UpdateEquipmentDto updateDto)
           {
                try
@@ -279,6 +291,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("equipments/{serie}/assign/{empCode}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> AssignEquipment(string serie, string empCode)
           {
                try
@@ -293,6 +306,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("equipments/{serie}/return")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> ReturnEquipment(string serie)
           {
                try
@@ -331,6 +345,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("vehicles")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> CreateVehicle([FromBody] CreateVehicleDto createDto)
           {
                try
@@ -345,6 +360,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("vehicles/{vin}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> UpdateVehicle(string vin, [FromBody] UpdateVehicleDto updateDto)
           {
                try
@@ -359,6 +375,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("vehicles/{vin}/assign/{stationCode}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> AssignVehicle(string vin, string stationCode)
           {
                try
@@ -373,6 +390,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("vehicles/{vin}/return")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> ReturnVehicle(string vin)
           {
                try
@@ -397,6 +415,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("materials")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> CreateMaterial([FromBody] CreateMaterialDto createDto)
           {
                try
@@ -425,6 +444,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("materials/{id}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> UpdateMaterial(int id, [FromBody] UpdateMaterialDto updateDto)
           {
                try
@@ -439,6 +459,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("materials/{id}/add-stock")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> AddMaterialStock(int id, [FromBody] AddStockQuantityDto quantityDto)
           {
                try
@@ -453,6 +474,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("materials/{id}/consume")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> ConsumeMaterial(int id, [FromBody] AddStockQuantityDto quantityDto)
           {
                try
@@ -484,6 +506,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("stock-entries/receive")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> ReceiveStock([FromBody] CreateStockEntryDto createDto)
           {
                try
@@ -515,6 +538,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("stock-outs/issue")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> IssueStock([FromBody] CreateStockOutDto createDto)
           {
                try
@@ -529,6 +553,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("stock-outs/{id}/return")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
           public async Task<IActionResult> ReturnStockItem(int id)
           {
                try
@@ -607,6 +632,7 @@ namespace SecurHR.API.Controllers
           // UTILITY - Reassign
           // ============================================
           [HttpPost("reassign")]
+          [Authorize(Roles = AccessRoles.InventoryReassign)]
           public async Task<IActionResult> ReassignStock([FromBody] ReassignStockDto reassignDto)
           {
                try

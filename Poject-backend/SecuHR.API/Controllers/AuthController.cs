@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -44,7 +45,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("invite")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> InviteUser([FromBody] CreateUserInvitationDto invitationDto)
           {
                try

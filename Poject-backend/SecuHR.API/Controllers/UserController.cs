@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -17,7 +18,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpGet]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string search = "", [FromQuery] string filter = "")
           {
                var result = await _userService.GetAllAsync(page, pageSize, search, filter);
@@ -25,7 +26,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpGet("{username}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> GetByUsername(string username)
           {
                try
@@ -40,7 +41,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpGet("email/{email}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> GetByEmail(string email)
           {
                try
@@ -55,7 +56,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("invite")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> Invite([FromBody] CreateUserInvitationDto invitationDto)
           {
                try
@@ -89,7 +90,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{username}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> Update(string username, [FromBody] UpdateUserDto updateDto)
           {
                try
@@ -104,7 +105,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPatch("{username}/role")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> UpdateRole(string username, [FromBody] UpdateUserRoleDto roleDto)
           {
                try
@@ -121,7 +122,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPatch("{username}/status")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> UpdateStatus(string username, [FromBody] UpdateUserStatusDto statusDto)
           {
                try
@@ -155,7 +156,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{username}/reset-password")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.AdminOnly)]
           public async Task<IActionResult> ResetPassword(string username)
           {
                try
@@ -187,7 +188,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{username}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(string username)
           {
                try

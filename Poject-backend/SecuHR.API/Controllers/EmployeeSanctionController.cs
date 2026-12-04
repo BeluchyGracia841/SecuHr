@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.HrRead)]
      public class EmployeeSanctionController : BaseApiController
      {
           private readonly IEmployeeSanctionService _employeeSanctionService;
@@ -38,7 +39,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Create([FromBody] CreateEmployeeSanctionDto createDto)
           {
                try
@@ -53,7 +54,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Update(int id, [FromBody] UpdateEmployeeSanctionDto updateDto)
           {
                try
@@ -68,7 +69,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(int id)
           {
                try

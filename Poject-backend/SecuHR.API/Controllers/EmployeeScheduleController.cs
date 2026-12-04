@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.Interfaces.Services;
 using System;
@@ -7,7 +8,7 @@ using static SecurHR.Core.Interfaces.Services.IEmployeeScheduleService;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.HrRead)]
      public class EmployeeScheduleController : BaseApiController
      {
           private readonly IEmployeeScheduleService _employeeScheduleService;
@@ -25,7 +26,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("employee/{empCode}/assign")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Assign(string empCode, [FromBody] AssignEmployeeScheduleDto assignDto)
           {
                try
@@ -42,7 +43,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{scheduleCode}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Update(int scheduleCode, [FromBody] CreateEmployeeScheduleDto updateDto)
           {
                try

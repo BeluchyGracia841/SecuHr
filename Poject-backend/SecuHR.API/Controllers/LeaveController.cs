@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.SettingsRead)]
      public class LeaveController : BaseApiController
      {
           private readonly ILeaveService _leaveService;
@@ -52,7 +53,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.SettingsWrite)]
           public async Task<IActionResult> Create([FromBody] CreateLeaveDto createDto)
           {
                try
@@ -67,7 +68,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.SettingsWrite)]
           public async Task<IActionResult> Update(string id, [FromBody] UpdateLeaveDto updateDto)
           {
                try
@@ -82,7 +83,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(string id)
           {
                try

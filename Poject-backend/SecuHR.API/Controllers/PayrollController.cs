@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize(Roles = "super_admin,admin")]
+     [Authorize(Roles = AccessRoles.PayrollRead)]
      public class PayrollController : BaseApiController
      {
           private readonly IPayrollService _payrollService;
@@ -88,6 +89,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
+          [Authorize(Roles = AccessRoles.PayrollWrite)]
           public async Task<IActionResult> Generate([FromBody] CreatePayrollDto createDto)
           {
                try
@@ -102,6 +104,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
+          [Authorize(Roles = AccessRoles.PayrollWrite)]
           public async Task<IActionResult> Update(string id, [FromBody] UpdatePayrollDto updateDto)
           {
                try
@@ -116,6 +119,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/post")]
+          [Authorize(Roles = AccessRoles.PayrollPost)]
           public async Task<IActionResult> Post(string id)
           {
                try
@@ -132,6 +136,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/unpost")]
+          [Authorize(Roles = AccessRoles.PayrollPost)]
           public async Task<IActionResult> Unpost(string id)
           {
                try
@@ -148,6 +153,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/regenerate")]
+          [Authorize(Roles = AccessRoles.PayrollPost)]
           public async Task<IActionResult> Regenerate(string id)
           {
                try
@@ -164,6 +170,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}/employee/{empCode}")]
+          [Authorize(Roles = AccessRoles.PayrollWrite)]
           public async Task<IActionResult> UpdateEmployeePayroll(string id, string empCode, [FromBody] UpdateEmployeePayrollDto updateDto)
           {
                try
@@ -180,6 +187,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
+          [Authorize(Roles = AccessRoles.PayrollPost)]
           public async Task<IActionResult> Delete(string id)
           {
                try

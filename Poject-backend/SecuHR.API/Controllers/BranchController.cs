@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.BranchRead)]
      public class BranchController : BaseApiController
      {
           private readonly IBranchService _branchService;
@@ -73,7 +74,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Create([FromBody] CreateBranchDto createDto)
           {
                try
@@ -88,7 +89,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Update(int id, [FromBody] UpdateBranchDto updateDto)
           {
                try
@@ -103,7 +104,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPatch("{id}/status")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateStatusDto statusDto)
           {
                try
@@ -120,7 +121,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(int id)
           {
                try

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize(Roles = "super_admin,admin")]
+     [Authorize(Roles = AccessRoles.AdminOnly)]
      [Route("api/admin/system-settings")]
      public class SystemSettingsController : BaseApiController
      {
@@ -86,7 +87,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("api-keys/{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> RevokeApiKey(int id)
           {
                var result = await _service.RevokeApiKeyAsync(id, CurrentUser);
@@ -119,7 +120,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("backups/{id}/restore")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> RestoreBackup(int id)
           {
                try
@@ -136,7 +137,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("backups/{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> DeleteBackup(int id)
           {
                var result = await _service.DeleteBackupAsync(id);

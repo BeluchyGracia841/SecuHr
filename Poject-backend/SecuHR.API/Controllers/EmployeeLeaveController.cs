@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.HrRead)]
      public class EmployeeLeaveController : BaseApiController
      {
           private readonly IEmployeeLeaveService _employeeLeaveService;
@@ -45,7 +46,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Create([FromBody] CreateEmployeeLeaveDto createDto)
           {
                try
@@ -60,7 +61,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Update(int id, [FromBody] UpdateEmployeeLeaveDto updateDto)
           {
                try
@@ -75,7 +76,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/approve")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Approve(int id)
           {
                try
@@ -92,7 +93,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("{id}/reject")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
           public async Task<IActionResult> Reject(int id, [FromBody] RejectLeaveDto rejectDto)
           {
                try
@@ -109,7 +110,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(int id)
           {
                try

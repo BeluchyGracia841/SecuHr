@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
 {
-     [Authorize]
+     [Authorize(Roles = AccessRoles.SettingsRead)]
      public class DeductibleController : BaseApiController
      {
           private readonly IDeductibleService _deductibleService;
@@ -73,7 +74,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.SettingsWrite)]
           public async Task<IActionResult> Create([FromBody] CreateDeductibleDto createDto)
           {
                try
@@ -88,7 +89,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPut("{id}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.SettingsWrite)]
           public async Task<IActionResult> Update(int id, [FromBody] UpdateDeductibleDto updateDto)
           {
                try
@@ -103,7 +104,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("{id}")]
-          [Authorize(Roles = "super_admin")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(int id)
           {
                try
@@ -122,7 +123,7 @@ namespace SecurHR.API.Controllers
           // ----- Formules (sous-menu "Déductible" du cadre conceptuel) -----
 
           [HttpPost("{deductCode}/formula")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.SettingsWrite)]
           public async Task<IActionResult> AddFormula(int deductCode, [FromBody] CreateFormulaDto formulaDto)
           {
                try
@@ -139,7 +140,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpDelete("formula/{formulaCode}")]
-          [Authorize(Roles = "super_admin,admin")]
+          [Authorize(Roles = AccessRoles.SettingsWrite)]
           public async Task<IActionResult> RemoveFormula(int formulaCode)
           {
                try
