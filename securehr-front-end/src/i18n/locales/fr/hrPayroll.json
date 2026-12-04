@@ -159,5 +159,9 @@
   "Au:": "Au:",
   "Résumé Paie": "Résumé Paie",
   "Salaire Brut Total": "Salaire Brut Total",
-  "Salaire Net Total": "Salaire Net Total"
+  "Salaire Net Total": "Salaire Net Total",
+  "Type de Paiement": "Type de Paiement",
+  "Mensuel": "Mensuel",
+  "Quinzaine": "Quinzaine",
+  "Seuls les employés payés à cette cadence figureront dans la paie.": "Seuls les employés payés à cette cadence figureront dans la paie."
 }

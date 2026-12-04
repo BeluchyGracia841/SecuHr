@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
+using SecurHR.Core.Compensation;
 using SecurHR.Core.Models;
 using SecurHR.Data;
 using System;
@@ -105,6 +106,7 @@ namespace SecurHR.Services.Implementations
                     PyrStartdate = payrollDto.PyrStartdate,
                     PyrEnddate = payrollDto.PyrEnddate,
                     PyrStatus = "En cours",
+                    PyrFrequency = PayFrequency.Normalize(payrollDto.PyrFrequency),
                     BranchId = payrollDto.BranchId,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
@@ -147,6 +149,23 @@ namespace SecurHR.Services.Implementations
                    .Include(e => e.Worktimes)
                    .Where(e => e.EmpStatus == "Actif")
                    .ToListAsync();
+
+               // A run pays the employees whose salary carries its own frequency.
+               // Without this, a fortnightly run would also pay every monthly
+               // employee their whole month, twice a month.
+               employees = employees
+                   .Where(e =>
+                   {
+                        var salary = e.Salaries
+                            .OrderByDescending(s => s.EmpSalSdate)
+                            .FirstOrDefault();
+                        // No salary at all is not a frequency mismatch: it has to
+                        // reach the calculation, which names the employee instead
+                        // of quietly paying them nothing.
+                        return salary == null ||
+                               PayFrequency.Matches(salary.EmpSalFrequency, payroll.PyrFrequency);
+                   })
+                   .ToList();
 
                decimal totalGrossSalary = 0;
                decimal totalOtherEarnings = 0;
@@ -220,7 +239,12 @@ namespace SecurHR.Services.Implementations
                         $"Aucun salaire défini pour l'employé {employee.EmpCode} " +
                         $"({employee.EmpLastname}, {employee.EmpFirstname}).");
 
-               decimal grossSalary = currentSalary.EmpSalAmount;
+               // A fixed salary is the amount of a whole month, so a fortnightly
+               // employee gets half of it per run: two runs make the month, and
+               // neither pays it in full. An hourly or daily salary is already
+               // tied to what was actually worked, so it is left alone.
+               decimal grossSalary =
+                    currentSalary.EmpSalAmount / PayFrequency.RunsPerMonth(currentSalary.EmpSalFrequency);
 
                if (currentSalary.EmpSalType == "Heure")
                {
@@ -252,13 +276,40 @@ namespace SecurHR.Services.Implementations
                // Calculer les déductions
                decimal totalDeductions = 0;
 
-               // Déductibles
+               // Déductibles saisis à la main pour cet employé et cette période.
+               // They win over the scale: an amount typed in is an exception the
+               // payroll office decided on, and recomputing it would undo it.
                var deductibles = employee.Deductibles
-                   .Where(d => d.EmpDctEdate >= startDate && d.EmpDctEdate <= endDate && d.EmpDctStatus == "Actif");
+                   .Where(d => d.EmpDctEdate >= startDate && d.EmpDctEdate <= endDate && d.EmpDctStatus == "Actif")
+                   .ToList();
 
                foreach (var deductible in deductibles)
                {
                     totalDeductions += deductible.EmpDctAmnt;
+               }
+
+               // Déductions légales (ONA, impôt sur le revenu...) : the scale is
+               // defined once under Paramètres > Déductions and applies to every
+               // employee of the branch it was created for, or of every branch
+               // when it carries none. Without this the payroll only ever
+               // withheld what somebody had typed in by hand, employee by
+               // employee and period by period.
+               var overriddenCodes = deductibles.Select(d => d.DeductCode).ToHashSet();
+
+               var scales = await _context.Deductibles
+                   .Include(d => d.Formulas)
+                   .Where(d => d.BranchId == null || d.BranchId == employee.BranchId)
+                   .ToListAsync();
+
+               foreach (var scale in scales)
+               {
+                    if (overriddenCodes.Contains(scale.DeductCode))
+                         continue;
+
+                    if (!DeductionScale.BorneByEmployee(scale.DeductBearer))
+                         continue;
+
+                    totalDeductions += DeductionScale.AmountFor(scale, grossSalary + otherEarnings);
                }
 
                // Prêts

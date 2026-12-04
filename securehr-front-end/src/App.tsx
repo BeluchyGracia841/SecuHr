@@ -27,6 +27,9 @@ import ModifyBenefitPage from "./settings/benefits/modify/[id]/page";
 import LoansListPage from "./settings/loans/list/page";
 import NewLoanPage from "./settings/loans/new/page";
 import ModifyLoanPage from "./settings/loans/modify/[id]/page";
+import DeductionsListPage from "./settings/deductions/list/page";
+import NewDeductionPage from "./settings/deductions/new/page";
+import ModifyDeductionPage from "./settings/deductions/modify/[id]/page";
 import SanctionsListPage from "./settings/sanctions/list/page";
 import ModifySanctionPage from "./settings/sanctions/modify/[id]/page";
 import NewSanctionPage from "./settings/sanctions/new/page";
@@ -360,6 +363,12 @@ function App() {
             {/* Loans */}
             <Route path="/settings/loans/list" element={<LoansListPage />} />
             <Route path="/settings/loans/new" element={<NewLoanPage />} />
+            <Route path="/settings/deductions/list" element={<DeductionsListPage />} />
+            <Route path="/settings/deductions/new" element={<NewDeductionPage />} />
+            <Route
+              path="/settings/deductions/modify/:id"
+              element={<ModifyDeductionPage />}
+            />
             <Route
               path="/settings/loans/modify/:id"
               element={<ModifyLoanPage />}

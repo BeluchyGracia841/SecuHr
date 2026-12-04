@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
+using SecurHR.Core.Compensation;
 using SecurHR.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -22,6 +23,49 @@ namespace SecurHR.Services.Implementations
               IFormulaService formulaService) : base(context, mapper)
           {
                _formulaService = formulaService;
+          }
+
+          // A deduction without its formulas is unreadable: the screens have to
+          // tell a scale that withholds something from one that was created and
+          // never filled in, and the base implementation returns neither.
+          public override async Task<PagedResultDto<DeductibleResponseDto>> GetAllAsync(
+              int page = 1, int pageSize = 10, string search = "", string filter = "")
+          {
+               var query = _dbSet.Include(d => d.Formulas).AsQueryable();
+
+               if (!string.IsNullOrEmpty(filter))
+                    query = ApplyFilter(query, filter);
+
+               if (!string.IsNullOrEmpty(search))
+                    query = ApplySearch(query, search);
+
+               var totalCount = await query.CountAsync();
+               var items = await query
+                   .OrderBy(d => d.DeductCode)
+                   .Skip((page - 1) * pageSize)
+                   .Take(pageSize)
+                   .ToListAsync();
+
+               return new PagedResultDto<DeductibleResponseDto>
+               {
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount,
+                    TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+                    Items = _mapper.Map<List<DeductibleResponseDto>>(items)
+               };
+          }
+
+          public override async Task<DeductibleResponseDto> GetByIdAsync(object id)
+          {
+               var deductible = await _dbSet
+                   .Include(d => d.Formulas)
+                   .FirstOrDefaultAsync(d => d.DeductCode == (int)id);
+
+               if (deductible == null)
+                    throw new KeyNotFoundException($"L'entité avec l'ID {id} n'existe pas.");
+
+               return _mapper.Map<DeductibleResponseDto>(deductible);
           }
 
           public async Task<DeductibleResponseDto> GetDeductibleByAbrevAsync(string abrev)
@@ -67,84 +111,13 @@ namespace SecurHR.Services.Implementations
                if (deductible == null)
                     throw new KeyNotFoundException("Déductible non trouvé.");
 
-               if (deductible.Formulas == null || !deductible.Formulas.Any())
+               // A deduction the employer bears never touches the payslip.
+               if (!DeductionScale.BorneByEmployee(deductible.DeductBearer))
                     return 0;
 
-               var totalAmount = 0m;
-               var formulas = deductible.Formulas.ToList();
-
-               // Si un seul paramètre à la fois
-               if (deductible.AppParameter == "Un seul à la fois")
-               {
-                    // Trouver la formule applicable
-                    foreach (var formula in formulas)
-                    {
-                         var isApplicable = await IsFormulaApplicableAsync(formula, salary);
-                         if (isApplicable)
-                         {
-                              totalAmount = await CalculateFormulaValueAsync(formula, salary);
-                              break;
-                         }
-                    }
-               }
-               else // "Tous les paramètres"
-               {
-                    // Appliquer toutes les formules
-                    foreach (var formula in formulas)
-                    {
-                         if (await IsFormulaApplicableAsync(formula, salary))
-                         {
-                              totalAmount += await CalculateFormulaValueAsync(formula, salary);
-                         }
-                    }
-               }
-
-               // Si le déductible est supporté par l'employé
-               if (deductible.DeductBearer == "Employé")
-               {
-                    // Le montant est retenu sur le salaire
-                    return totalAmount;
-               }
-               else // "Employeur"
-               {
-                    // Le montant est à la charge de l'employeur
-                    return 0;
-               }
-          }
-
-          private async Task<bool> IsFormulaApplicableAsync(Formula formula, decimal salary)
-          {
-               switch (formula.Parameter)
-               {
-                    case "tout":
-                         return true;
-                    case "inférieur ou égal à":
-                         return salary <= formula.ParamValue1;
-                    case "supérieur ou égal à":
-                         return salary >= formula.ParamValue1;
-                    case "compris entre":
-                         return salary >= formula.ParamValue1 && salary <= (formula.ParamValue2 ?? decimal.MaxValue);
-                    default:
-                         return false;
-               }
-          }
-
-          private async Task<decimal> CalculateFormulaValueAsync(Formula formula, decimal salary)
-          {
-               decimal result = 0;
-
-               // Si le pourcentage est défini
-               if (formula.AppPercent.HasValue)
-               {
-                    result = salary * (formula.AppPercent.Value / 100);
-               }
-               // Si le montant est défini
-               else if (formula.AppValue.HasValue)
-               {
-                    result = formula.AppValue.Value;
-               }
-
-               return result;
+               // The scale lives in SecuHR.Core so that the payroll run and this
+               // endpoint can never drift apart on what a deduction costs.
+               return DeductionScale.AmountFor(deductible, salary);
           }
 
           public async Task<bool> AddFormulaToDeductibleAsync(int deductCode, CreateFormulaDto formulaDto)

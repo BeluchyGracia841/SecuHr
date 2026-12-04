@@ -281,5 +281,10 @@
   "État/Province *": "État/Province *",
   "Étude": "Étude",
   "Étude *": "Étude *",
-  "Êtes-vous sûr de vouloir supprimer l'employé {{empCode}} ?": "Êtes-vous sûr de vouloir supprimer l'employé {{empCode}} ?"
+  "Êtes-vous sûr de vouloir supprimer l'employé {{empCode}} ?": "Êtes-vous sûr de vouloir supprimer l'employé {{empCode}} ?",
+  "Paiement *": "Paiement *",
+  "Paiement": "Paiement",
+  "Mensuel": "Mensuel",
+  "Quinzaine": "Quinzaine",
+  "Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant.": "Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant."
 }

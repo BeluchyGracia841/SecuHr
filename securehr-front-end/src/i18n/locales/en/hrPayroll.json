@@ -159,5 +159,9 @@
   "Au:": "To:",
   "Résumé Paie": "Payroll Summary",
   "Salaire Brut Total": "Total Gross Salary",
-  "Salaire Net Total": "Total Net Salary"
+  "Salaire Net Total": "Total Net Salary",
+  "Type de Paiement": "Payment Type",
+  "Mensuel": "Monthly",
+  "Quinzaine": "Fortnightly",
+  "Seuls les employés payés à cette cadence figureront dans la paie.": "Only the employees paid at this rhythm will be in the run."
 }

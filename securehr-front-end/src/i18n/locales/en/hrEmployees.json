@@ -281,5 +281,10 @@
   "État/Province *": "State/Province *",
   "Étude": "Study",
   "Étude *": "Study *",
-  "Êtes-vous sûr de vouloir supprimer l'employé {{empCode}} ?": "Are you sure you want to delete employee {{empCode}}?"
+  "Êtes-vous sûr de vouloir supprimer l'employé {{empCode}} ?": "Are you sure you want to delete employee {{empCode}}?",
+  "Paiement *": "Paid *",
+  "Paiement": "Paid",
+  "Mensuel": "Monthly",
+  "Quinzaine": "Fortnightly",
+  "Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant.": "Monthly salary paid fortnightly: each run pays half the amount."
 }
