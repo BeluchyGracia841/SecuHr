@@ -184,7 +184,78 @@ namespace SecurHR.Services.Implementations
                     await _context.StockLogs.AddAsync(stockLog);
                }
 
+               // Receiving an item records the condition it arrived in, so the item
+               // itself carries that condition from now on. Stock-outs read it back
+               // (StockOutService.ResolveItemConditionAsync), which keeps the running
+               // balance in status_sum on a single condition line per item.
+               await AlignItemConditionAsync(entity);
+
                await _context.SaveChangesAsync();
+          }
+
+          private async Task AlignItemConditionAsync(StockEntry entity)
+          {
+               if (string.IsNullOrWhiteSpace(entity.SteCondition))
+                    return;
+
+               if (!string.IsNullOrEmpty(entity.WpSerie))
+               {
+                    var weapon = await _context.Weapons
+                        .FirstOrDefaultAsync(w => w.WpSerie == entity.WpSerie);
+                    if (weapon != null)
+                    {
+                         weapon.WpCondition = entity.SteCondition;
+                         weapon.UpdatedAt = DateTime.UtcNow;
+                    }
+                    return;
+               }
+
+               if (!string.IsNullOrEmpty(entity.EqSerie))
+               {
+                    var equipment = await _context.Equipments
+                        .FirstOrDefaultAsync(e => e.EqSerie == entity.EqSerie);
+                    if (equipment != null)
+                    {
+                         equipment.EqCondition = entity.SteCondition;
+                         equipment.UpdatedAt = DateTime.UtcNow;
+                    }
+                    return;
+               }
+
+               if (!string.IsNullOrEmpty(entity.VhVin))
+               {
+                    var vehicle = await _context.Vehicles
+                        .FirstOrDefaultAsync(v => v.VhVin == entity.VhVin);
+                    if (vehicle != null)
+                    {
+                         vehicle.VhCondition = entity.SteCondition;
+                         vehicle.UpdatedAt = DateTime.UtcNow;
+                    }
+                    return;
+               }
+
+               if (entity.MntCode.HasValue)
+               {
+                    var munition = await _context.Munitions
+                        .FirstOrDefaultAsync(m => m.MntCode == entity.MntCode.Value);
+                    if (munition != null)
+                    {
+                         munition.MntCondition = entity.SteCondition;
+                         munition.UpdatedAt = DateTime.UtcNow;
+                    }
+                    return;
+               }
+
+               if (entity.MatCode.HasValue)
+               {
+                    var material = await _context.Materials
+                        .FirstOrDefaultAsync(m => m.MatCode == entity.MatCode.Value);
+                    if (material != null)
+                    {
+                         material.MatCondition = entity.SteCondition;
+                         material.UpdatedAt = DateTime.UtcNow;
+                    }
+               }
           }
      }
 }

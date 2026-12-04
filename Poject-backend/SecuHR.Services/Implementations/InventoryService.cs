@@ -376,58 +376,106 @@ namespace SecurHR.Services.Implementations
           // Méthodes privées pour la mise à jour des statuts
           private async Task UpdateStatusSumAsync(StockEntryResponseDto entry)
           {
-               var statusSum = new StatusSum
-               {
-                    SlCode = 0, // Sera mis à jour après création du status_log
-                    SmDescription = entry.SteName,
-                    SmCategory = entry.SteCategory,
-                    SmCondition = entry.SteCondition,
-                    SmDate = entry.SteDate,
-                    SmIn = entry.SteQty,
-                    SmBalance = entry.SteQty,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusSums.AddAsync(statusSum);
-               await _context.SaveChangesAsync();
+               await RecordStockMovementAsync(
+                   category: entry.SteCategory,
+                   description: entry.SteName,
+                   serie: entry.SteSerie,
+                   condition: entry.SteCondition,
+                   date: entry.SteDate,
+                   status: entry.SteStatus,
+                   quantityIn: entry.SteQty,
+                   quantityOut: 0,
+                   branchId: entry.BranchId);
           }
 
           private async Task UpdateStatusSumAsync(StockOutResponseDto result)
           {
-               var statusSum = new StatusSum
-               {
-                    SlCode = 0,
-                    SmDescription = result.StoDescription,
-                    SmCategory = result.StoCategory,
-                    SmCondition = result.StoCondition,
-                    SmDate = result.StoDate,
-                    SmOut = result.StoQty,
-                    SmBalance = 0,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusSums.AddAsync(statusSum);
-               await _context.SaveChangesAsync();
+               await RecordStockMovementAsync(
+                   category: result.StoCategory,
+                   description: result.StoDescription,
+                   serie: result.StoSerie,
+                   condition: result.StoCondition,
+                   date: result.StoDate,
+                   status: result.StoStatus,
+                   quantityIn: 0,
+                   quantityOut: result.StoQty,
+                   branchId: result.BranchId);
           }
 
           private async Task UpdateStatusSumAsync(string category, string serie, string condition, int quantity)
           {
-               var description = await _context.StockEntries
+               var entry = await _context.StockEntries
                    .Where(s => s.SteCategory == category && s.SteSerie == serie)
-                   .Select(s => s.SteName)
+                   .Select(s => new { s.SteName, s.BranchId })
                    .FirstOrDefaultAsync();
+
+               await RecordStockMovementAsync(
+                   category: category,
+                   description: entry?.SteName ?? $"{category} - {serie}",
+                   serie: serie,
+                   condition: condition,
+                   date: DateTime.UtcNow,
+                   status: "En stock",
+                   quantityIn: quantity,
+                   quantityOut: 0,
+                   branchId: entry?.BranchId);
+          }
+
+          /// <summary>
+          /// Writes one stock movement: the status_log line that records it, then the
+          /// status_sum line that carries the running balance. status_sum.SlCode is a
+          /// foreign key to status_log, so the log has to be saved first to get its
+          /// generated code. The balance continues from the last movement of the same
+          /// item and condition, which is the grouping the stock reports read.
+          /// </summary>
+          private async Task RecordStockMovementAsync(
+              string category,
+              string description,
+              string? serie,
+              string condition,
+              DateTime date,
+              string? status,
+              int quantityIn,
+              int quantityOut,
+              int? branchId)
+          {
+               var statusLog = new StatusLog
+               {
+                    SlDate = date,
+                    SlCategory = category,
+                    SlDescription = description,
+                    SlSerie = serie,
+                    StlQty = quantityIn > 0 ? quantityIn : quantityOut,
+                    SlStatus = string.IsNullOrWhiteSpace(status) ? "En stock" : status,
+                    SlCondition = condition,
+                    BranchId = branchId,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+               };
+
+               await _context.StatusLogs.AddAsync(statusLog);
+               await _context.SaveChangesAsync();
+
+               var previousBalance = await _context.StatusSums
+                   .Where(s => s.SmCategory == category &&
+                               s.SmDescription == description &&
+                               s.SmCondition == condition)
+                   .OrderByDescending(s => s.SmDate)
+                   .ThenByDescending(s => s.SmCode)
+                   .Select(s => (int?)s.SmBalance)
+                   .FirstOrDefaultAsync() ?? 0;
 
                var statusSum = new StatusSum
                {
-                    SlCode = 0,
-                    SmDescription = description ?? $"{category} - {serie}",
+                    SlCode = statusLog.SlCode,
+                    SmDescription = description,
                     SmCategory = category,
                     SmCondition = condition,
-                    SmDate = DateTime.UtcNow,
-                    SmIn = quantity,
-                    SmBalance = quantity,
+                    SmDate = date,
+                    SmInitial = previousBalance,
+                    SmIn = quantityIn,
+                    SmOut = quantityOut,
+                    SmBalance = previousBalance + quantityIn - quantityOut,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                };

@@ -237,12 +237,60 @@ namespace SecurHR.Services.Implementations
                if (!await ValidateStockAvailabilityAsync(entity))
                     throw new InvalidOperationException("Stock insuffisant.");
 
+               // The condition comes from the item itself, not from the caller: the
+               // running balance in status_sum is kept per condition, so issuing an
+               // item under a condition it was never received in would open a second
+               // balance line and drive it negative.
+               var itemCondition = await ResolveItemConditionAsync(entity);
+               if (!string.IsNullOrWhiteSpace(itemCondition))
+                    entity.StoCondition = itemCondition;
+
                // Pour Assignation, le consignataire est obligatoire
                if (entity.StoReason == "Assignation")
                {
                     if (string.IsNullOrEmpty(entity.ConsType))
                          throw new InvalidOperationException("Le type de consignataire est requis pour une assignation.");
                }
+          }
+
+          /// <summary>
+          /// Reads the current condition of the item this stock-out refers to.
+          /// Returns null when no item is referenced, leaving the caller's value in
+          /// place.
+          /// </summary>
+          private async Task<string?> ResolveItemConditionAsync(StockOut entity)
+          {
+               if (!string.IsNullOrEmpty(entity.WpSerie))
+                    return await _context.Weapons
+                        .Where(w => w.WpSerie == entity.WpSerie)
+                        .Select(w => w.WpCondition)
+                        .FirstOrDefaultAsync();
+
+               if (!string.IsNullOrEmpty(entity.EqSerie))
+                    return await _context.Equipments
+                        .Where(e => e.EqSerie == entity.EqSerie)
+                        .Select(e => e.EqCondition)
+                        .FirstOrDefaultAsync();
+
+               if (!string.IsNullOrEmpty(entity.VhVin))
+                    return await _context.Vehicles
+                        .Where(v => v.VhVin == entity.VhVin)
+                        .Select(v => v.VhCondition)
+                        .FirstOrDefaultAsync();
+
+               if (entity.MntCode.HasValue)
+                    return await _context.Munitions
+                        .Where(m => m.MntCode == entity.MntCode.Value)
+                        .Select(m => m.MntCondition)
+                        .FirstOrDefaultAsync();
+
+               if (entity.MatCode.HasValue)
+                    return await _context.Materials
+                        .Where(m => m.MatCode == entity.MatCode.Value)
+                        .Select(m => m.MatCondition)
+                        .FirstOrDefaultAsync();
+
+               return null;
           }
 
           private async Task<bool> ValidateStockAvailabilityAsync(StockOut entity)

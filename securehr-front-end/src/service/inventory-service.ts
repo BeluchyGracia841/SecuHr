@@ -735,7 +735,11 @@ export const stockAssignedService = {
         matCode: entry.mat_code,
         stoQty: entry.sta_qty,
         stoCondition: "Excellent",
-        stoStatus: "Assigné",
+        // "Assignation" is the status the backend expects: returning or
+        // reassigning an item checks StoStatus against it, and sets "Remise"
+        // once the item comes back. WeaponService, EquipmentService and
+        // VehicleService all write the same value.
+        stoStatus: "Assignation",
         stoComment: entry.sta_comment,
       },
     );
