@@ -14,5 +14,8 @@ namespace SecurHR.Core.DTOs.Requests
           public DateTime? PyrStartdate { get; set; }
           public DateTime? PyrEnddate { get; set; }
           public string? PyrStatus { get; set; }
+
+          [StringLength(10)]
+          public string? PyrFrequency { get; set; }
      }
 }

@@ -147,6 +147,8 @@ interface Salary {
   emp_sal_code: number
   emp_sal_sdate: string
   emp_sal_type: string
+  /** "Mensuel" ou "Quinzaine" : à quelle cadence le montant est versé. */
+  emp_sal_frequency?: string
   emp_sal_amount: number
 }
 
@@ -383,7 +385,7 @@ export default function ModifyEmployeePage() {
 
   const [editingSalaryCode, setEditingSalaryCode] = useState<number | null>(null)
   const [salaryFormData, setSalaryFormData] = useState<Partial<Salary>>({
-    emp_sal_sdate: "", emp_sal_type: "Mois", emp_sal_amount: 0,
+    emp_sal_sdate: "", emp_sal_type: "Mois", emp_sal_frequency: "Mensuel", emp_sal_amount: 0,
   })
 
   const [editingLoanCode, setEditingLoanCode] = useState<number | null>(null)
@@ -483,7 +485,7 @@ export default function ModifyEmployeePage() {
     })))
 
     setSalaries((full.salaries || []).map((s) => ({
-      emp_sal_code: s.empSalCode, emp_sal_sdate: toDateInput(s.empSalSdate), emp_sal_type: s.empSalType, emp_sal_amount: s.empSalAmount,
+      emp_sal_code: s.empSalCode, emp_sal_sdate: toDateInput(s.empSalSdate), emp_sal_type: s.empSalType, emp_sal_frequency: s.empSalFrequency || "Mensuel", emp_sal_amount: s.empSalAmount,
     })))
 
     const lastOnboarding = (full.onboardings || [])[full.onboardings.length - 1]
@@ -931,7 +933,7 @@ export default function ModifyEmployeePage() {
 
   const handleClearSalaryForm = () => {
     setEditingSalaryCode(null)
-    setSalaryFormData({ emp_sal_sdate: "", emp_sal_type: "Mois", emp_sal_amount: 0 })
+    setSalaryFormData({ emp_sal_sdate: "", emp_sal_type: "Mois", emp_sal_frequency: "Mensuel", emp_sal_amount: 0 })
   }
 
   const handleSaveSalary = async () => {
@@ -943,11 +945,11 @@ export default function ModifyEmployeePage() {
     try {
       if (editingSalaryCode) {
         await updateEmployeeSalary(editingSalaryCode, {
-          empSalSdate: salaryFormData.emp_sal_sdate, empSalType: salaryFormData.emp_sal_type, empSalAmount: salaryFormData.emp_sal_amount,
+          empSalSdate: salaryFormData.emp_sal_sdate, empSalType: salaryFormData.emp_sal_type, empSalFrequency: salaryFormData.emp_sal_frequency, empSalAmount: salaryFormData.emp_sal_amount,
         })
       } else {
         await createEmployeeSalary({
-          empCode, empSalSdate: salaryFormData.emp_sal_sdate, empSalType: salaryFormData.emp_sal_type, empSalAmount: salaryFormData.emp_sal_amount,
+          empCode, empSalSdate: salaryFormData.emp_sal_sdate, empSalType: salaryFormData.emp_sal_type, empSalFrequency: salaryFormData.emp_sal_frequency, empSalAmount: salaryFormData.emp_sal_amount,
         })
       }
       await loadEmployee()
@@ -2053,10 +2055,27 @@ export default function ModifyEmployeePage() {
                               </Select>
                             </div>
                           </div>
-                          <div>
-                            <label className="block text-sm font-medium text-[#111827] mb-1">{t("Montant *")}</label>
-                            <Input disabled={!isEditing} type="number" value={salaryFormData.emp_sal_amount || ""} onChange={(e) => setSalaryFormData({ ...salaryFormData, emp_sal_amount: parseFloat(e.target.value) || 0 })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Montant *")}</label>
+                              <Input disabled={!isEditing} type="number" value={salaryFormData.emp_sal_amount || ""} onChange={(e) => setSalaryFormData({ ...salaryFormData, emp_sal_amount: parseFloat(e.target.value) || 0 })} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`} />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-[#111827] mb-1">{t("Paiement *")}</label>
+                              <Select value={salaryFormData.emp_sal_frequency || "Mensuel"} onValueChange={(value) => isEditing && setSalaryFormData({ ...salaryFormData, emp_sal_frequency: value })} disabled={!isEditing}>
+                                <SelectTrigger disabled={!isEditing} className={`${!isEditing ? "bg-gray-100 text-gray-600" : ""}`}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Mensuel">{t("Mensuel")}</SelectItem>
+                                  <SelectItem value="Quinzaine">{t("Quinzaine")}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
                           </div>
+                          {salaryFormData.emp_sal_type === "Mois" && salaryFormData.emp_sal_frequency === "Quinzaine" && (
+                            <p className="text-xs text-gray-600">
+                              {t("Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant.")}
+                            </p>
+                          )}
                         </div>
                         <div className="flex gap-2 justify-end mt-4">
                           <Button disabled={!isEditing || busy} onClick={handleSaveSalary} className={`${!isEditing ? "bg-gray-300" : "bg-green-600 hover:bg-green-700"} text-white`}>{t("Sauvegarde")}</Button>
@@ -2065,13 +2084,14 @@ export default function ModifyEmployeePage() {
                       </Card>
                       <Table>
                         <TableHeader>
-                          <TableRow><TableHead>{t("Date Octroi")}</TableHead><TableHead>{t("Type")}</TableHead><TableHead>{t("Montant")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
+                          <TableRow><TableHead>{t("Date Octroi")}</TableHead><TableHead>{t("Type")}</TableHead><TableHead>{t("Paiement")}</TableHead><TableHead>{t("Montant")}</TableHead><TableHead>{t("Actions")}</TableHead></TableRow>
                         </TableHeader>
                         <TableBody>
                           {salaries.map((sal) => (
                             <TableRow key={sal.emp_sal_code}>
                               <TableCell>{sal.emp_sal_sdate}</TableCell>
                               <TableCell>{sal.emp_sal_type}</TableCell>
+                              <TableCell>{t(sal.emp_sal_frequency || "Mensuel")}</TableCell>
                               <TableCell>{sal.emp_sal_amount.toLocaleString()} HTG</TableCell>
                               <TableCell>
                                 <div className="flex gap-2">

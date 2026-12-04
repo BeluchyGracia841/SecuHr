@@ -1547,6 +1547,11 @@ namespace SecuHR.Data.Migrations
                     b.Property<decimal>("EmpSalAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("EmpSalFrequency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateTime>("EmpSalSdate")
                         .HasColumnType("datetime2");
 
@@ -2128,6 +2133,11 @@ namespace SecuHR.Data.Migrations
 
                     b.Property<DateTime>("PyrEnddate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("PyrFrequency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("PyrName")
                         .IsRequired()

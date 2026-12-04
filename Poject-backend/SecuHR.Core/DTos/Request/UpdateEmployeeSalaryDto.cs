@@ -8,6 +8,9 @@ namespace SecurHR.Core.DTOs.Requests
           public DateTime? EmpSalSdate { get; set; }
           public string? EmpSalType { get; set; }
 
+          [StringLength(10)]
+          public string? EmpSalFrequency { get; set; }
+
           [Range(0, double.MaxValue, ErrorMessage = "Le montant doit être positif")]
           public decimal? EmpSalAmount { get; set; }
      }

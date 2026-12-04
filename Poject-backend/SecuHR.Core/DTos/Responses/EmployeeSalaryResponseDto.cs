@@ -9,6 +9,7 @@ namespace SecurHR.Core.DTOs.Responses
           public DateTime EmpSalSdate { get; set; }
           public string EmpSalType { get; set; }
           public decimal EmpSalAmount { get; set; }
+          public string EmpSalFrequency { get; set; }
           public DateTime CreatedAt { get; set; }
           public DateTime UpdatedAt { get; set; }
      }

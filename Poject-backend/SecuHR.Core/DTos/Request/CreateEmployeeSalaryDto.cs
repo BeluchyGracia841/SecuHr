@@ -18,5 +18,10 @@ namespace SecurHR.Core.DTOs.Requests
           [Required(ErrorMessage = "Le montant est requis")]
           [Range(0, double.MaxValue, ErrorMessage = "Le montant doit être positif")]
           public decimal EmpSalAmount { get; set; }
+
+          // Optional: left out, the salary is monthly, which is what every
+          // existing record is.
+          [StringLength(10)]
+          public string? EmpSalFrequency { get; set; } // "Mensuel", "Quinzaine"
      }
 }

@@ -5,12 +5,21 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ArrowLeft, AlertCircle, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { payrollService } from "@/service/payroll-service";
 
 interface NewPayrollState {
   payrollName: string;
+  /** "Mensuel" ou "Quinzaine" : décide quels employés cette paie paie. */
+  frequency: string;
   startDate: string;
   endDate: string;
   errors: { [key: string]: string };
@@ -23,6 +32,7 @@ export default function NewPayrollPage() {
   const navigate = useNavigate();
   const [state, setState] = useState<NewPayrollState>({
     payrollName: "",
+    frequency: "Mensuel",
     startDate: "",
     endDate: "",
     errors: {},
@@ -96,6 +106,7 @@ export default function NewPayrollPage() {
         pyr_name: state.payrollName,
         pyr_startdate: state.startDate,
         pyr_endate: state.endDate,
+        pyr_frequency: state.frequency,
       });
 
       setState((prev) => ({ ...prev, isLoading: false, isSuccess: true }));
@@ -252,6 +263,33 @@ export default function NewPayrollPage() {
                       {state.errors.endDate}
                     </p>
                   )}
+                </div>
+
+                {/* Fréquence : une paie ne paie que les employés dont le
+                    salaire porte la même cadence. */}
+                <div className="space-y-2">
+                  <Label htmlFor="frequency" className="text-[#111827]">
+                    {t("Type de Paiement")}
+                  </Label>
+                  <Select
+                    value={state.frequency}
+                    onValueChange={(value) =>
+                      setState((prev) => ({ ...prev, frequency: value }))
+                    }
+                  >
+                    <SelectTrigger id="frequency">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Mensuel">{t("Mensuel")}</SelectItem>
+                      <SelectItem value="Quinzaine">{t("Quinzaine")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-gray-600">
+                    {t(
+                      "Seuls les employés payés à cette cadence figureront dans la paie.",
+                    )}
+                  </p>
                 </div>
               </div>
             </div>

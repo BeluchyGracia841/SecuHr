@@ -26,6 +26,12 @@ namespace SecurHR.Core.Models
           [StringLength(10)]
           public string PyrStatus { get; set; } = "En cours";
 
+          // "Mensuel" or "Quinzaine": a run only pays the employees whose salary
+          // carries the same frequency, so nobody is paid twice or by halves.
+          [Required]
+          [StringLength(10)]
+          public string PyrFrequency { get; set; } = "Mensuel";
+
           public decimal PyrTgsalary { get; set; } = 0;
 
           public decimal OtherTearnings { get; set; } = 0;

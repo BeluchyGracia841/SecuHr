@@ -190,7 +190,7 @@ export interface EmployeeFull {
     employerArea: string;
     employerCountry: string;
   }[];
-  salaries: { empSalCode: number; empSalSdate: string; empSalType: string; empSalAmount: number }[];
+  salaries: { empSalCode: number; empSalSdate: string; empSalType: string; empSalFrequency?: string; empSalAmount: number }[];
   onboardings: { empRntCode: number; empOnbDate: string; empSalCode: number; empOnbComment?: string }[];
   promotions: {
     empPromCode: number;

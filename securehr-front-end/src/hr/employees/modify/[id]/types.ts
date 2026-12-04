@@ -76,6 +76,8 @@ export interface Salary {
   emp_sal_code: number
   emp_sal_sdate: string
   emp_sal_type: string
+  /** "Mensuel" ou "Quinzaine" : à quelle cadence le montant est versé. */
+  emp_sal_frequency?: string
   emp_sal_amount: number
 }
 

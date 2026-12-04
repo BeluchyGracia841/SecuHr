@@ -11,6 +11,7 @@ namespace SecurHR.Core.DTOs.Responses
           public DateTime PyrStartdate { get; set; }
           public DateTime PyrEnddate { get; set; }
           public string PyrStatus { get; set; }
+          public string PyrFrequency { get; set; }
           public decimal PyrTgsalary { get; set; }
           public decimal OtherTearnings { get; set; }
           public decimal PyrTwidthdraw { get; set; }

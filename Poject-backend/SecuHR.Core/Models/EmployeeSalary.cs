@@ -23,6 +23,13 @@ namespace SecurHR.Core.Models
 
           public decimal EmpSalAmount { get; set; }
 
+          // How often the amount above is paid out: "Mensuel" or "Quinzaine".
+          // A monthly amount paid per fortnight is halved at payroll time, so
+          // two fortnightly runs add up to the month and never pay it twice.
+          [Required]
+          [StringLength(10)]
+          public string EmpSalFrequency { get; set; } = "Mensuel";
+
           // Navigation properties
           [ForeignKey("EmpCode")]
           public virtual EmployeePi Employee { get; set; }

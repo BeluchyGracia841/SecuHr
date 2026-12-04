@@ -5,6 +5,9 @@ export interface Payroll {
   pyr_startdate: string // Period start date
   pyr_endate: string // Period end date
   pyr_status: "En cours" | "Finalisée" // Status
+  // Which employees the run pays: only those whose salary carries the same
+  // frequency, so a fortnightly run never also pays a monthly employee.
+  pyr_frequency?: "Mensuel" | "Quinzaine"
   pyr_tgsalary: number // Total gross salaries
   other_tearnings: number // Total overtime + benefits
   pyr_twithdraw: number // Total deductions

@@ -11,6 +11,9 @@ export interface EmployeeSalary {
   empCode: string;
   empSalSdate: string;
   empSalType: string; // "Heure", "Jour", "Mois"
+  // À quelle cadence le montant est versé : "Mensuel" ou "Quinzaine".
+  // Un montant mensuel payé à la quinzaine est divisé par deux par la paie.
+  empSalFrequency?: string;
   empSalAmount: number;
   createdAt?: string;
   updatedAt?: string;
@@ -20,6 +23,7 @@ export interface CreateEmployeeSalaryInput {
   empCode: string;
   empSalSdate: string;
   empSalType: string;
+  empSalFrequency?: string;
   empSalAmount: number;
 }
 

@@ -21,5 +21,10 @@ namespace SecurHR.Core.DTOs.Requests
           public DateTime PyrEnddate { get; set; }
 
           public string PyrStatus { get; set; } = "En cours";
+
+          // Which employees the run pays: those whose salary carries the same
+          // frequency. Left out, it is the monthly run.
+          [StringLength(10)]
+          public string? PyrFrequency { get; set; } // "Mensuel", "Quinzaine"
      }
 }

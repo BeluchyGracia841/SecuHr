@@ -4,6 +4,7 @@ using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
 using SecurHR.Core.Models;
+using SecurHR.Core.Compensation;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -93,6 +94,7 @@ namespace SecurHR.Services.Implementations
                     EmpSalSdate = salaryDto.EmpSalSdate,
                     EmpSalType = salaryDto.EmpSalType,
                     EmpSalAmount = salaryDto.EmpSalAmount,
+                    EmpSalFrequency = PayFrequency.Normalize(salaryDto.EmpSalFrequency),
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                };
@@ -114,6 +116,9 @@ namespace SecurHR.Services.Implementations
 
                if (updateDto.EmpSalAmount.HasValue)
                     entity.EmpSalAmount = updateDto.EmpSalAmount.Value;
+
+               if (!string.IsNullOrWhiteSpace(updateDto.EmpSalFrequency))
+                    entity.EmpSalFrequency = PayFrequency.Normalize(updateDto.EmpSalFrequency);
 
                return Task.CompletedTask;
           }

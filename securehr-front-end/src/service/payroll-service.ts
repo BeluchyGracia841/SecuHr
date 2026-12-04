@@ -25,6 +25,7 @@ interface BackendPayroll {
   pyrStartdate: string;
   pyrEnddate: string;
   pyrStatus: string;
+  pyrFrequency?: string;
   pyrTgsalary: number;
   otherTearnings: number;
   pyrTwidthdraw: number;
@@ -59,6 +60,7 @@ function mapPayroll(dto: BackendPayroll): Payroll {
     pyr_startdate: dto.pyrStartdate,
     pyr_endate: dto.pyrEnddate,
     pyr_status: dto.pyrStatus as Payroll["pyr_status"],
+    pyr_frequency: (dto.pyrFrequency || "Mensuel") as Payroll["pyr_frequency"],
     pyr_tgsalary: dto.pyrTgsalary,
     other_tearnings: dto.otherTearnings,
     pyr_twithdraw: dto.pyrTwidthdraw,
@@ -141,6 +143,7 @@ export const payrollService = {
     pyr_name: string;
     pyr_startdate: string;
     pyr_endate: string;
+    pyr_frequency?: string;
   }): Promise<boolean> {
     const { data } = await axiosInstance.post<ApiResponse<boolean>>(API_BASE, {
       pyrCode: input.pyr_code,
@@ -148,6 +151,7 @@ export const payrollService = {
       pyrStartdate: input.pyr_startdate,
       pyrEnddate: input.pyr_endate,
       pyrStatus: "En cours",
+      pyrFrequency: input.pyr_frequency || "Mensuel",
     });
     return data.success;
   },
