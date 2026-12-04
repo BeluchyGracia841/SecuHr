@@ -110,10 +110,25 @@ namespace SecurHR.Services.Implementations
                     UpdatedAt = DateTime.UtcNow
                };
 
-               await _dbSet.AddAsync(payroll);
-               await _context.SaveChangesAsync();
+               // The payroll header and its employee lines are written together: if
+               // generating a line fails (an employee with no salary, for instance),
+               // the header must not stay behind, or the next attempt would be
+               // refused with "Cette paie existe déjà" while showing no employee.
+               // The context enables retry on failure, so the transaction has to run
+               // inside the execution strategy to stay retriable as one unit.
+               var strategy = _context.Database.CreateExecutionStrategy();
 
-               await GenerateEmployeePayrollsAsync(payroll.PyrCode);
+               await strategy.ExecuteAsync(async () =>
+               {
+                    await using var transaction = await _context.Database.BeginTransactionAsync();
+
+                    await _dbSet.AddAsync(payroll);
+                    await _context.SaveChangesAsync();
+
+                    await GenerateEmployeePayrollsAsync(payroll.PyrCode);
+
+                    await transaction.CommitAsync();
+               });
 
                return true;
           }
@@ -201,7 +216,9 @@ namespace SecurHR.Services.Implementations
                    .FirstOrDefault();
 
                if (currentSalary == null)
-                    throw new InvalidOperationException("Aucun salaire défini pour cet employé.");
+                    throw new InvalidOperationException(
+                        $"Aucun salaire défini pour l'employé {employee.EmpCode} " +
+                        $"({employee.EmpLastname}, {employee.EmpFirstname}).");
 
                decimal grossSalary = currentSalary.EmpSalAmount;
 
@@ -314,17 +331,30 @@ namespace SecurHR.Services.Implementations
 
           public async Task<bool> RegeneratePayrollAsync(string payrollCode)
           {
-               var employeePayrolls = await _context.EmployeePayrolls
-                   .Where(ep => ep.PyCode == payrollCode)
-                   .ToListAsync();
+               // The existing lines are dropped and rebuilt in one transaction: a
+               // failure half-way would otherwise leave the payroll with no employee
+               // at all. Run it through the execution strategy, since the context
+               // enables retry on failure.
+               var strategy = _context.Database.CreateExecutionStrategy();
 
-               if (employeePayrolls.Any())
+               await strategy.ExecuteAsync(async () =>
                {
-                    _context.EmployeePayrolls.RemoveRange(employeePayrolls);
-                    await _context.SaveChangesAsync();
-               }
+                    await using var transaction = await _context.Database.BeginTransactionAsync();
 
-               await GenerateEmployeePayrollsAsync(payrollCode);
+                    var employeePayrolls = await _context.EmployeePayrolls
+                        .Where(ep => ep.PyCode == payrollCode)
+                        .ToListAsync();
+
+                    if (employeePayrolls.Any())
+                    {
+                         _context.EmployeePayrolls.RemoveRange(employeePayrolls);
+                         await _context.SaveChangesAsync();
+                    }
+
+                    await GenerateEmployeePayrollsAsync(payrollCode);
+
+                    await transaction.CommitAsync();
+               });
 
                return true;
           }

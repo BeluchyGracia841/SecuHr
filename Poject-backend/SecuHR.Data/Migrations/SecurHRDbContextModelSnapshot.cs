@@ -1334,8 +1334,8 @@ namespace SecuHR.Data.Migrations
 
                     b.Property<string>("EmpyrName")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasMaxLength(102)
+                        .HasColumnType("nvarchar(102)");
 
                     b.Property<decimal>("EmpyrNsalary")
                         .HasColumnType("decimal(18,2)");

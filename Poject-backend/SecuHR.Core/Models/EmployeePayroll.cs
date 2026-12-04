@@ -14,8 +14,10 @@ namespace SecurHR.Core.Models
           [StringLength(20)]
           public string EmpCode { get; set; }
 
+          // Holds "Lastname, Firstname" built from employee_pi, where the two
+          // columns are 40 and 60 characters: 40 + ", " + 60 = 102.
           [Required]
-          [StringLength(20)]
+          [StringLength(102)]
           public string EmpyrName { get; set; }
 
           [Required]
