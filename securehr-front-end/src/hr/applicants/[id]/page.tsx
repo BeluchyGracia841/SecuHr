@@ -15,6 +15,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ArrowLeft, Loader2, Plus, Trash2, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -87,6 +95,14 @@ export default function ModifyApplicantPage() {
   const [savingEval, setSavingEval] = useState(false);
   const [evalSaved, setEvalSaved] = useState(false);
   const [hiring, setHiring] = useState(false);
+  const [hireOpen, setHireOpen] = useState(false);
+  const [hireError, setHireError] = useState("");
+  const [hireForm, setHireForm] = useState({
+    amount: "",
+    type: "Mois",
+    frequency: "Mensuel",
+    hiringDate: new Date().toISOString().slice(0, 10),
+  });
 
   const [thirdReferences, setThirdReferences] = useState<ThirdReference[]>([]);
   const [linkedReferences, setLinkedReferences] = useState<LinkedReference[]>(
@@ -211,22 +227,30 @@ export default function ModifyApplicantPage() {
     }
   };
 
+  // L'embauche fixe le salaire en même temps : le backend la refuse sans, pour
+  // qu'un employé ne puisse pas exister sans de quoi le payer.
   const handleHire = async () => {
     if (!id) return;
-    if (
-      !confirm(
-        t("Confirmer l'embauche de cet aspirant ? Il sera converti en employé."),
-      )
-    )
+    const amount = Number(hireForm.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setHireError(t("Le salaire doit être supérieur à zéro."));
       return;
+    }
+    setHireError("");
     setHiring(true);
     try {
-      await hireApplicant(id);
-      alert(t("Aspirant embauché avec succès !"));
-      navigate("/hr/employees/list");
+      const empCode = await hireApplicant(id, {
+        amount,
+        type: hireForm.type,
+        frequency: hireForm.frequency,
+        hiringDate: hireForm.hiringDate || undefined,
+      });
+      setHireOpen(false);
+      // On arrive directement sur la fiche créée plutôt que sur la liste.
+      navigate(empCode ? `/hr/employees/modify/${empCode}` : "/hr/employees/list");
     } catch (err) {
       console.error("Erreur lors de l'embauche:", err);
-      alert(getApiErrorMessage(err, t("Erreur lors de l'embauche.")));
+      setHireError(getApiErrorMessage(err, t("Erreur lors de l'embauche.")));
     } finally {
       setHiring(false);
     }
@@ -518,7 +542,10 @@ export default function ModifyApplicantPage() {
 
               {applicant.status === "Éligible" && (
                 <Button
-                  onClick={handleHire}
+                  onClick={() => {
+                    setHireError("");
+                    setHireOpen(true);
+                  }}
                   disabled={hiring}
                   variant="outline"
                   className="border-green-600 text-green-700"
@@ -587,6 +614,116 @@ export default function ModifyApplicantPage() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Embauche : le salaire est demandé ici, pas après coup. */}
+      <Dialog open={hireOpen} onOpenChange={setHireOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("Embaucher cet aspirant")}</DialogTitle>
+            <DialogDescription>
+              {t(
+                "L'aspirant devient un employé. Son salaire est fixé maintenant : sans lui, la paie ne pourra pas le payer.",
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="hire-amount">{t("Salaire *")}</Label>
+              <Input
+                id="hire-amount"
+                type="number"
+                min="0"
+                step="any"
+                value={hireForm.amount}
+                onChange={(e) =>
+                  setHireForm({ ...hireForm, amount: e.target.value })
+                }
+                placeholder={t("Ex: 30000")}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label>{t("Type")}</Label>
+                <Select
+                  value={hireForm.type}
+                  onValueChange={(value) =>
+                    setHireForm({ ...hireForm, type: value })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Mois">{t("Mois")}</SelectItem>
+                    <SelectItem value="Jour">{t("Jour")}</SelectItem>
+                    <SelectItem value="Heure">{t("Heure")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t("Paiement")}</Label>
+                <Select
+                  value={hireForm.frequency}
+                  onValueChange={(value) =>
+                    setHireForm({ ...hireForm, frequency: value })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Mensuel">{t("Mensuel")}</SelectItem>
+                    <SelectItem value="Quinzaine">{t("Quinzaine")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {hireForm.type === "Mois" && hireForm.frequency === "Quinzaine" && (
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  "Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant.",
+                )}
+              </p>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="hire-date">{t("Date d'embauche")}</Label>
+              <Input
+                id="hire-date"
+                type="date"
+                value={hireForm.hiringDate}
+                onChange={(e) =>
+                  setHireForm({ ...hireForm, hiringDate: e.target.value })
+                }
+              />
+            </div>
+
+            {hireError && <p className="text-sm text-red-600">{hireError}</p>}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setHireOpen(false)}
+              disabled={hiring}
+            >
+              {t("Annuler", { ns: "common" })}
+            </Button>
+            <Button
+              onClick={handleHire}
+              disabled={hiring}
+              className="bg-[#ff6600] hover:bg-[#ff5500] text-white"
+            >
+              {hiring && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {t("Embaucher")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

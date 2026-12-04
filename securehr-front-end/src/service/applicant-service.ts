@@ -130,9 +130,31 @@ export const deleteApplicant = async (code: string): Promise<void> => {
   await axiosInstance.delete(`/Applicant/${code}`);
 };
 
-// Embauche : transforme un aspirant éligible en employé (le backend gère la conversion)
-export const hireApplicant = async (code: string): Promise<void> => {
-  await axiosInstance.post(`/Applicant/${code}/hire`);
+// Embauche : transforme un aspirant éligible en employé.
+// Le salaire est obligatoire : un employé sans salaire ne peut pas être payé,
+// et le manque ne se voyait qu'au moment de la paie, des semaines plus tard.
+export interface HirePayload {
+  amount: number;
+  /** "Mois" | "Jour" | "Heure" */
+  type: string;
+  /** "Mensuel" | "Quinzaine" */
+  frequency: string;
+  /** ISO date; par défaut aujourd'hui côté backend. */
+  hiringDate?: string;
+}
+
+export const hireApplicant = async (
+  code: string,
+  salary: HirePayload,
+): Promise<string> => {
+  const { data } = await axiosInstance.post(`/Applicant/${code}/hire`, {
+    empSalAmount: salary.amount,
+    empSalType: salary.type,
+    empSalFrequency: salary.frequency,
+    empHiringDate: salary.hiringDate,
+  });
+  // Le backend renvoie le code de l'employé créé.
+  return data?.data?.empCode ?? "";
 };
 
 // Soumission des documents (liste de noms de fichiers séparés par virgule)

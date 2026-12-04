@@ -169,14 +169,18 @@ namespace SecurHR.API.Controllers
 
           [HttpPost("{code}/hire")]
           [Authorize(Roles = AccessRoles.ApplicantWrite)]
-          public async Task<IActionResult> Hire(string code)
+          public async Task<IActionResult> Hire(string code, [FromBody] HireApplicantDto hireDto)
           {
                try
                {
-                    var result = await _applicantService.HireApplicantAsync(code);
-                    if (result)
-                         return ApiNoContent("Aspirant embauché avec succès");
-                    return ApiNotFound("Aspirant non trouvé");
+                    // Returns the employee created, so the caller can go straight
+                    // to the new record instead of hunting for it in the list.
+                    var empCode = await _applicantService.HireApplicantAsync(code, hireDto);
+                    return ApiCreated(new { EmpCode = empCode }, "Aspirant embauché avec succès");
+               }
+               catch (KeyNotFoundException ex)
+               {
+                    return ApiNotFound(ex.Message);
                }
                catch (System.Exception ex)
                {

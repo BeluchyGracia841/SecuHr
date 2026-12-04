@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
+using SecurHR.Core.Compensation;
 using SecurHR.Core.Models;
 using System;
 using System.Linq;
@@ -61,17 +62,18 @@ namespace SecurHR.Services.Implementations
                if (applicant == null)
                     return false;
 
+               // Hiring is no longer a side effect of a status change: it needs a
+               // salary, so it goes through the hiring call, which asks for one.
+               if (status == "Embauché" && applicant.ApplicationStatus != "Embauché")
+                    throw new InvalidOperationException(
+                        "Pour embaucher un aspirant, utilisez l'embauche : " +
+                        "le salaire de l'employé doit être fixé en même temps.");
+
                applicant.ApplicationStatus = status;
                applicant.StatusComment = comment;
                applicant.UpdatedAt = DateTime.UtcNow;
 
                await _context.SaveChangesAsync();
-
-               // Si le statut est "Embauché", créer un employé
-               if (status == "Embauché")
-               {
-                    await HireApplicantAsync(apCode);
-               }
 
                return true;
           }
@@ -195,7 +197,7 @@ namespace SecurHR.Services.Implementations
                return true;
           }
 
-          public async Task<bool> HireApplicantAsync(string apCode)
+          public async Task<string> HireApplicantAsync(string apCode, HireApplicantDto hireDto)
           {
                var applicant = await _dbSet
                    .Include(a => a.ApplicantEvaluation)
@@ -204,18 +206,18 @@ namespace SecurHR.Services.Implementations
                if (applicant == null)
                     throw new KeyNotFoundException("Aspirant non trouvé.");
 
-               if (applicant.ApplicationStatus != "Embauché")
-               {
-                    // Mettre à jour le statut
-                    applicant.ApplicationStatus = "Embauché";
-                    applicant.UpdatedAt = DateTime.UtcNow;
-                    await _context.SaveChangesAsync();
-               }
+               if (applicant.ApplicationStatus == "Embauché")
+                    throw new InvalidOperationException("Cet aspirant a déjà été embauché.");
 
-               // Créer un employé à partir de l'aspirant
+               if (hireDto == null || hireDto.EmpSalAmount <= 0)
+                    throw new InvalidOperationException(
+                        "Le salaire de l'employé est requis pour l'embaucher.");
+
+               var hiringDate = hireDto.EmpHiringDate ?? DateTime.UtcNow;
+
                var employee = new EmployeePi
                {
-                    EmpCode = GenerateEmployeeCode(),
+                    EmpCode = await GenerateEmployeeCodeAsync(),
                     EmpFirstname = applicant.ApFirstname,
                     EmpLastname = applicant.ApLastname,
                     EmpPhone1 = "", // À renseigner plus tard
@@ -223,7 +225,7 @@ namespace SecurHR.Services.Implementations
                     EmpId = applicant.ApCode, // Code temporaire
                     EmpIdType = "Numéro Fiscal",
                     EmpSex = "Homme",
-                    EmpHiringDate = DateTime.UtcNow,
+                    EmpHiringDate = hiringDate,
                     EmpBirthDate = DateTime.UtcNow.AddYears(-30),
                     EmpStatus = "Actif",
                     BranchId = applicant.BranchId,
@@ -232,10 +234,37 @@ namespace SecurHR.Services.Implementations
                     UpdatedAt = DateTime.UtcNow
                };
 
-               await _context.EmployeePis.AddAsync(employee);
-               await _context.SaveChangesAsync();
+               var salary = new EmployeeSalary
+               {
+                    EmpCode = employee.EmpCode,
+                    EmpSalSdate = hireDto.EmpSalSdate ?? hiringDate,
+                    EmpSalType = string.IsNullOrWhiteSpace(hireDto.EmpSalType) ? "Mois" : hireDto.EmpSalType,
+                    EmpSalAmount = hireDto.EmpSalAmount,
+                    EmpSalFrequency = PayFrequency.Normalize(hireDto.EmpSalFrequency),
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+               };
 
-               return true;
+               // The applicant's new status, the employee and the salary are one
+               // move: a half-done hiring would leave either an applicant marked
+               // hired with nobody behind it, or an employee who cannot be paid.
+               var strategy = _context.Database.CreateExecutionStrategy();
+
+               await strategy.ExecuteAsync(async () =>
+               {
+                    await using var transaction = await _context.Database.BeginTransactionAsync();
+
+                    applicant.ApplicationStatus = "Embauché";
+                    applicant.UpdatedAt = DateTime.UtcNow;
+
+                    await _context.EmployeePis.AddAsync(employee);
+                    await _context.EmployeeSalaries.AddAsync(salary);
+                    await _context.SaveChangesAsync();
+
+                    await transaction.CommitAsync();
+               });
+
+               return employee.EmpCode;
           }
 
           public async Task<PagedResultDto<ApplicantResponseDto>> SearchApplicantsAsync(string searchTerm, string status, int page = 1, int pageSize = 10)
@@ -272,10 +301,23 @@ namespace SecurHR.Services.Implementations
                };
           }
 
-          private string GenerateEmployeeCode()
+          // The old version drew a random number in [1000, 9999] and never looked
+          // whether it was taken: a repeat is a primary key violation, and with a
+          // few hundred employees it stops being unlikely. This counts on from the
+          // highest EMP#### already in the table.
+          private async Task<string> GenerateEmployeeCodeAsync()
           {
-               var random = new Random();
-               return $"EMP{random.Next(1000, 9999)}";
+               var existing = await _context.EmployeePis
+                   .Where(e => e.EmpCode.StartsWith("EMP"))
+                   .Select(e => e.EmpCode)
+                   .ToListAsync();
+
+               var highest = existing
+                   .Select(code => int.TryParse(code.Substring(3), out var n) ? n : 0)
+                   .DefaultIfEmpty(1000)
+                   .Max();
+
+               return $"EMP{Math.Max(highest + 1, 1001)}";
           }
 
           protected override async Task BeforeCreateAsync(Applicant entity, CreateApplicantDto createDto)

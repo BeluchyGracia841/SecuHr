@@ -137,5 +137,19 @@
   "Adresse *": "Address *",
   "Erreur lors de la création de la référence.": "Error creating the reference.",
   "Erreur lors de la mise à jour de la référence.": "Error updating the reference.",
-  "Erreur lors de la suppression de la référence.": "Error deleting the reference."
+  "Erreur lors de la suppression de la référence.": "Error deleting the reference.",
+  "Embaucher cet aspirant": "Hire this applicant",
+  "L'aspirant devient un employé. Son salaire est fixé maintenant : sans lui, la paie ne pourra pas le payer.": "The applicant becomes an employee. Their salary is set now: without it, payroll cannot pay them.",
+  "Salaire *": "Salary *",
+  "Ex: 30000": "e.g. 30000",
+  "Type": "Type",
+  "Paiement": "Paid",
+  "Mois": "Month",
+  "Jour": "Day",
+  "Heure": "Hour",
+  "Mensuel": "Monthly",
+  "Quinzaine": "Fortnightly",
+  "Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant.": "Monthly salary paid fortnightly: each run pays half the amount.",
+  "Date d'embauche": "Hiring date",
+  "Le salaire doit être supérieur à zéro.": "The salary has to be greater than zero."
 }

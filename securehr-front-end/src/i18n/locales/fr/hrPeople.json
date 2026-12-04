@@ -137,5 +137,19 @@
   "Adresse *": "Adresse *",
   "Erreur lors de la création de la référence.": "Erreur lors de la création de la référence.",
   "Erreur lors de la mise à jour de la référence.": "Erreur lors de la mise à jour de la référence.",
-  "Erreur lors de la suppression de la référence.": "Erreur lors de la suppression de la référence."
+  "Erreur lors de la suppression de la référence.": "Erreur lors de la suppression de la référence.",
+  "Embaucher cet aspirant": "Embaucher cet aspirant",
+  "L'aspirant devient un employé. Son salaire est fixé maintenant : sans lui, la paie ne pourra pas le payer.": "L'aspirant devient un employé. Son salaire est fixé maintenant : sans lui, la paie ne pourra pas le payer.",
+  "Salaire *": "Salaire *",
+  "Ex: 30000": "Ex: 30000",
+  "Type": "Type",
+  "Paiement": "Paiement",
+  "Mois": "Mois",
+  "Jour": "Jour",
+  "Heure": "Heure",
+  "Mensuel": "Mensuel",
+  "Quinzaine": "Quinzaine",
+  "Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant.": "Salaire mensuel payé à la quinzaine : chaque paie versera la moitié du montant.",
+  "Date d'embauche": "Date d'embauche",
+  "Le salaire doit être supérieur à zéro.": "Le salaire doit être supérieur à zéro."
 }

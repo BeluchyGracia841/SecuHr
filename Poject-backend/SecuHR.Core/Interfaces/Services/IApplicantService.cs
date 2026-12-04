@@ -17,7 +17,11 @@ namespace SecurHR.Core.Interfaces.Services
           Task<bool> RemoveReferenceFromApplicantAsync(string apCode, int trefCode);
           Task<bool> SubmitApplicantFilesAsync(string apCode, string fileList);
           Task<bool> EvaluateApplicantAsync(string apCode, int writtenScore, int physicalTest, string healthStatus);
-          Task<bool> HireApplicantAsync(string apCode);
+          /// <summary>
+          /// Turns an applicant into an employee, salary included, and returns
+          /// the code of the employee created.
+          /// </summary>
+          Task<string> HireApplicantAsync(string apCode, HireApplicantDto hireDto);
           Task<PagedResultDto<ApplicantResponseDto>> SearchApplicantsAsync(string searchTerm, string status, int page = 1, int pageSize = 10);
      }
 }
