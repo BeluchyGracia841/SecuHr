@@ -39,8 +39,10 @@ sq() {
 
 # table | condition
 CIBLES=(
-  "employee_payroll|PyCode IN ('2026.09.30','2026.10.31')"
-  "payroll|PyrCode IN ('2026.09.30','2026.10.31')"
+  "employee_payroll|PyCode IN ('2026.09.30','2026.10.31','2026.11.01','2026.08.15','2026.07.31')"
+  "payroll|PyrCode IN ('2026.09.30','2026.10.31','2026.11.01','2026.08.15','2026.07.31')"
+  "formula|DeductCode IN (SELECT DeductCode FROM deductible WHERE DeductName LIKE 'ONA %')"
+  "deductible|DeductName LIKE 'ONA %'"
   "status_sum|1=1"
   "status_log|1=1"
   "stock_out|1=1"
@@ -61,6 +63,7 @@ CIBLES=(
   "employee_salary|(EmpCode LIKE 'E[A-Z][A-Z]001' OR EmpCode LIKE 'EMP[0-9][0-9][0-9][0-9]') AND EmpCode <> 'EMP001'"
   "employee_pi|(EmpCode LIKE 'E[A-Z][A-Z]001' OR EmpCode LIKE 'EMP[0-9][0-9][0-9][0-9]') AND EmpCode <> 'EMP001'"
   "applicant|ApCode LIKE 'A__'"
+  "address|Street1 LIKE 'Rue Test %' OR Street1 LIKE 'Rue [A-Z][A-Z]' OR Street1 = 'Rue Demo UI'"
   "station|Scode LIKE 'ST__'"
   "schedule|SchedName LIKE 'Jour __'"
   "sanction|SancCode LIKE 'S__'"
