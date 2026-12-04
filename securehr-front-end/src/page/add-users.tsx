@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { User, Mail } from "lucide-react"
 import { inviteUser, type UserRole, type UserStatus } from "@/service/user-service"
+import { USER_ROLE_OPTIONS } from "@/lib/access-control"
 import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewUserPage() {
@@ -138,9 +139,11 @@ export default function NewUserPage() {
                     <SelectValue placeholder="Sélectionnez un rôle" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="super_admin">Super Administrateur</SelectItem>
-                    <SelectItem value="admin">Administrateur</SelectItem>
-                    <SelectItem value="user">Utilisateur</SelectItem>
+                    {USER_ROLE_OPTIONS.map((role) => (
+                      <SelectItem key={role.value} value={role.value}>
+                        {role.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

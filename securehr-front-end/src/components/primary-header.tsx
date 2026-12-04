@@ -53,6 +53,11 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/t
 import { getBranches } from "@/service/branch-service";
 import { authService } from "@/service/auth-service";
 import { cn } from "@/lib/utils";
+import { canAccessModule, isUserRole, ROLE_LABELS, type UserRole } from "@/lib/access-control";
+
+/** Readable name of a role, falling back to the raw value if it is unknown. */
+const roleLabel = (role: string | undefined): string =>
+  isUserRole(role) ? ROLE_LABELS[role] : (role ?? "");
 
 // Types
 interface User {
@@ -70,7 +75,7 @@ interface Branch {
   location: string;
 }
 
-type UserRole = "super_admin" | "admin" | "user";
+
 type Language = "fr" | "en";
 
 interface SharedHeaderProps {
@@ -876,24 +881,6 @@ const SettingsDropdownMenu = ({
   />
 );
 
-const UserMenu = ({
-  onShowProfile,
-  collapsed,
-}: {
-  onShowProfile: () => void;
-  collapsed: boolean;
-}) => (
-  <>
-    <CollapsibleTooltip collapsed={collapsed} label="Profil">
-      <SidebarRowButton icon={User} label="Profil" collapsed={collapsed} onClick={onShowProfile} />
-    </CollapsibleTooltip>
-    <CollapsibleTooltip collapsed={collapsed} label="Paramètres">
-      <Link to="/settings">
-        <SidebarRowButton icon={Settings} label="Paramètres" collapsed={collapsed} />
-      </Link>
-    </CollapsibleTooltip>
-  </>
-);
 
 const LANGUAGES: { value: Language; label: string; flag: string }[] = [
   { value: "fr", label: "Français", flag: "🇫🇷" },
@@ -1021,7 +1008,7 @@ const UserDropdown = ({
         {!collapsed && (
           <div className="flex-1 min-w-0 text-left">
             <p className="text-sm font-medium truncate">{user.name}</p>
-            <p className="text-xs text-white/60 truncate">{user.role}</p>
+            <p className="text-xs text-white/60 truncate">{roleLabel(user.role)}</p>
           </div>
         )}
       </Button>
@@ -1033,7 +1020,7 @@ const UserDropdown = ({
           <p className="w-[200px] truncate text-sm text-muted-foreground">
             {user.email}
           </p>
-          <p className="text-xs text-muted-foreground">{user.role}</p>
+          <p className="text-xs text-muted-foreground">{roleLabel(user.role)}</p>
         </div>
       </div>
       <DropdownMenuSeparator />
@@ -1239,20 +1226,19 @@ const SharedHeader = ({
           className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-1"
           aria-label={t("Main navigation")}
         >
-          {userRole === "super_admin" && renderSuperAdminMenus()}
+          {/* Each menu is shown only to the roles section IX grants it to, so a
+              user is never offered a screen whose calls would come back 403. */}
+          {canAccessModule(userRole, "branch") && renderSuperAdminMenus()}
 
-          {(userRole === "admin" || userRole === "super_admin") && (
-            <>
-              <RhSidebarMenu navigate={navigate} collapsed={!expandedNow} />
-              <InventorySidebarMenu navigate={navigate} collapsed={!expandedNow} />
-            </>
+          {canAccessModule(userRole, "hr") && (
+            <RhSidebarMenu navigate={navigate} collapsed={!expandedNow} />
           )}
 
-          {userRole === "admin" && renderAdminMenus()}
-
-          {userRole === "user" && (
-            <UserMenu onShowProfile={() => setShowProfile(true)} collapsed={!expandedNow} />
+          {canAccessModule(userRole, "inventory") && (
+            <InventorySidebarMenu navigate={navigate} collapsed={!expandedNow} />
           )}
+
+          {canAccessModule(userRole, "settings") && renderAdminMenus()}
         </nav>
 
         {/* Bottom actions */}

@@ -98,13 +98,13 @@ import SystemLogPage from "./logs/system/page";
 import AccessLogPage from "./logs/access/page";
 import MessagesPage from "./communication/messages/page";
 import AnnouncementsPage from "./communication/announcements/page";
+import type { UserRole } from "@/lib/access-control";
 
 function App() {
-  const [userRole] = useState<"super_admin" | "admin" | "user">("admin");
-
-  if (!userRole) {
-    return <div className="text-center mt-10">Loading...</div>;
-  }
+  // Fallback only: MainLayout takes the real role from the signed-in user's
+  // token. "lecteur" is the least privileged role, so a missing or unknown one
+  // closes the interface down rather than opening it up.
+  const [userRole] = useState<UserRole>("lecteur");
 
   return (
     <Router>

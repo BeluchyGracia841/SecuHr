@@ -2,10 +2,10 @@
 import { Outlet } from "react-router-dom"
 import { SharedHeader } from "@/components/primary-header"
 import { authService } from "@/service/auth-service"
-
+import { isUserRole, type UserRole } from "@/lib/access-control"
 
 interface MainLayoutProps {
-  userRole: "super_admin" | "admin" | "user"
+  userRole: UserRole
 }
 
 export default function MainLayout({ userRole }: MainLayoutProps) {
@@ -22,7 +22,11 @@ export default function MainLayout({ userRole }: MainLayoutProps) {
       }
     : undefined
 
-  const resolvedRole = (authUser?.userRole as MainLayoutProps["userRole"]) ?? userRole
+  // The role comes from the JWT the backend issued; fall back to the prop only
+  // when it is missing or is not one of the roles of the spec.
+  const resolvedRole: UserRole = isUserRole(authUser?.userRole)
+    ? authUser.userRole
+    : userRole
 
   return (
     <div className="min-h-screen bg-gray-50">

@@ -3,7 +3,8 @@ import axiosInstance from "@/api/axiosInstance";
 
 const API_BASE = "/User";
 
-export type UserRole = "super_admin" | "admin" | "user";
+export type { UserRole } from "@/lib/access-control";
+import type { UserRole } from "@/lib/access-control";
 export type UserStatus = "actif" | "inactif";
 
 // Forme exacte attendue/renvoyée par le backend (UserResponseDto), après conversion camelCase.
