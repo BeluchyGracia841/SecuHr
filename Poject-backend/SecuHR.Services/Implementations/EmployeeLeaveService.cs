@@ -54,6 +54,16 @@ namespace SecurHR.Services.Implementations
 
                if (balance == null)
                {
+                    // The row below carries a foreign key to employee_pi, so an
+                    // unknown code has to be reported as such: without this check the
+                    // insert fails on the constraint and the caller only sees
+                    // "An error occurred while saving the entity changes".
+                    var employeeExists = await _context.EmployeePis
+                        .AnyAsync(e => e.EmpCode == empCode);
+
+                    if (!employeeExists)
+                         throw new KeyNotFoundException($"Employé '{empCode}' non trouvé.");
+
                     // Créer une nouvelle balance
                     balance = new EmployeeLeaveBal
                     {
@@ -214,6 +224,12 @@ namespace SecurHR.Services.Implementations
 
                if (balance == null)
                {
+                    var employeeExists = await _context.EmployeePis
+                        .AnyAsync(e => e.EmpCode == empCode);
+
+                    if (!employeeExists)
+                         throw new KeyNotFoundException($"Employé '{empCode}' non trouvé.");
+
                     balance = new EmployeeLeaveBal
                     {
                          EmpCode = empCode,

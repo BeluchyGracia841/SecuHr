@@ -12,7 +12,7 @@ namespace SecurHR.Core.Interfaces.Services
      {
           Task<PagedResultDto<ReferenceLinkResponseDto>> GetReferencesForEmployeeAsync(string empCode, int page = 1, int pageSize = 10);
           Task<PagedResultDto<ReferenceLinkResponseDto>> GetReferencesForApplicantAsync(string apCode, int page = 1, int pageSize = 10);
-          Task<bool> AddThirdReferenceAsync(CreateThirdReferenceDto referenceDto);
+          Task<ThirdReferenceResponseDto> AddThirdReferenceAsync(CreateThirdReferenceDto referenceDto);
           Task<bool> AddReferenceToEmployeeAsync(string empCode, int trefCode);
           Task<bool> AddReferenceToApplicantAsync(string apCode, int trefCode);
           Task<bool> RemoveReferenceAsync(int referenceCode);
@@ -26,7 +26,7 @@ namespace SecurHR.Core.Interfaces.Services
           public string RefFullname { get; set; }
           public string RefTitle { get; set; }
           public string RefOrganizations { get; set; }
-          public string RefEmail { get; set; }
+          public string? RefEmail { get; set; }
           public string RefPhone { get; set; }
           public int? AddressCode { get; set; }
      }
@@ -36,7 +36,7 @@ namespace SecurHR.Core.Interfaces.Services
           public string RefFullname { get; set; }
           public string RefTitle { get; set; }
           public string RefOrganizations { get; set; }
-          public string RefEmail { get; set; }
+          public string? RefEmail { get; set; }
           public string RefPhone { get; set; }
           public int? AddressCode { get; set; }
      }
@@ -47,7 +47,7 @@ namespace SecurHR.Core.Interfaces.Services
           public string RefFullname { get; set; }
           public string RefTitle { get; set; }
           public string RefOrganizations { get; set; }
-          public string RefEmail { get; set; }
+          public string? RefEmail { get; set; }
           public string RefPhone { get; set; }
           public int? AddressCode { get; set; }
           public AddressResponseDto Address { get; set; }

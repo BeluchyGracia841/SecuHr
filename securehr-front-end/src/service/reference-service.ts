@@ -119,18 +119,6 @@ export const createReference = async (
     "/Reference",
     payload,
   );
-  // Le backend ne renvoie pas l'entité créée (juste un succès) : on relit la liste pour
-  // récupérer le TrefCode généré et présenter une entrée complète.
-  if (!data.data?.trefCode) {
-    const all = await getReferences();
-    const match = all.find(
-      (r) =>
-        r.referent === reference.referent &&
-        r.email === reference.email &&
-        r.phone === reference.phone,
-    );
-    if (match) return match;
-  }
   return mapReference(data.data);
 };
 

@@ -70,7 +70,7 @@ namespace SecurHR.Services.Implementations
                };
           }
 
-          public async Task<bool> AddThirdReferenceAsync(CreateThirdReferenceDto referenceDto)
+          public async Task<ThirdReferenceResponseDto> AddThirdReferenceAsync(CreateThirdReferenceDto referenceDto)
           {
                // Vérifier si la référence existe déjà
                var existing = await _context.ThirdReferences
@@ -95,7 +95,9 @@ namespace SecurHR.Services.Implementations
                await _context.ThirdReferences.AddAsync(reference);
                await _context.SaveChangesAsync();
 
-               return true;
+               // Returns the saved entity: the caller needs the generated TrefCode to
+               // link the reference to an applicant or an employee right after.
+               return _mapper.Map<ThirdReferenceResponseDto>(reference);
           }
 
           public async Task<bool> AddReferenceToEmployeeAsync(string empCode, int trefCode)

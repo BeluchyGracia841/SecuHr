@@ -46,9 +46,7 @@ namespace SecurHR.API.Controllers
                try
                {
                     var result = await _referenceService.AddThirdReferenceAsync(createDto);
-                    if (result)
-                         return ApiCreated(createDto, "Référence créée avec succès");
-                    return ApiBadRequest("Impossible de créer la référence");
+                    return ApiCreated(result, "Référence créée avec succès");
                }
                catch (System.Exception ex)
                {
