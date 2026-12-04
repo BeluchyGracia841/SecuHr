@@ -653,8 +653,11 @@ namespace SecurHR.API.Controllers
           // UTILITY - Available Stock
           // ============================================
           [HttpGet("available/{category}")]
-          public async Task<IActionResult> GetAvailableStock(string category, [FromQuery] string description)
+          // description is optional: left out, it sums the whole category, since
+          // Contains("") matches every item name.
+          public async Task<IActionResult> GetAvailableStock(string category, [FromQuery] string? description)
           {
+               description ??= string.Empty;
                var quantity = await _inventoryService.GetAvailableStockQuantityAsync(category, description);
                return ApiResponse(new { Quantity = quantity });
           }

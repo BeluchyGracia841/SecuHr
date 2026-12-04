@@ -22,8 +22,11 @@ namespace SecurHR.Core.DTOs.Requests
           [StringLength(80, ErrorMessage = "Le commentaire ne peut pas dépasser 80 caractères")]
           public string? DeductComment { get; set; }
 
-          public string AppParameter { get; set; } // "Un seul à la fois" ou "Tous les paramètres"
+          // Optional: a deductible can be created before its application parameter
+          // and its formulas are known. Nullable reference types are enabled, so a
+          // non-nullable property here would be validated as required.
+          public string? AppParameter { get; set; } // "Un seul à la fois" ou "Tous les paramètres"
 
-          public List<CreateFormulaDto> Formulas { get; set; }
+          public List<CreateFormulaDto>? Formulas { get; set; }
      }
 }

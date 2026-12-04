@@ -28,7 +28,7 @@ namespace SecurHR.Core.Interfaces.Services
           public DateTime SchedDate { get; set; }
           public TimeSpan StartTime { get; set; }
           public TimeSpan EndTime { get; set; }
-          public string SchedRemark { get; set; }
+          public string? SchedRemark { get; set; }
      }
 
      public class EmployeeScheduleResponseDto

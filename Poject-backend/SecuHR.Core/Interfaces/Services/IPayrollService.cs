@@ -32,7 +32,7 @@ namespace SecurHR.Core.Interfaces.Services
      public class UpdateEmployeePayrollDto
      {
           public decimal EmpyrBacklog { get; set; }
-          public Dictionary<string, decimal> LoanAdjustments { get; set; }
+          public Dictionary<string, decimal>? LoanAdjustments { get; set; }
      }
 
      public class PayrollSummaryDto

@@ -25,7 +25,7 @@ namespace SecurHR.Core.Interfaces.Services
      {
           public decimal EktRegtime { get; set; }
           public decimal? OvertimeHours { get; set; }
-          public string Comment { get; set; }
+          public string? Comment { get; set; }
      }
 
      public class EmployeeWorktimeResponseDto
