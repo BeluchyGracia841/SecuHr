@@ -210,25 +210,17 @@ export const getEmployeeFull = async (empCode: string): Promise<EmployeeFull> =>
 };
 
 // POST /api/Employee/{id}/contact-urgence
-// Le backend réutilise CreateEmployeeDto pour ce endpoint (bug/raccourci de conception côté
-// API : seuls EmpFirstname/EmpLastname/EmpPhone1 sont réellement utilisés côté serveur pour
-// construire le contact). Aucune route de mise à jour n'existe : chaque sauvegarde ajoute un
-// nouveau contact.
+// EmpCode est la clé primaire de employee_contact_urgence : un employé a un seul
+// contact d'urgence, et ré-enregistrer met à jour celui qui existe.
 export const addContactUrgence = async (
   empCode: string,
   contact: { contactFname: string; contactLname: string; contactNumber: string; contactLink: string },
 ): Promise<void> => {
   await axiosInstance.post(`/Employee/${empCode}/contact-urgence`, {
-    EmpCode: empCode,
-    EmpFirstname: contact.contactFname,
-    EmpLastname: contact.contactLname,
-    EmpPhone1: contact.contactNumber,
-    EmpMstatus: "Célibataire",
-    EmpId: "N/A",
-    EmpIdType: "Passeport",
-    EmpSex: "Homme",
-    EmpHiringDate: new Date().toISOString(),
-    EmpBirthDate: new Date().toISOString(),
+    ContactFname: contact.contactFname,
+    ContactLname: contact.contactLname,
+    ContactNumber: contact.contactNumber,
+    ContactLink: contact.contactLink,
   });
 };
 

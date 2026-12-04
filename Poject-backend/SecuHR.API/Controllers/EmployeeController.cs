@@ -123,12 +123,12 @@ namespace SecurHR.API.Controllers
 
           [HttpPost("{id}/contact-urgence")]
           [Authorize(Roles = AccessRoles.HrWrite)]
-          public async Task<IActionResult> AddContactUrgence(string id, [FromBody] CreateEmployeeDto contactDto)
+          public async Task<IActionResult> AddContactUrgence(string id, [FromBody] CreateEmployeeContactUrgenceDto contactDto)
           {
                try
                {
                     var result = await _employeeService.AddEmployeeContactUrgenceAsync(id, contactDto);
-                    return ApiResponse(result, "Contact d'urgence ajouté avec succès");
+                    return ApiResponse(result, "Contact d'urgence enregistré avec succès");
                }
                catch (System.Exception ex)
                {

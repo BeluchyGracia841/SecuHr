@@ -15,7 +15,7 @@ namespace SecurHR.Core.Interfaces.Services
           Task<PagedResultDto<EmployeeResponseDto>> GetEmployeesByBranchAsync(int branchId, int page = 1, int pageSize = 10);
           Task<PagedResultDto<EmployeeResponseDto>> GetEmployeesByDepartmentAsync(int deptCode, int page = 1, int pageSize = 10);
           Task<bool> UpdateEmployeeStatusAsync(string empCode, string status);
-          Task<bool> AddEmployeeContactUrgenceAsync(string empCode, CreateEmployeeDto employeeDto);
+          Task<bool> AddEmployeeContactUrgenceAsync(string empCode, CreateEmployeeContactUrgenceDto contactDto);
           Task<bool> AddEmployeeHealthStatusAsync(string empCode, EmployeeHealthStatusDto healthDto);
           Task<bool> AddEmployeeDoctorAsync(string empCode, CreateEmployeeDoctorDto doctorDto);
           Task<PagedResultDto<EmployeeDoctorResponseDto>> GetAllDoctorsAsync(int page = 1, int pageSize = 10, string search = "");
@@ -47,6 +47,14 @@ namespace SecurHR.Core.Interfaces.Services
           public int? AddressCode { get; set; }
      }
 
+     public class CreateEmployeeContactUrgenceDto
+     {
+          public string ContactFname { get; set; }
+          public string ContactLname { get; set; }
+          public string ContactNumber { get; set; }
+          public string ContactLink { get; set; }
+     }
+
      public class CreateEmployeeDependentDto
      {
           public string DepFname { get; set; }
@@ -54,8 +62,8 @@ namespace SecurHR.Core.Interfaces.Services
           public string DepSex { get; set; }
           public System.DateTime DepBirthdate { get; set; }
           public string DepLink { get; set; }
-          public string DepPhone { get; set; }
-          public string DepEmail { get; set; }
+          public string? DepPhone { get; set; }
+          public string? DepEmail { get; set; }
      }
 
      public class CreateEmployeeQualificationDto
@@ -63,8 +71,8 @@ namespace SecurHR.Core.Interfaces.Services
           public string EmpStudy { get; set; }
           public System.DateTime StudySdate { get; set; }
           public System.DateTime StudyEdate { get; set; }
-          public string StudyDuration { get; set; }
-          public string StudyGrade { get; set; }
+          public string? StudyDuration { get; set; }
+          public string? StudyGrade { get; set; }
      }
 
      public class CreateEmployeeExperienceDto
@@ -81,7 +89,7 @@ namespace SecurHR.Core.Interfaces.Services
      {
           public System.DateTime EmpOnbDate { get; set; }
           public int EmpSalCode { get; set; }
-          public string EmpOnbComment { get; set; }
+          public string? EmpOnbComment { get; set; }
      }
 
      public class CreateEmployeePromotionDto
@@ -89,14 +97,14 @@ namespace SecurHR.Core.Interfaces.Services
           public int FunctCode { get; set; }
           public int EmpSalCode { get; set; }
           public System.DateTime EmpPromSdate { get; set; }
-          public string EmpPromComment { get; set; }
+          public string? EmpPromComment { get; set; }
      }
 
      public class CreateEmployeeOffboardingDto
      {
           public System.DateTime EmpOffDate { get; set; }
           public string EmpOffReason { get; set; }
-          public string EmpOffComment { get; set; }
+          public string? EmpOffComment { get; set; }
      }
 
      public class EmployeeDashboardDto

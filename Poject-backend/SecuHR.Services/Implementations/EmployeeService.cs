@@ -161,24 +161,33 @@ namespace SecurHR.Services.Implementations
                return true;
           }
 
-          public async Task<bool> AddEmployeeContactUrgenceAsync(string empCode, CreateEmployeeDto employeeDto)
+          public async Task<bool> AddEmployeeContactUrgenceAsync(string empCode, CreateEmployeeContactUrgenceDto contactDto)
           {
                var employee = await _dbSet.FindAsync(empCode);
                if (employee == null)
                     throw new KeyNotFoundException("Employé non trouvé.");
 
-               var contact = new EmployeeContactUrgence
-               {
-                    EmpCode = empCode,
-                    ContactFname = employeeDto.EmpFirstname,
-                    ContactLname = employeeDto.EmpLastname,
-                    ContactNumber = employeeDto.EmpPhone1,
-                    ContactLink = "Autre",
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
+               // EmpCode is the primary key of employee_contact_urgence, so an
+               // employee holds exactly one emergency contact: saving again updates
+               // it instead of inserting a duplicate.
+               var contact = await _context.EmployeeContactUrgences.FindAsync(empCode);
 
-               await _context.EmployeeContactUrgences.AddAsync(contact);
+               if (contact == null)
+               {
+                    contact = new EmployeeContactUrgence
+                    {
+                         EmpCode = empCode,
+                         CreatedAt = DateTime.UtcNow
+                    };
+                    await _context.EmployeeContactUrgences.AddAsync(contact);
+               }
+
+               contact.ContactFname = contactDto.ContactFname;
+               contact.ContactLname = contactDto.ContactLname;
+               contact.ContactNumber = contactDto.ContactNumber;
+               contact.ContactLink = contactDto.ContactLink;
+               contact.UpdatedAt = DateTime.UtcNow;
+
                await _context.SaveChangesAsync();
 
                return true;
