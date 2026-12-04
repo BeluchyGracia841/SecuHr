@@ -27,8 +27,10 @@ namespace SecurHR.Core.Models
           [EmailAddress]
           public string Email { get; set; }
 
+          // 20 leaves room for the longest roles of the spec (§IX): logistic_clerk
+          // and dispatch_clerk are 14 characters, which did not fit in 13.
           [Required]
-          [StringLength(13)]
+          [StringLength(20)]
           public string UserRole { get; set; }
 
           [Required]

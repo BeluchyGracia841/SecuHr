@@ -2988,8 +2988,8 @@ namespace SecuHR.Data.Migrations
 
                     b.Property<string>("UserRole")
                         .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("nvarchar(13)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("UserStatus")
                         .IsRequired()
