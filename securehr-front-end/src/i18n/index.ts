@@ -47,7 +47,11 @@ i18n
       escapeValue: false,
     },
     detection: {
-      order: ["localStorage", "navigator"],
+      // Only what the user picked in the interface. "navigator" used to come
+      // next, which started the app in English on any English-locale browser
+      // even though the product and the client are French-speaking: with
+      // nothing stored, fallbackLng ("fr") applies.
+      order: ["localStorage"],
       caches: ["localStorage"],
       lookupLocalStorage: "securehr_language",
     },

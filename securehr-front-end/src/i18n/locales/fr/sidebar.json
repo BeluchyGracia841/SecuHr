@@ -54,9 +54,13 @@
   "Profil": "Profil",
   "Notifications": "Notifications",
   "Se déconnecter": "Se déconnecter",
-  "Épingler le menu ouvert": "Épingler le menu ouvert",
-  "Replier le menu": "Replier le menu",
   "Français": "Français",
   "English": "English",
-  "Main navigation": "Navigation principale"
+  "Main navigation": "Navigation principale",
+  "Administration": "Administration",
+  "Langue": "Langue",
+  "Ouvrir le menu": "Ouvrir le menu",
+  "Fermer le menu": "Fermer le menu",
+  "Plus": "Plus",
+  "Déductions": "Déductions"
 }

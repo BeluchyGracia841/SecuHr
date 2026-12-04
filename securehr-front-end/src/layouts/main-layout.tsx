@@ -31,10 +31,8 @@ export default function MainLayout({ userRole }: MainLayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       <SharedHeader userRole={resolvedRole} currentUser={currentUser} />
-      <main
-        className="min-w-0 overflow-x-hidden p-6 transition-[margin-left] duration-200 ease-in-out"
-        style={{ marginLeft: "var(--sidebar-width, 16rem)" }}
-      >
+      {/* The bar is sticky and stays in the flow, so the page needs no offset. */}
+      <main className="min-w-0 overflow-x-hidden p-4 sm:p-6">
         <Outlet />
       </main>
     </div>

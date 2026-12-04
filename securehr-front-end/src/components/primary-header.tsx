@@ -1,46 +1,51 @@
 "use client";
-import { useMemo, useCallback, useEffect, useLayoutEffect, useState, forwardRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Gift,
-  BookOpen,
-  ListTodo,
   Activity,
-  Globe,
-  Building2,
-  UserCog,
-  Zap,
-  Heart,
   Banknote,
-  Gavel,
-  Settings,
-  GitBranch,
-  ChevronDown,
-  Calendar,
-  User,
-  LogOut,
-  Users,
-  MapPin,
-  FileText,
-  UserPlus,
-  HeartHandshake,
-  Bell,
-  Package,
-  Key,
-  Database,
   BarChart3,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Bell,
+  BookOpen,
+  Building2,
+  Calendar,
+  Check,
+  ChevronDown,
+  Database,
+  FileText,
+  Gavel,
+  GitBranch,
+  Globe,
+  Heart,
+  HeartHandshake,
+  Key,
+  ListTodo,
+  LogOut,
+  MapPin,
+  Megaphone,
+  Menu,
+  MoreHorizontal,
+  Package,
+  Receipt,
+  Settings,
+  ShieldCheck,
+  User,
+  UserCog,
+  UserPlus,
+  Users,
+  X,
+  Zap,
 } from "lucide-react";
 import ProfilePopup from "./profil-popup";
-import logo from "@/assets/SecurHR-logo_land.png";
-import { Button } from "./ui/button";
+// The square mark, not the landscape lockup: the bar draws its own wordmark.
+import logo from "@/assets/SecuHR-logo.png";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -53,13 +58,22 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/t
 import { getBranches } from "@/service/branch-service";
 import { authService } from "@/service/auth-service";
 import { cn } from "@/lib/utils";
-import { canAccessModule, isUserRole, ROLE_LABELS, type UserRole } from "@/lib/access-control";
+import {
+  canAccessModule,
+  isUserRole,
+  ROLE_LABELS,
+  type ModuleName,
+  type UserRole,
+} from "@/lib/access-control";
 
 /** Readable name of a role, falling back to the raw value if it is unknown. */
 const roleLabel = (role: string | undefined): string =>
   isUserRole(role) ? ROLE_LABELS[role] : (role ?? "");
 
-// Types
+// --- Types -----------------------------------------------------------------
+
+type IconType = React.ComponentType<{ className?: string }>;
+
 interface User {
   id: number;
   name: string;
@@ -75,7 +89,6 @@ interface Branch {
   location: string;
 }
 
-
 type Language = "fr" | "en";
 
 interface SharedHeaderProps {
@@ -89,964 +102,796 @@ interface SharedHeaderProps {
   currentBranch?: Branch;
 }
 
-// Menu Configuration Constants
-const SUPER_ADMIN_MENUS: {
+/**
+ * The menu is one tree, so the top bar and the mobile panel render exactly the
+ * same entries and a new screen only has to be declared once. A node is either
+ * a link or a branch holding more nodes; nesting is unlimited, in practice the
+ * spec never goes past "module > entry > action".
+ */
+type NavNode =
+  | { kind: "link"; label: string; path: string; icon: IconType }
+  | { kind: "branch"; label: string; icon: IconType; children: NavNode[] };
+
+interface NavGroup {
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  items: {
-    label: string;
-    path: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }[];
-}[] = [
+  icon: IconType;
+  /** The permission that decides whether the group is shown at all. */
+  module: ModuleName;
+  children: NavNode[];
+}
+
+const link = (label: string, path: string, icon: IconType): NavNode => ({
+  kind: "link",
+  label,
+  path,
+  icon,
+});
+
+/** The "Liste / Nouveau" pair almost every entry of the spec is made of. */
+const listAndNew = (
+  label: string,
+  icon: IconType,
+  paths: { list: string; new: string },
+): NavNode => ({
+  kind: "branch",
+  label,
+  icon,
+  children: [link("Liste", paths.list, ListTodo), link("Nouveau", paths.new, UserPlus)],
+});
+
+// --- Menu ------------------------------------------------------------------
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Ressources Humaines",
+    icon: Users,
+    module: "hr",
+    children: [
+      listAndNew("Aspirant", FileText, {
+        list: "/hr/applicants/list",
+        new: "/hr/applicants/new",
+      }),
+      listAndNew("Employé", User, {
+        list: "/hr/employees/list",
+        new: "/hr/employees/new",
+      }),
+      listAndNew("Tierce Référence", Users, {
+        list: "/hr/references/list",
+        new: "/hr/references/new",
+      }),
+      listAndNew("Médecins de famille", HeartHandshake, {
+        list: "/hr/medecins/list",
+        new: "/hr/medecins/new",
+      }),
+    ],
+  },
+  {
+    label: "Paie",
+    icon: Banknote,
+    module: "payroll",
+    children: [
+      link("Liste", "/hr/payroll/list", ListTodo),
+      link("Nouveau", "/hr/payroll/new", UserPlus),
+      link("Activation", "/hr/payroll/activation", Zap),
+    ],
+  },
+  {
+    label: "Inventaire",
+    icon: Package,
+    module: "inventory",
+    children: [
+      listAndNew("Armes à Feu", ShieldCheck, {
+        list: "/inventory/weapons/list",
+        new: "/inventory/weapons/new",
+      }),
+      listAndNew("Munitions", Package, {
+        list: "/inventory/ammunition/list",
+        new: "/inventory/ammunition/new",
+      }),
+      listAndNew("Équipements", Package, {
+        list: "/inventory/equipment/list",
+        new: "/inventory/equipment/new",
+      }),
+      listAndNew("Véhicules", MapPin, {
+        list: "/inventory/vehicles/list",
+        new: "/inventory/vehicles/new",
+      }),
+      {
+        kind: "branch",
+        label: "Mouvements de Stock",
+        icon: Activity,
+        children: [
+          link("Entrées", "/inventory/stock-in/list", ListTodo),
+          link("Nouvelle Entrée", "/inventory/stock-in/new", UserPlus),
+          link("Assignations", "/inventory/stock-assigned/list", ListTodo),
+          link("Nouvelle Assignation", "/inventory/stock-assigned/new", UserPlus),
+          link("Sorties", "/inventory/stock-out/list", ListTodo),
+          link("Nouvelle Sortie", "/inventory/stock-out/new", UserPlus),
+        ],
+      },
+    ],
+  },
+  {
+    label: "Paramètres",
+    icon: Settings,
+    module: "settings",
+    children: [
+      link("Siège Social", "/siege-social", Building2),
+      listAndNew("Utilisateur", UserCog, {
+        new: "/settings/users/new",
+        list: "/settings/users/list",
+      }),
+      listAndNew("Département", Users, {
+        new: "/settings/departments/new",
+        list: "/settings/departments/list",
+      }),
+      listAndNew("Fonction", Zap, {
+        new: "/settings/functions/new",
+        list: "/settings/functions/list",
+      }),
+      listAndNew("Horaire", Calendar, {
+        new: "/settings/schedules/new",
+        list: "/settings/schedules/list",
+      }),
+      listAndNew("Bénéfices et avantages", Heart, {
+        new: "/settings/benefits/new",
+        list: "/settings/benefits/list",
+      }),
+      listAndNew("Prêts et Avances", Banknote, {
+        new: "/settings/loans/new",
+        list: "/settings/loans/list",
+      }),
+      listAndNew("Déductions", Receipt, {
+        new: "/settings/deductions/new",
+        list: "/settings/deductions/list",
+      }),
+      listAndNew("Sanction", Gavel, {
+        new: "/settings/sanctions/new",
+        list: "/settings/sanctions/list",
+      }),
+      listAndNew("Congé", Calendar, {
+        new: "/settings/leaves/new",
+        list: "/settings/leaves/list",
+      }),
+      listAndNew("Postes de Travail", MapPin, {
+        new: "/settings/workstations/new",
+        list: "/settings/workstations/list",
+      }),
+    ],
+  },
   {
     label: "Branches",
     icon: Building2,
-    items: [
-      { label: "Liste des branches", path: "/branches", icon: ListTodo },
-      { label: "Nouvelle branche", path: "/branches/new", icon: Building2 },
+    module: "branch",
+    children: [
+      link("Liste des branches", "/branches", ListTodo),
+      link("Nouvelle branche", "/branches/new", Building2),
     ],
   },
   {
     label: "Communication",
-    icon: Gift,
-    items: [
-      { label: "Messages", path: "/communication/messages", icon: BookOpen },
+    icon: Megaphone,
+    module: "communication",
+    children: [
+      link("Messages", "/communication/messages", BookOpen),
+      link("Annonces", "/communication/announcements", Activity),
+    ],
+  },
+  {
+    label: "Administration",
+    icon: Database,
+    module: "system",
+    children: [
       {
-        label: "Annonces",
-        path: "/communication/announcements",
-        icon: Activity,
+        kind: "branch",
+        label: "Log",
+        icon: ListTodo,
+        children: [
+          link("Système", "/logs/system", Activity),
+          link("Accès", "/logs/access", UserCog),
+        ],
       },
-    ],
-  },
-  {
-    label: "Log",
-    icon: ListTodo,
-    items: [
-      { label: "Système", path: "/logs/system", icon: Activity },
-      { label: "Accès", path: "/logs/access", icon: UserCog },
-    ],
-  },
-  {
-    label: "Paramètres Système",
-    icon: Settings,
-    items: [
       {
-        label: "Tableau de Bord",
-        path: "/settings/system-settings/list",
+        kind: "branch",
+        label: "Paramètres Système",
         icon: Settings,
-      },
-      {
-        label: "Configuration",
-        path: "/settings/system-settings/system-config",
-        icon: Settings,
-      },
-      {
-        label: "Clés API",
-        path: "/settings/system-settings/api-keys",
-        icon: Key,
-      },
-      {
-        label: "Sauvegarde",
-        path: "/settings/system-settings/backup-restore",
-        icon: Database,
-      },
-      {
-        label: "Audit",
-        path: "/settings/system-settings/audit-logs",
-        icon: FileText,
-      },
-      {
-        label: "Maintenance",
-        path: "/settings/system-settings/maintenance",
-        icon: Zap,
-      },
-      {
-        label: "Santé",
-        path: "/settings/system-settings/health",
-        icon: BarChart3,
+        children: [
+          link("Tableau de Bord", "/settings/system-settings/list", Settings),
+          link("Configuration", "/settings/system-settings/system-config", Settings),
+          link("Clés API", "/settings/system-settings/api-keys", Key),
+          link("Sauvegarde", "/settings/system-settings/backup-restore", Database),
+          link("Audit", "/settings/system-settings/audit-logs", FileText),
+          link("Maintenance", "/settings/system-settings/maintenance", Zap),
+          link("Santé", "/settings/system-settings/health", BarChart3),
+        ],
       },
     ],
   },
 ];
 
-const RH_MENU_ITEMS = [
-  {
-    label: "Aspirant",
-    icon: FileText,
-    paths: { list: "/hr/applicants/list", new: "/hr/applicants/new" },
-  },
-  {
-    label: "Employé",
-    icon: User,
-    paths: { list: "/hr/employees/list", new: "/hr/employees/new" },
-  },
-  {
-    label: "Tierce Référence",
-    icon: Users,
-    paths: { list: "/hr/references/list", new: "/hr/references/new" },
-  },
-  {
-    label: "Médecins de famille",
-    icon: HeartHandshake,
-    paths: { list: "/hr/medecins/list", new: "/hr/medecins/new" },
-  },
-];
+// --- Active route ----------------------------------------------------------
 
-const PAYROLL_MENU_ITEMS = [
-  { label: "Liste", path: "/hr/payroll/list", icon: ListTodo },
-  { label: "Nouveau", path: "/hr/payroll/new", icon: UserPlus },
-  { label: "Activation", path: "/hr/payroll/activation", icon: Zap },
-];
+/**
+ * The section a link belongs to: "/hr/employees/list" and "/hr/employees/new"
+ * both live under "/hr/employees", so editing "/hr/employees/modify/E001"
+ * still lights up the "Employé" entry.
+ */
+const sectionOf = (path: string): string => path.replace(/\/(list|new)$/, "");
 
-const INVENTORY_MENU_ITEMS = [
-  {
-    label: "Armes à Feu",
-    icon: FileText,
-    paths: { list: "/inventory/weapons/list", new: "/inventory/weapons/new" },
-  },
-  {
-    label: "Munitions",
-    icon: Package,
-    paths: {
-      list: "/inventory/ammunition/list",
-      new: "/inventory/ammunition/new",
-    },
-  },
-  {
-    label: "Équipements",
-    icon: Package,
-    paths: {
-      list: "/inventory/equipment/list",
-      new: "/inventory/equipment/new",
-    },
-  },
-  {
-    label: "Véhicules",
-    icon: MapPin,
-    paths: { list: "/inventory/vehicles/list", new: "/inventory/vehicles/new" },
-  },
-];
+const isUnder = (pathname: string, path: string): boolean =>
+  pathname === path || pathname.startsWith(`${path}/`);
 
-const SETTINGS_MENU_ITEMS = [
-  {
-    label: "Utilisateur",
-    icon: UserCog,
-    paths: { new: "/settings/users/new", list: "/settings/users/list" },
-  },
-  {
-    label: "Département",
-    icon: Users,
-    paths: {
-      new: "/settings/departments/new",
-      list: "/settings/departments/list",
-    },
-  },
-  {
-    label: "Fonction",
-    icon: Zap,
-    paths: { new: "/settings/functions/new", list: "/settings/functions/list" },
-  },
-  {
-    label: "Horaire",
-    icon: Calendar,
-    paths: { new: "/settings/schedules/new", list: "/settings/schedules/list" },
-  },
-  {
-    label: "Bénéfices et avantages",
-    icon: Heart,
-    paths: { new: "/settings/benefits/new", list: "/settings/benefits/list" },
-  },
-  {
-    label: "Prêts et Avances",
-    icon: Banknote,
-    paths: { new: "/settings/loans/new", list: "/settings/loans/list" },
-  },
-  {
-    label: "Sanction",
-    icon: Gavel,
-    paths: { new: "/settings/sanctions/new", list: "/settings/sanctions/list" },
-  },
-  {
-    label: "Congé",
-    icon: Calendar,
-    paths: { new: "/settings/leaves/new", list: "/settings/leaves/list" },
-  },
-  {
-    label: "Postes de Travail",
-    icon: MapPin,
-    paths: {
-      new: "/settings/workstations/new",
-      list: "/settings/workstations/list",
-    },
-  },
-];
+const nodeLinks = (node: NavNode): string[] =>
+  node.kind === "link" ? [node.path] : node.children.flatMap(nodeLinks);
 
-// Default values
-const DEFAULT_USER: User = {
-  id: 1,
-  name: "Jean Dupont",
-  email: "jean.dupont@securhr.com",
-  role: "admin",
-  avatar: "/avatars/user-1.jpg",
-  notifications: 3,
-};
+/** A link only lights up on its own route, a branch on its whole section. */
+const isNodeActive = (pathname: string, node: NavNode): boolean =>
+  node.kind === "link"
+    ? pathname === node.path
+    : node.children.some((child) => isNodeActive(pathname, child));
 
-const DEFAULT_BRANCHES: Branch[] = [
-  { id: 1, name: "Siège Social", location: "" },
-  { id: 2, name: "Branche Nord", location: "Quebec" },
-  { id: 3, name: "Branche Sud", location: "Sherbrooke" },
-  { id: 4, name: "Branche Est", location: "Trois-Rivières" },
-];
+const isSectionActive = (pathname: string, node: NavNode): boolean =>
+  nodeLinks(node).some((path) => isUnder(pathname, sectionOf(path)));
 
-const DEFAULT_BRANCH: Branch = {
-  id: 1,
-  name: "Siège Social",
-  location: "Montreal",
-};
+// --- Shared styles ---------------------------------------------------------
 
-// --- Styles partagés pour une ligne de la sidebar ---
-const sidebarRowBase =
-  "w-full text-white/90 hover:bg-white/10 hover:text-[#ff6600] data-[state=open]:bg-white/10 data-[state=open]:text-[#ff6600] rounded-lg";
+const navTrigger =
+  "group relative inline-flex items-center gap-2 h-10 px-3 rounded-lg text-sm font-medium " +
+  "text-white/75 transition-colors hover:bg-white/10 hover:text-white " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6600]/60 " +
+  "data-[state=open]:bg-white/10 data-[state=open]:text-white";
 
-// Bouton de ligne générique (icône + libellé optionnel), utilisé comme trigger.
-// Doit forwarder sa ref jusqu'au <button> réel : Radix (DropdownMenuTrigger /
-// TooltipTrigger) en a besoin via asChild pour positionner son popper. Sans
-// ça, le menu peut "s'ouvrir" mais se positionner n'importe où / hors écran,
-// ce qui ressemble à un clic sans effet.
-const SidebarRowButton = forwardRef<
-  HTMLButtonElement,
-  {
-    icon: React.ComponentType<{ className?: string }>;
-    label: string;
-    collapsed: boolean;
-    onClick?: () => void;
-    showChevron?: boolean;
-    open?: boolean;
-    className?: string;
-    // false quand `label` est une donnée réelle (nom de branche, d'utilisateur...)
-    // et non un libellé d'interface - évite de la faire passer par t() où elle
-    // pourrait accidentellement matcher une clé de traduction existante.
-    translateLabel?: boolean;
-  } & React.ButtonHTMLAttributes<HTMLButtonElement>
->(({ icon: Icon, label, collapsed, onClick, showChevron = false, open = false, className, translateLabel = true, ...rest }, ref) => {
-  const { t } = useTranslation("sidebar");
-  const text = translateLabel ? t(label) : label;
-  return (
-    <Button
-      ref={ref}
-      variant="ghost"
-      onClick={onClick}
-      aria-label={text}
-      aria-expanded={showChevron ? open : undefined}
-      className={cn(
-        sidebarRowBase,
-        "justify-start gap-3 h-10 px-3",
-        collapsed && "justify-center px-0",
-        open && "bg-white/10 text-[#ff6600]",
-        className,
-      )}
-      {...rest}
-    >
-      <Icon className="w-[18px] h-[18px] text-[#ff6600] shrink-0" />
-      {!collapsed && <span className="flex-1 text-left text-sm font-medium truncate">{text}</span>}
-      {!collapsed && showChevron && (
-        <ChevronDown className={cn("w-4 h-4 shrink-0 opacity-70 transition-transform", open && "rotate-180")} />
-      )}
-    </Button>
-  );
-});
-SidebarRowButton.displayName = "SidebarRowButton";
+const iconButton =
+  "relative inline-flex items-center justify-center h-9 w-9 rounded-lg text-white/75 " +
+  "transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none " +
+  "focus-visible:ring-2 focus-visible:ring-[#ff6600]/60 data-[state=open]:bg-white/10";
 
-// Enveloppe un trigger avec un Tooltip quand la sidebar est repliée (le libellé
-// n'est alors visible qu'au survol)
-const CollapsibleTooltip = ({
-  collapsed,
-  label,
-  translateLabel = true,
-  children,
+// --- Desktop menu ----------------------------------------------------------
+
+const DesktopNode = ({
+  node,
+  pathname,
+  onNavigate,
 }: {
-  collapsed: boolean;
+  node: NavNode;
+  pathname: string;
+  onNavigate: (path: string) => void;
+}) => {
+  const { t } = useTranslation(["sidebar", "common"]);
+  const active = isNodeActive(pathname, node);
+
+  if (node.kind === "link") {
+    return (
+      <DropdownMenuItem
+        onClick={() => onNavigate(node.path)}
+        className={cn("gap-2", active && "text-[#ff6600] font-medium")}
+      >
+        <node.icon className="h-4 w-4 shrink-0 opacity-70" />
+        <span className="flex-1 truncate">{t(node.label)}</span>
+        {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+      </DropdownMenuItem>
+    );
+  }
+
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className={cn("gap-2", active && "text-[#ff6600] font-medium")}>
+        <node.icon className="h-4 w-4 shrink-0 opacity-70" />
+        <span className="flex-1 truncate">{t(node.label)}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-56">
+        {node.children.map((child, index) => (
+          <DesktopNode key={index} node={child} pathname={pathname} onNavigate={onNavigate} />
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+};
+
+/**
+ * What a top-level trigger holds. Shared with the hidden measuring row, so the
+ * widths used to decide what fits are the real ones.
+ */
+const NavTriggerInner = ({
+  icon: Icon,
+  label,
+  active,
+}: {
+  icon: IconType;
   label: string;
-  translateLabel?: boolean;
-  children: React.ReactNode;
+  active: boolean;
+}) => (
+  <>
+    <Icon
+      className={cn(
+        "h-4 w-4 shrink-0 transition-colors",
+        active ? "text-[#ff6600]" : "text-white/60 group-hover:text-[#ff6600]",
+      )}
+    />
+    <span className="hidden xl:inline whitespace-nowrap">{label}</span>
+    <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
+    {active && (
+      <span className="pointer-events-none absolute inset-x-2 -bottom-[7px] h-0.5 rounded-full bg-[#ff6600]" />
+    )}
+  </>
+);
+
+const isGroupActive = (pathname: string, group: NavGroup): boolean =>
+  group.children.some((child) => isSectionActive(pathname, child));
+
+const DesktopNavGroup = ({
+  group,
+  pathname,
+  onNavigate,
+}: {
+  group: NavGroup;
+  pathname: string;
+  onNavigate: (path: string) => void;
+}) => {
+  const { t } = useTranslation(["sidebar", "common"]);
+  const active = isGroupActive(pathname, group);
+  const label = t(group.label);
+
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger
+            className={cn(navTrigger, active && "bg-white/10 text-white")}
+            aria-label={label}
+          >
+            <NavTriggerInner icon={group.icon} label={label} active={active} />
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        {/* The label is hidden under xl, where the icon alone has to carry it. */}
+        <TooltipContent side="bottom" className="xl:hidden">
+          {label}
+        </TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="start" sideOffset={10} className="w-60">
+        <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
+          {label}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {group.children.map((child, index) => (
+          <DesktopNode key={index} node={child} pathname={pathname} onNavigate={onNavigate} />
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+/** The groups that did not fit, kept reachable behind one more trigger. */
+const OverflowNavMenu = ({
+  groups,
+  pathname,
+  onNavigate,
+}: {
+  groups: NavGroup[];
+  pathname: string;
+  onNavigate: (path: string) => void;
+}) => {
+  const { t } = useTranslation(["sidebar", "common"]);
+  const active = groups.some((group) => isGroupActive(pathname, group));
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(navTrigger, "shrink-0", active && "bg-white/10 text-white")}
+        aria-label={t("Plus")}
+      >
+        <MoreHorizontal
+          className={cn("h-4 w-4 shrink-0", active ? "text-[#ff6600]" : "text-white/60")}
+        />
+        <span className="hidden xl:inline whitespace-nowrap">{t("Plus")}</span>
+        {active && (
+          <span className="pointer-events-none absolute inset-x-2 -bottom-[7px] h-0.5 rounded-full bg-[#ff6600]" />
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={10} className="w-60">
+        {groups.map((group) => (
+          <DropdownMenuSub key={group.label}>
+            <DropdownMenuSubTrigger
+              className={cn("gap-2", isGroupActive(pathname, group) && "text-[#ff6600] font-medium")}
+            >
+              <group.icon className="h-4 w-4 shrink-0 opacity-70" />
+              <span className="flex-1 truncate">{t(group.label)}</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="w-56">
+              {group.children.map((child, index) => (
+                <DesktopNode key={index} node={child} pathname={pathname} onNavigate={onNavigate} />
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+/** Width of the gap between two triggers, in pixels (Tailwind gap-0.5). */
+const NAV_GAP = 2;
+
+const DesktopNav = ({
+  groups,
+  pathname,
+  onNavigate,
+}: {
+  groups: NavGroup[];
+  pathname: string;
+  onNavigate: (path: string) => void;
+}) => {
+  const { t, i18n } = useTranslation(["sidebar", "common"]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [visibleCount, setVisibleCount] = useState(groups.length);
+
+  // How many triggers fit is a question of pixels, not of breakpoints: a role
+  // with seven modules, a long translation or a narrow window would otherwise
+  // push entries under the branch and account controls. The hidden row gives
+  // the real widths; what does not fit moves into the "Plus" menu.
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const measurer = measureRef.current;
+    if (!container || !measurer) return;
+
+    const recompute = () => {
+      const measured = Array.from(measurer.children).map((child) => (child as HTMLElement).offsetWidth);
+      // The last child of the measuring row is the "Plus" trigger, not a group.
+      const moreWidth = measured[measured.length - 1] ?? 0;
+      const widths = measured.slice(0, -1);
+      const available = container.clientWidth;
+      if (!available || widths.length === 0) return;
+
+      const widthOf = (count: number) =>
+        widths.slice(0, count).reduce((total, width, index) => total + width + (index ? NAV_GAP : 0), 0);
+
+      let count = widths.length;
+      while (count > 0 && widthOf(count) > available) count--;
+
+      // Dropping one group costs the room the "Plus" trigger then needs.
+      while (count > 0 && count < widths.length && widthOf(count) + NAV_GAP + moreWidth > available) {
+        count--;
+      }
+      setVisibleCount(count);
+    };
+
+    recompute();
+    const observer = new ResizeObserver(recompute);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [groups, i18n.language]);
+
+  const visible = groups.slice(0, visibleCount);
+  const overflow = groups.slice(visibleCount);
+
+  return (
+    <div ref={containerRef} className="relative hidden lg:flex items-center min-w-0 flex-1 overflow-hidden">
+      {/* "invisible" rather than "opacity-0": the row keeps its layout, so the
+          widths are real, but it leaves the text of the page and the tab order. */}
+      <div
+        ref={measureRef}
+        aria-hidden
+        className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-0.5"
+      >
+        {groups.map((group) => (
+          <span key={group.label} className={navTrigger}>
+            <NavTriggerInner icon={group.icon} label={t(group.label)} active={false} />
+          </span>
+        ))}
+        <span className={navTrigger}>
+          <MoreHorizontal className="h-4 w-4 shrink-0" />
+          <span className="hidden xl:inline whitespace-nowrap">{t("Plus")}</span>
+        </span>
+      </div>
+      <nav className="flex items-center gap-0.5" aria-label={t("Main navigation")}>
+        {visible.map((group) => (
+          <DesktopNavGroup
+            key={group.label}
+            group={group}
+            pathname={pathname}
+            onNavigate={onNavigate}
+          />
+        ))}
+        {overflow.length > 0 && (
+          <OverflowNavMenu groups={overflow} pathname={pathname} onNavigate={onNavigate} />
+        )}
+      </nav>
+    </div>
+  );
+};
+
+// --- Mobile menu -----------------------------------------------------------
+
+const MobileNode = ({
+  node,
+  pathname,
+  onNavigate,
+  depth = 0,
+}: {
+  node: NavNode;
+  pathname: string;
+  onNavigate: (path: string) => void;
+  depth?: number;
+}) => {
+  const { t } = useTranslation(["sidebar", "common"]);
+  const active = isNodeActive(pathname, node);
+  const [open, setOpen] = useState(() => isSectionActive(pathname, node));
+  const indent = ["pl-3", "pl-7", "pl-11"][Math.min(depth, 2)];
+
+  if (node.kind === "link") {
+    return (
+      <button
+        type="button"
+        onClick={() => onNavigate(node.path)}
+        className={cn(
+          "w-full flex items-center gap-2.5 h-10 pr-3 rounded-lg text-sm transition-colors",
+          indent,
+          active
+            ? "bg-white/10 text-[#ff6600] font-medium"
+            : "text-white/70 hover:bg-white/10 hover:text-white",
+        )}
+      >
+        <node.icon className="h-4 w-4 shrink-0 opacity-70" />
+        <span className="truncate">{t(node.label)}</span>
+      </button>
+    );
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className={cn(
+          "w-full flex items-center gap-2.5 h-10 pr-3 rounded-lg text-sm transition-colors",
+          indent,
+          active ? "text-[#ff6600] font-medium" : "text-white/80 hover:bg-white/10 hover:text-white",
+        )}
+      >
+        <node.icon className="h-4 w-4 shrink-0 text-[#ff6600]" />
+        <span className="flex-1 text-left truncate">{t(node.label)}</span>
+        <ChevronDown
+          className={cn("h-4 w-4 shrink-0 opacity-60 transition-transform", open && "rotate-180")}
+        />
+      </button>
+      {open && (
+        <div className="mt-0.5 space-y-0.5">
+          {node.children.map((child, index) => (
+            <MobileNode
+              key={index}
+              node={child}
+              pathname={pathname}
+              onNavigate={onNavigate}
+              depth={depth + 1}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// --- Right-hand controls ---------------------------------------------------
+
+const LANGUAGES: { value: Language; label: string; short: string }[] = [
+  { value: "fr", label: "Français", short: "FR" },
+  { value: "en", label: "English", short: "EN" },
+];
+
+const LanguageSelector = ({
+  currentLanguage,
+  onChange,
+}: {
+  currentLanguage: Language;
+  onChange: (lang: Language) => void;
 }) => {
   const { t } = useTranslation("sidebar");
-  if (!collapsed) return <>{children}</>;
+  const current = LANGUAGES.find((lang) => lang.value === currentLanguage) ?? LANGUAGES[0];
+
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right">{translateLabel ? t(label) : label}</TooltipContent>
-    </Tooltip>
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger
+            className={cn(iconButton, "w-auto gap-1.5 px-2")}
+            aria-label={t("Langue")}
+          >
+            <Globe className="h-4 w-4 shrink-0" />
+            <span className="text-xs font-semibold tracking-wide">{current.short}</span>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{t("Langue")}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" sideOffset={10} className="w-44">
+        <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
+          {t("Langue")}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {LANGUAGES.map((lang) => (
+          <DropdownMenuItem
+            key={lang.value}
+            onClick={() => onChange(lang.value)}
+            className={cn("gap-2", currentLanguage === lang.value && "text-[#ff6600] font-medium")}
+          >
+            <span className="flex-1">{lang.label}</span>
+            {currentLanguage === lang.value && <Check className="h-3.5 w-3.5" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
 
 const BranchSwitcher = ({
   branches,
   currentBranch,
+  canSwitch,
   onSwitch,
-  collapsed,
 }: {
   branches: Branch[];
   currentBranch: Branch;
+  canSwitch: boolean;
   onSwitch: (branch: Branch) => void;
-  collapsed: boolean;
 }) => {
-  const [open, setOpen] = useState(false);
   const { t } = useTranslation("sidebar");
 
-  if (collapsed) {
+  // Only a super admin may work on another branch; everyone else just needs to
+  // see which one they are looking at, so it stays a label, not a menu that
+  // would answer nothing when clicked.
+  if (!canSwitch) {
     return (
-      <DropdownMenu>
-        <CollapsibleTooltip collapsed label={currentBranch.name} translateLabel={false}>
-          <DropdownMenuTrigger asChild>
-            <SidebarRowButton icon={GitBranch} label={currentBranch.name} collapsed showChevron translateLabel={false} />
-          </DropdownMenuTrigger>
-        </CollapsibleTooltip>
-        <DropdownMenuContent side="right" align="start" className="w-64 bg-gray-100">
-          <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-            {t("Changer de branche")}
-          </div>
-          {branches.map((branch) => (
-            <DropdownMenuItem
-              key={branch.id}
-              onClick={() => onSwitch(branch)}
-              className={branch.id === currentBranch.id ? "bg-accent" : ""}
-            >
-              <Building2 className="w-4 h-4 mr-2" />
-              <div>
-                <div className="font-medium">{branch.name}</div>
-                <div className="text-xs text-muted-foreground">{branch.location}</div>
-              </div>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="hidden md:flex items-center gap-2 h-9 px-3 rounded-lg bg-white/5 text-sm text-white/70">
+        <Building2 className="h-4 w-4 shrink-0 text-[#ff6600]" />
+        <span className="max-w-[12rem] truncate">{currentBranch.name}</span>
+      </div>
     );
   }
 
-  return (
-    <div>
-      <SidebarRowButton
-        icon={GitBranch}
-        label={currentBranch.name}
-        collapsed={false}
-        showChevron
-        open={open}
-        onClick={() => setOpen((v) => !v)}
-        translateLabel={false}
-      />
-      {open && (
-        <div className="mt-0.5 space-y-0.5">
-          {branches.map((branch) => (
-            <button
-              key={branch.id}
-              type="button"
-              onClick={() => onSwitch(branch)}
-              className={cn(
-                "w-full flex items-center gap-2 h-9 pl-4 pr-3 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
-                branch.id === currentBranch.id && "text-[#ff6600]",
-              )}
-            >
-              <Building2 className="w-4 h-4 shrink-0" />
-              <span className="truncate">{branch.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-// Sous-ligne d'un menu déroulant en place (indentée sous son parent)
-const SidebarSubRow = ({
-  icon: Icon,
-  label,
-  onClick,
-  depth = 1,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  onClick: () => void;
-  depth?: number;
-}) => {
-  const { t } = useTranslation(["sidebar", "common"]);
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "w-full flex items-center gap-2 h-9 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
-        depth === 1 ? "pl-4 pr-3" : "pl-8 pr-3",
-      )}
-    >
-      <Icon className="w-4 h-4 shrink-0" />
-      <span className="truncate">{t(label)}</span>
-    </button>
-  );
-};
-
-// Groupe de menu générique à un niveau (label + liste d'items à plat), rendu
-// comme une liste déroulante en place (accordéon) quand la sidebar est
-// dépliée ; repasse en popup flottant quand la sidebar est repliée en rail
-// d'icônes (pas de place pour déplier en ligne).
-const SidebarMenuGroup = ({
-  label,
-  icon,
-  items,
-  navigate,
-  collapsed,
-}: {
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  items: {
-    label: string;
-    path: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }[];
-  navigate: ReturnType<typeof useNavigate>;
-  collapsed: boolean;
-}) => {
-  const [open, setOpen] = useState(false);
-  const { t } = useTranslation("sidebar");
-
-  if (collapsed) {
-    return (
-      <DropdownMenu>
-        <CollapsibleTooltip collapsed label={label}>
-          <DropdownMenuTrigger asChild>
-            <SidebarRowButton icon={icon} label={label} collapsed showChevron />
-          </DropdownMenuTrigger>
-        </CollapsibleTooltip>
-        <DropdownMenuContent side="right" align="start" className="w-48 bg-gray-100">
-          {items.map((item, index) => (
-            <DropdownMenuItem key={index} onClick={() => navigate(item.path)}>
-              <item.icon className="w-4 h-4 mr-2" />
-              {t(item.label)}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
-
-  return (
-    <div>
-      <SidebarRowButton
-        icon={icon}
-        label={label}
-        collapsed={false}
-        showChevron
-        open={open}
-        onClick={() => setOpen((v) => !v)}
-      />
-      {open && (
-        <div className="mt-0.5 space-y-0.5">
-          {items.map((item, index) => (
-            <SidebarSubRow
-              key={index}
-              icon={item.icon}
-              label={item.label}
-              onClick={() => navigate(item.path)}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-type NestedEntry = {
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  paths: { list: string; new: string } | { path: string };
-};
-
-type ExtraGroup = {
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  items: { label: string; path: string; icon: React.ComponentType<{ className?: string }> }[];
-};
-
-// Une ligne de second niveau qui se déplie elle-même (ex: "Employé" ->
-// Liste/Nouveau, ou "Paie" -> ses sous-items) - un accordéon dans l'accordéon.
-const SidebarNestedRow = ({
-  entryKey,
-  icon: Icon,
-  label,
-  openKey,
-  setOpenKey,
-  navigate,
-  paths,
-  items,
-}: {
-  entryKey: string;
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  openKey: string | null;
-  setOpenKey: (key: string | null) => void;
-  navigate: ReturnType<typeof useNavigate>;
-} & (
-  | { paths: { list: string; new: string } | { path: string }; items?: undefined }
-  | { paths?: undefined; items: { label: string; path: string; icon: React.ComponentType<{ className?: string }> }[] }
-)) => {
-  const { t } = useTranslation("sidebar");
-  const isOpen = openKey === entryKey;
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setOpenKey(isOpen ? null : entryKey)}
-        className="w-full flex items-center gap-2 h-9 pl-4 pr-3 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors"
-      >
-        <Icon className="w-4 h-4 shrink-0" />
-        <span className="flex-1 text-left truncate">{t(label)}</span>
-        <ChevronDown className={cn("w-3.5 h-3.5 shrink-0 opacity-70 transition-transform", isOpen && "rotate-180")} />
-      </button>
-      {isOpen && (
-        <div className="mt-0.5 space-y-0.5">
-          {paths ? (
-            "path" in paths ? (
-              <SidebarSubRow icon={ListTodo} label="Ouvrir" onClick={() => navigate(paths.path)} depth={2} />
-            ) : (
-              <>
-                <SidebarSubRow icon={ListTodo} label="Liste" onClick={() => navigate(paths.list)} depth={2} />
-                <SidebarSubRow icon={UserPlus} label="Nouveau" onClick={() => navigate(paths.new)} depth={2} />
-              </>
-            )
-          ) : (
-            items.map((item, index) => (
-              <SidebarSubRow
-                key={index}
-                icon={item.icon}
-                label={item.label}
-                onClick={() => navigate(item.path)}
-                depth={2}
-              />
-            ))
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
-
-// Groupe de menu à deux niveaux (ex: RH > Employé > Liste/Nouveau), rendu en
-// liste déroulante en place quand la sidebar est dépliée ; popup flottant en
-// mode rail d'icônes.
-const SidebarNestedMenuGroup = ({
-  label,
-  icon: Icon,
-  entries,
-  navigate,
-  collapsed,
-  extraGroups,
-  leading,
-}: {
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  entries: NestedEntry[];
-  navigate: ReturnType<typeof useNavigate>;
-  collapsed: boolean;
-  extraGroups?: ExtraGroup[];
-  leading?: { label: string; path: string; icon: React.ComponentType<{ className?: string }> }[];
-}) => {
-  const [open, setOpen] = useState(false);
-  const [openEntryKey, setOpenEntryKey] = useState<string | null>(null);
-  const { t } = useTranslation(["sidebar", "common"]);
-
-  if (collapsed) {
-    return (
-      <DropdownMenu>
-        <CollapsibleTooltip collapsed label={label}>
-          <DropdownMenuTrigger asChild>
-            <SidebarRowButton icon={Icon} label={label} collapsed showChevron />
-          </DropdownMenuTrigger>
-        </CollapsibleTooltip>
-        <DropdownMenuContent side="right" align="start" className="w-64">
-          {leading?.map((item, index) => (
-            <DropdownMenuItem key={`leading-${index}`} onClick={() => navigate(item.path)}>
-              <item.icon className="w-4 h-4 mr-2" />
-              {t(item.label)}
-            </DropdownMenuItem>
-          ))}
-          {leading && leading.length > 0 && <DropdownMenuSeparator />}
-          {entries.map((entry, index) => {
-            const paths = entry.paths;
-            return (
-              <DropdownMenuSub key={index}>
-                <DropdownMenuSubTrigger>
-                  <entry.icon className="w-4 h-4 mr-2" />
-                  {t(entry.label)}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-48">
-                  {"path" in paths ? (
-                    <DropdownMenuItem onClick={() => navigate(paths.path)}>
-                      <ListTodo className="w-4 h-4 mr-2" />
-                      {t("Ouvrir")}
-                    </DropdownMenuItem>
-                  ) : (
-                    <>
-                      <DropdownMenuItem onClick={() => navigate(paths.list)}>
-                        <ListTodo className="w-4 h-4 mr-2" />
-                        {t("Liste")}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate(paths.new)}>
-                        <UserPlus className="w-4 h-4 mr-2" />
-                        {t("Nouveau")}
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            );
-          })}
-          {extraGroups?.map((group, gIndex) => (
-            <DropdownMenuSub key={`extra-${gIndex}`}>
-              <DropdownMenuSubTrigger>
-                <group.icon className="w-4 h-4 mr-2" />
-                {t(group.label)}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-48">
-                {group.items.map((item, iIndex) => (
-                  <DropdownMenuItem key={iIndex} onClick={() => navigate(item.path)}>
-                    <item.icon className="w-4 h-4 mr-2" />
-                    {t(item.label)}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
-
-  return (
-    <div>
-      <SidebarRowButton
-        icon={Icon}
-        label={label}
-        collapsed={false}
-        showChevron
-        open={open}
-        onClick={() => {
-          setOpen((v) => !v);
-          setOpenEntryKey(null);
-        }}
-      />
-      {open && (
-        <div className="mt-0.5 space-y-0.5">
-          {leading?.map((item, index) => (
-            <SidebarSubRow
-              key={`leading-${index}`}
-              icon={item.icon}
-              label={item.label}
-              onClick={() => navigate(item.path)}
-            />
-          ))}
-          {entries.map((entry, index) => (
-            <SidebarNestedRow
-              key={index}
-              entryKey={`entry-${index}`}
-              icon={entry.icon}
-              label={entry.label}
-              openKey={openEntryKey}
-              setOpenKey={setOpenEntryKey}
-              navigate={navigate}
-              paths={entry.paths}
-            />
-          ))}
-          {extraGroups?.map((group, gIndex) => (
-            <SidebarNestedRow
-              key={`extra-${gIndex}`}
-              entryKey={`extra-${gIndex}`}
-              icon={group.icon}
-              label={group.label}
-              openKey={openEntryKey}
-              setOpenKey={setOpenEntryKey}
-              navigate={navigate}
-              items={group.items}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-const RhSidebarMenu = ({
-  navigate,
-  collapsed,
-}: {
-  navigate: ReturnType<typeof useNavigate>;
-  collapsed: boolean;
-}) => (
-  <SidebarNestedMenuGroup
-    label="Ressources Humaines"
-    icon={Users}
-    navigate={navigate}
-    collapsed={collapsed}
-    entries={RH_MENU_ITEMS}
-    extraGroups={[{ label: "Paie", icon: Banknote, items: PAYROLL_MENU_ITEMS }]}
-  />
-);
-
-const STOCK_MOVEMENT_ITEMS = [
-  { label: "Entrées", path: "/inventory/stock-in/list", icon: ListTodo },
-  { label: "Nouvelle Entrée", path: "/inventory/stock-in/new", icon: UserPlus },
-  { label: "Assignations", path: "/inventory/stock-assigned/list", icon: ListTodo },
-  { label: "Nouvelle Assignation", path: "/inventory/stock-assigned/new", icon: UserPlus },
-  { label: "Sorties", path: "/inventory/stock-out/list", icon: ListTodo },
-  { label: "Nouvelle Sortie", path: "/inventory/stock-out/new", icon: UserPlus },
-];
-
-const InventorySidebarMenu = ({
-  navigate,
-  collapsed,
-}: {
-  navigate: ReturnType<typeof useNavigate>;
-  collapsed: boolean;
-}) => (
-  <SidebarNestedMenuGroup
-    label="Inventaire"
-    icon={Package}
-    navigate={navigate}
-    collapsed={collapsed}
-    entries={INVENTORY_MENU_ITEMS}
-    extraGroups={[{ label: "Mouvements de Stock", icon: Activity, items: STOCK_MOVEMENT_ITEMS }]}
-  />
-);
-
-const AdminMenuBranch = ({
-  currentBranch,
-  collapsed,
-}: {
-  currentBranch: Branch;
-  collapsed: boolean;
-}) => {
-  const { t } = useTranslation("sidebar");
   return (
     <DropdownMenu>
-      <CollapsibleTooltip collapsed={collapsed} label="Menu Branche">
-        <DropdownMenuTrigger asChild>
-          <SidebarRowButton icon={GitBranch} label="Menu Branche" collapsed={collapsed} showChevron />
-        </DropdownMenuTrigger>
-      </CollapsibleTooltip>
-      <DropdownMenuContent side="right" align="start" className="w-64">
-        <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-          {t("Ma Branche")}
-        </div>
-        <DropdownMenuItem className="flex items-center">
-          <Building2 className="w-4 h-4 mr-2" />
-          <div>
-            <div className="font-medium">{currentBranch.name}</div>
-            <div className="text-xs text-muted-foreground">
-              {currentBranch.location}
+      <DropdownMenuTrigger
+        className={cn(
+          "group relative hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-white/5 text-sm",
+          "text-white/80 transition-colors hover:bg-white/10 hover:text-white",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6600]/60",
+          "data-[state=open]:bg-white/10",
+        )}
+        aria-label={t("Changer de branche")}
+      >
+        <GitBranch className="h-4 w-4 shrink-0 text-[#ff6600]" />
+        <span className="max-w-[12rem] truncate">{currentBranch.name}</span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={10} className="w-72">
+        <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
+          {t("Changer de branche")}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {branches.map((branch) => (
+          <DropdownMenuItem
+            key={branch.id}
+            onClick={() => onSwitch(branch)}
+            className={cn("gap-2", branch.id === currentBranch.id && "text-[#ff6600]")}
+          >
+            <Building2 className="h-4 w-4 shrink-0 opacity-70" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-medium">{branch.name}</div>
+              {branch.location && (
+                <div className="truncate text-xs text-muted-foreground">{branch.location}</div>
+              )}
             </div>
-          </div>
+            {branch.id === currentBranch.id && <Check className="h-3.5 w-3.5 shrink-0" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+const NotificationButton = ({ count }: { count: number }) => {
+  const { t } = useTranslation("sidebar");
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button type="button" className={iconButton} aria-label={t("Notifications")}>
+          <Bell className="h-[18px] w-[18px]" />
+          {count > 0 && (
+            <Badge
+              variant="destructive"
+              className="pointer-events-none absolute -top-0.5 -right-0.5 h-[18px] min-w-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-semibold shadow-md"
+            >
+              {count > 99 ? "99+" : count}
+            </Badge>
+          )}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{t("Notifications")}</TooltipContent>
+    </Tooltip>
+  );
+};
+
+const UserDropdown = ({
+  user,
+  onProfileClick,
+  onLogout,
+}: {
+  user: User;
+  onProfileClick: () => void;
+  onLogout: () => void;
+}) => {
+  const { t } = useTranslation("sidebar");
+  const initials = user.name
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          "group inline-flex items-center gap-2 h-10 pl-1 pr-2 rounded-lg transition-colors",
+          "hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6600]/60",
+          "data-[state=open]:bg-white/10",
+        )}
+      >
+        <Avatar className="h-8 w-8 shrink-0">
+          <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
+          <AvatarFallback className="bg-[#ff6600] text-white font-semibold text-xs">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+        <div className="hidden lg:block min-w-0 text-left">
+          <p className="text-sm font-medium text-white truncate max-w-[10rem]">{user.name}</p>
+          <p className="text-xs text-white/55 truncate max-w-[10rem]">{roleLabel(user.role)}</p>
+        </div>
+        <ChevronDown className="hidden lg:block h-3.5 w-3.5 shrink-0 text-white/60 transition-transform group-data-[state=open]:rotate-180" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={10} className="w-60">
+        <div className="px-2 py-1.5">
+          <p className="font-medium truncate">{user.name}</p>
+          <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+          <p className="text-xs text-muted-foreground">{roleLabel(user.role)}</p>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={onProfileClick} className="gap-2">
+          <User className="h-4 w-4 text-[#ff6600]" />
+          <span>{t("Profil")}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="gap-2">
+          <Link to="/settings">
+            <Settings className="h-4 w-4 opacity-70" />
+            <span>{t("Paramètres")}</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link to={`/branch/${currentBranch.id}`}>
-            <Activity className="w-4 h-4 mr-2" />
-            {t("Tableau de Bord Branche")}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/branches">
-            <GitBranch className="w-4 h-4 mr-2" />
-            {t("Gérer les branches")}
-          </Link>
+        <DropdownMenuItem onClick={onLogout} className="gap-2">
+          <LogOut className="h-4 w-4 opacity-70" />
+          <span>{t("Se déconnecter")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 };
 
-const SettingsDropdownMenu = ({
-  navigate,
-  collapsed,
-}: {
-  navigate: ReturnType<typeof useNavigate>;
-  collapsed: boolean;
-}) => (
-  <SidebarNestedMenuGroup
-    label="Paramètres"
-    icon={Settings}
-    navigate={navigate}
-    collapsed={collapsed}
-    leading={[{ label: "Siège Social", path: "/siege-social", icon: Building2 }]}
-    entries={SETTINGS_MENU_ITEMS}
-  />
-);
+// --- Defaults --------------------------------------------------------------
 
-
-const LANGUAGES: { value: Language; label: string; flag: string }[] = [
-  { value: "fr", label: "Français", flag: "🇫🇷" },
-  { value: "en", label: "English", flag: "🇺🇸" },
-];
-
-const LanguageSelector = ({
-  currentLanguage,
-  onChange,
-  collapsed,
-}: {
-  currentLanguage: Language;
-  onChange: (lang: Language) => void;
-  collapsed: boolean;
-}) => {
-  const [open, setOpen] = useState(false);
-  const currentLabel = currentLanguage === "fr" ? "Français" : "English";
-
-  if (collapsed) {
-    return (
-      <DropdownMenu>
-        <CollapsibleTooltip collapsed label={currentLabel}>
-          <DropdownMenuTrigger asChild>
-            <SidebarRowButton icon={Globe} label={currentLabel} collapsed />
-          </DropdownMenuTrigger>
-        </CollapsibleTooltip>
-        <DropdownMenuContent side="right" align="start" className="w-32">
-          {LANGUAGES.map((lang) => (
-            <DropdownMenuItem
-              key={lang.value}
-              onClick={() => onChange(lang.value)}
-              className={currentLanguage === lang.value ? "bg-accent" : ""}
-            >
-              {lang.flag} {lang.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
-
-  return (
-    <div>
-      <SidebarRowButton
-        icon={Globe}
-        label={currentLabel}
-        collapsed={false}
-        showChevron
-        open={open}
-        onClick={() => setOpen((v) => !v)}
-      />
-      {open && (
-        <div className="mt-0.5 space-y-0.5">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.value}
-              type="button"
-              onClick={() => onChange(lang.value)}
-              className={cn(
-                "w-full flex items-center gap-2 h-9 pl-4 pr-3 rounded-md text-sm text-white/70 hover:bg-white/10 hover:text-[#ff6600] transition-colors truncate",
-                currentLanguage === lang.value && "text-[#ff6600]",
-              )}
-            >
-              <span>{lang.flag}</span>
-              <span className="truncate">{lang.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+const DEFAULT_USER: User = {
+  id: 1,
+  name: "Jean Dupont",
+  email: "jean.dupont@securhr.com",
+  role: "admin",
+  avatar: "/avatars/user-1.jpg",
+  notifications: 0,
 };
 
-const NotificationButton = ({ count, collapsed }: { count: number; collapsed: boolean }) => (
-  <CollapsibleTooltip collapsed={collapsed} label="Notifications">
-    <div className="relative">
-      <SidebarRowButton icon={Bell} label="Notifications" collapsed={collapsed} />
-      {count > 0 && (
-        <Badge
-          variant="destructive"
-          className={cn(
-            "absolute -top-1 min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[10px] font-semibold shadow-md pointer-events-none",
-            collapsed ? "right-1" : "right-2",
-          )}
-        >
-          {count > 99 ? "99+" : count}
-        </Badge>
-      )}
-    </div>
-  </CollapsibleTooltip>
-);
+const DEFAULT_BRANCH: Branch = { id: 1, name: "Siège Social", location: "" };
 
-const UserDropdown = ({
-  user,
-  onProfileClick,
-  onLogout,
-  collapsed,
-}: {
-  user: User;
-  onProfileClick: () => void;
-  onLogout: () => void;
-  collapsed: boolean;
-}) => {
-  const { t } = useTranslation("sidebar");
-  return (
-  <DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <Button
-        variant="ghost"
-        className={cn(
-          sidebarRowBase,
-          "justify-start gap-3 h-11 px-2",
-          collapsed && "justify-center px-0",
-        )}
-      >
-        <Avatar className="h-7 w-7 shrink-0">
-          <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
-          <AvatarFallback className="bg-[#ff6600] text-white font-semibold text-xs">
-            {user.name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")}
-          </AvatarFallback>
-        </Avatar>
-        {!collapsed && (
-          <div className="flex-1 min-w-0 text-left">
-            <p className="text-sm font-medium truncate">{user.name}</p>
-            <p className="text-xs text-white/60 truncate">{roleLabel(user.role)}</p>
-          </div>
-        )}
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent className="w-56" side="right" align="end" forceMount>
-      <div className="flex items-center justify-start gap-2 p-2">
-        <div className="flex flex-col space-y-1 leading-none">
-          <p className="font-medium">{user.name}</p>
-          <p className="w-[200px] truncate text-sm text-muted-foreground">
-            {user.email}
-          </p>
-          <p className="text-xs text-muted-foreground">{roleLabel(user.role)}</p>
-        </div>
-      </div>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={onProfileClick}>
-        <User className="mr-2 h-4 w-4 text-[#ff6600]" />
-        <span className="text-[#111827] font-medium hover:text-[#ff6600]">
-          {t("Profil")}
-        </span>
-      </DropdownMenuItem>
-      <DropdownMenuItem asChild>
-        <Link to="/settings">
-          <Settings className="mr-2 h-4 w-4" />
-          <span>{t("Paramètres")}</span>
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={onLogout}>
-        <LogOut className="mr-2 h-4 w-4" />
-        <span>{t("Se déconnecter")}</span>
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-  );
-};
+// --- Main component --------------------------------------------------------
 
-// Main Component
 const SharedHeader = ({
   children,
   userRole: userRoleProp = "admin",
@@ -1055,215 +900,208 @@ const SharedHeader = ({
   currentBranch: currentBranchProp,
 }: SharedHeaderProps) => {
   const { t, i18n } = useTranslation("sidebar");
-  const currentLanguage = (i18n.language?.startsWith("en") ? "en" : "fr") as Language;
-  const changeLanguage = useCallback((lang: Language) => {
-    i18n.changeLanguage(lang);
-  }, [i18n]);
-  const [userRole, setUserRole] = useState<UserRole>(userRoleProp);
-  const [userBranchId] = useState(1);
-  const [showProfile, setShowProfile] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem("sidebarCollapsed") === "1";
-  });
-  const [isHovering, setIsHovering] = useState(false);
-  // Quand la sidebar est repliée par l'utilisateur, un survol la déplie
-  // temporairement en overlay (sans décaler le contenu de la page).
-  const expandedNow = !collapsed || isHovering;
-  const [branches, setBranches] = useState<Branch[]>(
-    branchesProp ?? DEFAULT_BRANCHES,
-  );
-  const [currentBranch, setCurrentBranchState] = useState<Branch>(
-    currentBranchProp ?? DEFAULT_BRANCH,
-  );
-
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  // Use props or defaults
-  const currentUser = userProp ?? DEFAULT_USER;
-
-  // Fetch branches from API
-  useEffect(() => {
-    if (!branchesProp) {
-      const fetchBranches = async () => {
-        try {
-          const apiBranches = await getBranches();
-          const data: Branch[] = apiBranches.map((b) => ({
-            id: b.branchId,
-            name: b.branchName,
-            location: b.branchAddress,
-          }));
-          setBranches(data);
-          if (data.length > 0 && !currentBranchProp) {
-            setCurrentBranchState(data[0]);
-          }
-        } catch (err) {
-          console.error("Failed to fetch branches:", err);
-        }
-      };
-      fetchBranches();
-    }
-  }, [branchesProp, currentBranchProp]);
-
-  // Memoized values
-  const canAccessAllBranches = useMemo(
-    () => userRole === "super_admin",
-    [userRole],
-  );
-
-  const switchBranch = useCallback(
-    (branch: Branch) => {
-      if (canAccessAllBranches || branch.id === userBranchId) {
-        setCurrentBranchState(branch);
-      }
+  const currentLanguage = (i18n.language?.startsWith("en") ? "en" : "fr") as Language;
+  const changeLanguage = useCallback(
+    (lang: Language) => {
+      i18n.changeLanguage(lang);
     },
-    [canAccessAllBranches, userBranchId],
+    [i18n],
   );
 
-  const handleLogout = useCallback(async () => {
-    await authService.logout();
-    navigate(`/auth/login`);
-  }, [navigate]);
+  // Keeps <html lang> in step with the chosen language, for screen readers and
+  // for the browser's own spell checking and translation prompts.
+  useEffect(() => {
+    document.documentElement.lang = currentLanguage;
+  }, [currentLanguage]);
 
+  const [userRole, setUserRole] = useState<UserRole>(userRoleProp);
   useEffect(() => {
     setUserRole(userRoleProp);
   }, [userRoleProp]);
 
-  const toggleCollapsed = useCallback(() => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      window.localStorage.setItem("sidebarCollapsed", next ? "1" : "0");
-      return next;
-    });
-  }, []);
-
-  // La sidebar est en position fixed (pour un vrai flottement au survol,
-  // indépendant du défilement de page) : elle est donc hors du flux. On
-  // communique sa largeur "épinglée" (pas celle du survol temporaire) au
-  // reste de la page via une variable CSS, pour que <main> se décale d'autant.
-  useLayoutEffect(() => {
-    document.documentElement.style.setProperty(
-      "--sidebar-width",
-      collapsed ? "4rem" : "16rem",
-    );
-  }, [collapsed]);
-
-  // Render super admin menus
-  const renderSuperAdminMenus = () => (
-    <>
-      <BranchSwitcher
-        branches={branches}
-        currentBranch={currentBranch}
-        onSwitch={switchBranch}
-        collapsed={!expandedNow}
-      />
-      {SUPER_ADMIN_MENUS.map((menu, index) => (
-        <SidebarMenuGroup
-          key={index}
-          label={menu.label}
-          icon={menu.icon}
-          items={menu.items}
-          navigate={navigate}
-          collapsed={!expandedNow}
-        />
-      ))}
-    </>
+  const [showProfile, setShowProfile] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [branches, setBranches] = useState<Branch[]>(branchesProp ?? []);
+  const [currentBranch, setCurrentBranch] = useState<Branch>(
+    currentBranchProp ?? branchesProp?.[0] ?? DEFAULT_BRANCH,
   );
 
-  // Render admin-only menus
-  const renderAdminMenus = () => (
-    <>
-      <AdminMenuBranch currentBranch={currentBranch} collapsed={!expandedNow} />
-      <SettingsDropdownMenu navigate={navigate} collapsed={!expandedNow} />
-    </>
+  const currentUser = userProp ?? DEFAULT_USER;
+
+  // Fetch branches from the API
+  useEffect(() => {
+    if (branchesProp) return;
+    let cancelled = false;
+    const fetchBranches = async () => {
+      try {
+        const apiBranches = await getBranches();
+        if (cancelled) return;
+        const data: Branch[] = apiBranches.map((b) => ({
+          id: b.branchId,
+          name: b.branchName,
+          location: b.branchAddress,
+        }));
+        setBranches(data);
+        if (data.length > 0 && !currentBranchProp) setCurrentBranch(data[0]);
+      } catch (err) {
+        console.error("Failed to fetch branches:", err);
+      }
+    };
+    fetchBranches();
+    return () => {
+      cancelled = true;
+    };
+  }, [branchesProp, currentBranchProp]);
+
+  const canAccessAllBranches = useMemo(() => userRole === "super_admin", [userRole]);
+
+  const switchBranch = useCallback(
+    (branch: Branch) => {
+      if (canAccessAllBranches) setCurrentBranch(branch);
+    },
+    [canAccessAllBranches],
   );
+
+  const handleLogout = useCallback(async () => {
+    await authService.logout();
+    navigate("/auth/login");
+  }, [navigate]);
+
+  // Each group is shown only to the roles section IX grants it to, so a user is
+  // never offered a screen whose calls would come back 403.
+  const visibleGroups = useMemo(
+    () => NAV_GROUPS.filter((group) => canAccessModule(userRole, group.module)),
+    [userRole],
+  );
+
+  const goTo = useCallback(
+    (path: string) => {
+      setMobileOpen(false);
+      navigate(path);
+    },
+    [navigate],
+  );
+
+  // A route change closes the mobile panel, including a back/forward move.
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // The panel covers the page: no scrolling behind it.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
 
   return (
-    <TooltipProvider delayDuration={200}>
-      <aside
-        onMouseEnter={() => collapsed && setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
-        className={cn(
-          "fixed left-0 top-0 h-screen z-40 flex flex-col bg-gray-900 shrink-0 transition-[width] duration-200 ease-in-out",
-          !expandedNow ? "w-16" : "w-64",
-          collapsed && isHovering && "shadow-2xl",
-        )}
-      >
-        {/* Logo + toggle */}
-        <div className="flex items-center justify-between gap-2 px-3 h-16 border-b border-white/10 shrink-0">
-          <Link to="/" className="flex items-center gap-2 overflow-hidden min-w-0">
+    <TooltipProvider delayDuration={300}>
+      <header className="sticky top-0 z-50 w-full bg-gray-900 border-b border-white/10 shadow-sm">
+        <div className="flex items-center gap-2 h-16 px-3 sm:px-4">
+          {/* Mobile menu toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((value) => !value)}
+            className={cn(iconButton, "lg:hidden")}
+            aria-label={t(mobileOpen ? "Fermer le menu" : "Ouvrir le menu")}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+
+          {/* Logo */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 shrink-0 rounded-lg px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6600]/60"
+          >
+            {/* White tile: the mark is navy and would sink into the dark bar. */}
             <img
               src={logo}
               alt="SecuHR"
-              className="w-8 h-8 object-contain shrink-0 rounded bg-white/5 p-0.5"
+              className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-1"
             />
-            {expandedNow && (
-              <span className="font-bold text-base text-white truncate">SecuHR</span>
-            )}
+            <span className="hidden sm:inline text-base font-bold tracking-tight text-white">
+              Secu<span className="text-[#ff6600]">HR</span>
+            </span>
           </Link>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={toggleCollapsed}
-                aria-label={t(collapsed ? "Épingler le menu ouvert" : "Replier le menu")}
-                className="text-white/60 hover:text-[#ff6600] transition-colors shrink-0 p-1 rounded"
-              >
-                {collapsed ? (
-                  <PanelLeftOpen className="w-5 h-5" />
-                ) : (
-                  <PanelLeftClose className="w-5 h-5" />
-                )}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {t(collapsed ? "Épingler le menu ouvert" : "Replier le menu")}
-            </TooltipContent>
-          </Tooltip>
+
+          <div className="hidden lg:block h-7 w-px bg-white/10 mx-1" />
+
+          {/* Main navigation */}
+          <DesktopNav groups={visibleGroups} pathname={pathname} onNavigate={goTo} />
+
+          {/* Right-hand controls */}
+          <div className="flex items-center gap-1.5 ml-auto lg:ml-0 shrink-0">
+            {children}
+            <BranchSwitcher
+              branches={branches}
+              currentBranch={currentBranch}
+              canSwitch={canAccessAllBranches && branches.length > 1}
+              onSwitch={switchBranch}
+            />
+            <LanguageSelector currentLanguage={currentLanguage} onChange={changeLanguage} />
+            <NotificationButton count={currentUser.notifications} />
+            <div className="h-7 w-px bg-white/10 mx-0.5" />
+            <UserDropdown
+              user={currentUser}
+              onProfileClick={() => setShowProfile(true)}
+              onLogout={handleLogout}
+            />
+          </div>
         </div>
 
-        {/* Navigation */}
-        <nav
-          className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-1"
-          aria-label={t("Main navigation")}
-        >
-          {/* Each menu is shown only to the roles section IX grants it to, so a
-              user is never offered a screen whose calls would come back 403. */}
-          {canAccessModule(userRole, "branch") && renderSuperAdminMenus()}
+        {/* Mobile panel */}
+        {mobileOpen && (
+          <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-gray-900 border-t border-white/10 px-2 py-3 space-y-1">
+            <div className="md:hidden px-3 pb-2 flex items-center gap-2 text-sm text-white/70">
+              <Building2 className="h-4 w-4 shrink-0 text-[#ff6600]" />
+              <span className="truncate">{currentBranch.name}</span>
+            </div>
+            {visibleGroups.map((group) => (
+              <MobileNode
+                key={group.label}
+                node={{ kind: "branch", label: group.label, icon: group.icon, children: group.children }}
+                pathname={pathname}
+                onNavigate={goTo}
+              />
+            ))}
+            {canAccessAllBranches && branches.length > 1 && (
+              <div className="pt-2 mt-2 border-t border-white/10">
+                <p className="px-3 pb-1 text-xs uppercase tracking-wide text-white/40">
+                  {t("Changer de branche")}
+                </p>
+                {branches.map((branch) => (
+                  <button
+                    key={branch.id}
+                    type="button"
+                    onClick={() => {
+                      switchBranch(branch);
+                      setMobileOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center gap-2.5 h-10 pl-3 pr-3 rounded-lg text-sm transition-colors",
+                      branch.id === currentBranch.id
+                        ? "text-[#ff6600] font-medium"
+                        : "text-white/70 hover:bg-white/10 hover:text-white",
+                    )}
+                  >
+                    <Building2 className="h-4 w-4 shrink-0 opacity-70" />
+                    <span className="truncate">{branch.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </header>
 
-          {canAccessModule(userRole, "hr") && (
-            <RhSidebarMenu navigate={navigate} collapsed={!expandedNow} />
-          )}
-
-          {canAccessModule(userRole, "inventory") && (
-            <InventorySidebarMenu navigate={navigate} collapsed={!expandedNow} />
-          )}
-
-          {canAccessModule(userRole, "settings") && renderAdminMenus()}
-        </nav>
-
-        {/* Bottom actions */}
-        <div className="border-t border-white/10 p-2 space-y-1 shrink-0">
-          {children}
-          <LanguageSelector
-            currentLanguage={currentLanguage}
-            onChange={changeLanguage}
-            collapsed={!expandedNow}
-          />
-          <NotificationButton count={currentUser.notifications} collapsed={!expandedNow} />
-          <UserDropdown
-            user={currentUser}
-            onProfileClick={() => setShowProfile(true)}
-            onLogout={handleLogout}
-            collapsed={!expandedNow}
-          />
-        </div>
-      </aside>
-
-      <ProfilePopup
-        open={showProfile}
-        onClose={() => setShowProfile(false)}
-        user={currentUser}
-      />
+      <ProfilePopup open={showProfile} onClose={() => setShowProfile(false)} user={currentUser} />
     </TooltipProvider>
   );
 };
