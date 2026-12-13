@@ -80,8 +80,10 @@ bleu "=== 1/4  SQL Server ==="
 if docker ps --format '{{.Names}}' | grep -q "^${CONTENEUR}$"; then
   echo "  deja demarre"
 else
-  (cd "$BACKEND" && docker compose up -d sqlserver >/dev/null)
+  # compose ecrit sa progression sur stderr : elle va dans le journal, le
+  # script annonce lui-meme ce qu'il fait.
   echo "  demarrage du conteneur..."
+  (cd "$BACKEND" && docker compose up -d sqlserver) >"$LOGS/docker.log" 2>&1
 fi
 
 # Le healthcheck du compose interroge vraiment la base ; on l'attend plutot que
@@ -131,10 +133,15 @@ bleu "=== 4/4  API et front ==="
 if port_occupe "$PORT_API"; then
   echo "  API : deja sur le port $PORT_API"
 else
+  # exec + redirection de tout le sous-shell : sans ca il reste un bash parent
+  # qui garde la sortie du script ouverte, et "./lancer-projet.sh | tee" ne
+  # rend jamais la main meme une fois tout demarre.
   (cd "$BACKEND/SecuHR.API" && \
      ASPNETCORE_ENVIRONMENT=Development \
      ASPNETCORE_URLS="http://localhost:$PORT_API" \
-     nohup dotnet run --no-launch-profile --no-build > "$LOGS/api.log" 2>&1 &)
+     exec dotnet run --no-launch-profile --no-build) \
+     > "$LOGS/api.log" 2>&1 < /dev/null &
+  disown
   printf "  API : demarrage"
   for _ in $(seq 1 60); do
     if curl -sf -o /dev/null "http://localhost:$PORT_API/swagger/v1/swagger.json"; then
@@ -157,7 +164,8 @@ if port_occupe "$PORT_FRONT"; then
   echo "  Front : deja sur le port $PORT_FRONT"
 else
   [ -d "$FRONTEND/node_modules" ] || (cd "$FRONTEND" && npm install)
-  (cd "$FRONTEND" && nohup npm run dev > "$LOGS/front.log" 2>&1 &)
+  (cd "$FRONTEND" && exec npm run dev) > "$LOGS/front.log" 2>&1 < /dev/null &
+  disown
   printf "  Front : demarrage"
   for _ in $(seq 1 45); do
     port_occupe "$PORT_FRONT" && { echo; vert "  front pret"; break; }

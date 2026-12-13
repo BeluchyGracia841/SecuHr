@@ -11,3 +11,6 @@ SecuHR - Cadre Conceptuel.pdf
 
 # Secrets de développement (chaîne de connexion, secret JWT)
 Poject-backend/SecuHR.API/appsettings.Development.json
+
+# Journaux du script de lancement local
+/logs/
