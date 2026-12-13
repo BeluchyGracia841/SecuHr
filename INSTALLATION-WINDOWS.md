@@ -143,6 +143,22 @@ source ~/.bashrc
 dotnet --version
 ```
 
+> ### `Couldn't find a valid ICU package installed on the system`
+>
+> .NET s'appuie sur la bibliothèque **ICU** pour les langues et les formats de
+> date ou de nombre, et ce script d'installation ne tire aucune dépendance
+> système — contrairement au paquet `apt`. Installez-la :
+>
+> ```bash
+> sudo apt update && sudo apt install -y libicu-dev
+> dotnet --version
+> ```
+>
+> Vous verrez peut-être conseillé ailleurs de contourner avec
+> `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`. Ne le faites pas : ça fait
+> démarrer .NET, mais les comparaisons de texte et les formats de date
+> changent de comportement, et l'application affiche des dates fausses.
+
 **Point de contrôle.** Ces trois commandes doivent toutes répondre :
 
 ```bash
@@ -300,6 +316,7 @@ alors un terminal Ubuntu : les commandes ci-dessus y fonctionnent.
 | `docker: command not found` dans Git Bash | Vous n'êtes pas dans le bon terminal. Ouvrez Ubuntu. |
 | `Cannot connect to the Docker daemon` | `sudo service docker start` |
 | `permission denied ... docker.sock` | Vous n'avez pas rouvert le terminal après `usermod -aG docker`. Fermez-le et rouvrez-le. |
+| `Couldn't find a valid ICU package` | `sudo apt install -y libicu-dev` — voir l'étape 3. |
 | `Il manque le fichier Poject-backend/.env` | Étape 5a. |
 | `Jwt:Secret est trop court` | Le secret fait moins de 32 caractères. Reprenez `openssl rand -base64 48`. |
 | Le conteneur démarre puis s'arrête | Mot de passe `sa` trop faible. Voir `logs/docker.log` et l'étape 5a. |

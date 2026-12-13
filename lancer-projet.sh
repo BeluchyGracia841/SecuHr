@@ -120,6 +120,23 @@ verifier_prerequis() {
     rouge "Le SDK .NET est introuvable."
     echo "  https://dotnet.microsoft.com/download/dotnet/8.0 (SDK, pas Runtime)" >&2
     manquant=1
+  elif ! dotnet --version >/dev/null 2>&1; then
+    # La commande existe mais refuse de s'executer. Le cas le plus frequent
+    # sous Linux est l'absence d'ICU, que .NET utilise pour les langues et les
+    # formats : le script dotnet-install.sh n'installe aucune dependance
+    # systeme, contrairement au paquet apt.
+    sortie="$(dotnet --version 2>&1 || true)"
+    rouge ".NET est installe mais ne demarre pas."
+    case "$sortie" in
+      *ICU*|*icu*)
+        echo "  Il manque la bibliotheque ICU :" >&2
+        echo "    sudo apt update && sudo apt install -y libicu-dev" >&2
+        ;;
+      *)
+        echo "$sortie" | head -5 >&2
+        ;;
+    esac
+    manquant=1
   fi
 
   if ! command -v npm >/dev/null 2>&1; then
