@@ -252,5 +252,5 @@ d'authentification et `securehr_language` (français par défaut).
 - Plus aucun mot de passe ni clé n'est écrit dans un fichier suivi. L'API **refuse de démarrer** sans chaîne de connexion ni `Jwt:Secret`, et `docker compose` refuse de démarrer sans `SECUHR_SA_PASSWORD`.
 - Le secret JWT signe les jetons : qui le détient peut forger un jeton `super_admin`. Il doit être différent sur chaque environnement.
 - L'ancien secret JWT reste lisible dans l'historique git (commit du 7 août). Il ne donne accès à rien tant que chaque environnement a le sien.
-- **Les mots de passe sont stockés en SHA-256 sans sel** (`AuthenticationService`). À remplacer par BCrypt ou PBKDF2 avant de vrais utilisateurs.
+- Les mots de passe sont hachés en **PBKDF2-HMAC-SHA256**, 600 000 itérations, avec un sel aléatoire par mot de passe (`SecuHR.Core/Security/PasswordHash.cs`). Les anciennes empreintes SHA-256 restent acceptées et sont remplacées automatiquement à la connexion suivante : personne n'a de mot de passe à changer.
 - Pour la mise en ligne : [DEPLOIEMENT.md](DEPLOIEMENT.md).

@@ -5,6 +5,7 @@ using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
 using SecurHR.Core.Models;
+using SecurHR.Core.Security;
 using SecurHR.Data;
 using System;
 using System.Linq;
@@ -114,7 +115,7 @@ namespace SecurHR.Services.Implementations
 
                var tempPassword = GenerateRandomPassword(15);
 
-               user.Passcode = HashPassword(tempPassword);
+               user.Passcode = PasswordHash.Creer(tempPassword);
                user.UpdatedAt = DateTime.UtcNow;
 
                await _context.SaveChangesAsync();
@@ -179,10 +180,10 @@ namespace SecurHR.Services.Implementations
                if (user == null)
                     throw new KeyNotFoundException($"L'utilisateur '{username}' n'existe pas.");
 
-               if (!VerifyPassword(oldPassword, user.Passcode))
+               if (!PasswordHash.Verifier(oldPassword, user.Passcode, out _))
                     throw new InvalidOperationException("Ancien mot de passe incorrect.");
 
-               user.Passcode = HashPassword(newPassword);
+               user.Passcode = PasswordHash.Creer(newPassword);
                user.UpdatedAt = DateTime.UtcNow;
 
                await _context.SaveChangesAsync();
@@ -260,22 +261,13 @@ namespace SecurHR.Services.Implementations
 
           private string GenerateRandomPassword(int length)
           {
+               // Ce mot de passe est envoyé par courriel et donne accès au
+               // compte : il doit être imprévisible. System.Random part d'une
+               // graine devinable à partir de l'heure, et la suite entière se
+               // rejoue à partir de là.
                const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-               var random = new Random();
-               return new string(Enumerable.Repeat(chars, length)
-                   .Select(s => s[random.Next(s.Length)]).ToArray());
+               return new string(RandomNumberGenerator.GetItems<char>(chars, length));
           }
 
-          private string HashPassword(string password)
-          {
-               using var sha256 = SHA256.Create();
-               var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-               return Convert.ToBase64String(hashedBytes);
-          }
-
-          private bool VerifyPassword(string password, string hashedPassword)
-          {
-               return HashPassword(password) == hashedPassword;
-          }
      }
 }

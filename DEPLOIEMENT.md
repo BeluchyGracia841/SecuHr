@@ -110,10 +110,10 @@ En développement, rien ne change : `./lancer-projet.sh` à la racine.
   rien en ligne — mais si une base de développement a déjà tourné avec, il faut
   réécrire l'historique ou considérer le dépôt comme public.
 - Changer le mot de passe du premier compte, puis vider `SECUHR_ADMIN_PASSWORD`.
-- **Les mots de passe sont stockés en SHA-256 sans sel** (`AuthenticationService`).
-  Une fuite de la table `user_db` rendrait les mots de passe courants
-  retrouvables par simple table arc-en-ciel. Passer à BCrypt ou PBKDF2 demande de
-  re-hacher à la volée à la connexion : à faire avant de vrais utilisateurs.
+- Les comptes créés avant décembre 2026 gardent une empreinte SHA-256 tant que
+  leur propriétaire ne s'est pas reconnecté une fois. La connexion les remplace
+  automatiquement par du PBKDF2 ; aucun mot de passe n'est à changer, mais tant
+  qu'un compte dort, son ancienne empreinte reste en base.
 - Prévoir une sauvegarde du volume `sqlserver_data` (l'API sait déjà produire des
   `.bak`, encore faut-il les sortir de la machine).
 - Swagger n'est servi qu'en développement : en ligne, l'API n'expose pas sa

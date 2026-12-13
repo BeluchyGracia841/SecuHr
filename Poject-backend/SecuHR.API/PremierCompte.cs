@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using SecurHR.Core.Models;
 using SecurHR.Core.Security;
@@ -65,7 +63,7 @@ namespace SecuHR.API
                context.UserDbs.Add(new UserDb
                {
                     Username = username,
-                    Passcode = HacherCommeAuthenticationService(password),
+                    Passcode = PasswordHash.Creer(password),
                     CodeInvint = invitation.CodeInvint
                });
                await context.SaveChangesAsync();
@@ -73,14 +71,6 @@ namespace SecuHR.API
                logger.LogWarning(
                    "Premier compte super_admin créé : {Username}. Changez son mot de passe, " +
                    "puis retirez Bootstrap:AdminPassword de la configuration.", username);
-          }
-
-          // Doit rester identique à AuthenticationService.HashPassword, sinon le
-          // compte créé ici ne pourrait pas se connecter.
-          private static string HacherCommeAuthenticationService(string password)
-          {
-               using var sha256 = SHA256.Create();
-               return Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(password)));
           }
      }
 }

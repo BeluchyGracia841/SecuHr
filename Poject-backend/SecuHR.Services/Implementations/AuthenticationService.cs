@@ -10,6 +10,7 @@ using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
 using SecurHR.Core.Models;
+using SecurHR.Core.Security;
 using SecurHR.Data;
 using System;
 using System.IdentityModel.Tokens.Jwt;
@@ -51,8 +52,14 @@ namespace SecuHR.Services.Implementations
                     throw new UnauthorizedAccessException("Votre compte est inactif. Veuillez contacter l'administrateur.");
 
                // Vérifier le mot de passe (haché)
-               if (!VerifyPassword(loginDto.Password, user.Passcode))
+               if (!PasswordHash.Verifier(loginDto.Password, user.Passcode, out var aRehacher))
                     throw new UnauthorizedAccessException("Nom d'utilisateur ou mot de passe incorrect.");
+
+               // La connexion est le seul moment où le mot de passe en clair est
+               // disponible : c'est donc là qu'une empreinte périmée est
+               // remplacée, sans rien demander à l'utilisateur.
+               if (aRehacher)
+                    user.Passcode = PasswordHash.Creer(loginDto.Password);
 
                // Mettre à jour la dernière connexion
                user.UpdatedAt = DateTime.UtcNow;
@@ -85,7 +92,16 @@ namespace SecuHR.Services.Implementations
                     if (user.UserInvitation.UserStatus != "actif")
                          return false;
 
-                    return VerifyPassword(password, user.Passcode);
+                    if (!PasswordHash.Verifier(password, user.Passcode, out var aRehacher))
+                         return false;
+
+                    if (aRehacher)
+                    {
+                         user.Passcode = PasswordHash.Creer(password);
+                         await _context.SaveChangesAsync();
+                    }
+
+                    return true;
                }
                catch
                {
@@ -147,7 +163,7 @@ namespace SecuHR.Services.Implementations
                     throw new KeyNotFoundException("Utilisateur non trouvé.");
 
                // Mettre à jour le mot de passe
-               user.Passcode = HashPassword(resetPasswordDto.NewPassword);
+               user.Passcode = PasswordHash.Creer(resetPasswordDto.NewPassword);
                user.UpdatedAt = DateTime.UtcNow;
 
                // Marquer le token comme utilisé
@@ -222,7 +238,7 @@ namespace SecuHR.Services.Implementations
                var user = new UserDb
                {
                     Username = userDto.Username,
-                    Passcode = HashPassword(userDto.Passcode),
+                    Passcode = PasswordHash.Creer(userDto.Passcode),
                     CodeInvint = userDto.CodeInvint,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
@@ -286,17 +302,6 @@ namespace SecuHR.Services.Implementations
           // ============================================
           // MÉTHODES UTILITAIRES PRIVÉES
           // ============================================
-          private string HashPassword(string password)
-          {
-               using var sha256 = SHA256.Create();
-               var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-               return Convert.ToBase64String(hashedBytes);
-          }
-
-          private bool VerifyPassword(string password, string hashedPassword)
-          {
-               return HashPassword(password) == hashedPassword;
-          }
      }
 
      
