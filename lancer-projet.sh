@@ -60,6 +60,16 @@ pid_sur_port() {
   fi
 }
 
+# Un outil .NET global (dotnet-ef) est un petit executable qui cherche le
+# runtime tout seul. Installe par apt, dotnet vit dans /usr/lib/dotnet, que
+# l'outil ne devine pas : il echoue sur "You must install .NET to run this
+# application" alors que "dotnet --version" repond. DOTNET_ROOT le lui dit.
+# Sous Windows, le chemin de style MSYS embrouillerait dotnet.exe : on laisse.
+if [ "$WINDOWS" = "0" ] && [ -z "${DOTNET_ROOT:-}" ] && command -v dotnet >/dev/null 2>&1; then
+  racine_dotnet="$(dirname "$(readlink -f "$(command -v dotnet)")")"
+  [ -d "$racine_dotnet/host/fxr" ] && export DOTNET_ROOT="$racine_dotnet"
+fi
+
 arreter_pid() {
   if [ "$WINDOWS" = "1" ]; then
     # Les // evitent que MSYS prenne /F et /PID pour des chemins. //T tue aussi
@@ -259,6 +269,11 @@ if [ "$SANS_BUILD" = "0" ]; then
     vert "  base a jour"
   else
     rouge "  echec des migrations - voir $LOGS/migrations.log"
+    if grep -q "You must install .NET" "$LOGS/migrations.log" 2>/dev/null; then
+      echo "  L'outil dotnet-ef ne trouve pas le runtime. Indiquez-lui ou il est :" >&2
+      echo "    echo 'export DOTNET_ROOT=\"$(dirname "$(readlink -f "$(command -v dotnet)")")\"' >> ~/.bashrc" >&2
+      echo "    source ~/.bashrc" >&2
+    fi
     tail -20 "$LOGS/migrations.log" >&2
     exit 1
   fi

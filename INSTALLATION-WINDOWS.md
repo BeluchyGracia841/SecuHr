@@ -391,6 +391,7 @@ alors un terminal Ubuntu : les commandes ci-dessus y fonctionnent.
 | `Cannot connect to the Docker daemon` | `sudo service docker start` |
 | `permission denied ... docker.sock` | Vous n'avez pas rouvert le terminal après `usermod -aG docker`. Fermez-le et rouvrez-le. |
 | `Couldn't find a valid ICU package` | `sudo apt install -y libicu-dev` — voir l'étape 3. |
+| `You must install .NET to run this application` pendant les migrations | `dotnet-ef` ne trouve pas le runtime. Le script règle `DOTNET_ROOT` tout seul ; s'il subsiste : `export DOTNET_ROOT="$(dirname "$(readlink -f "$(command -v dotnet)")")"` |
 | `Password authentication is no longer supported` | Étape 4 : `gh auth login`, ou un jeton personnel. |
 | `Repository not found` alors que vous êtes connecté | Votre compte n'a pas accès au dépôt. Demandez une invitation de collaborateur. |
 | `Il manque le fichier Poject-backend/.env` | Étape 6a. |
