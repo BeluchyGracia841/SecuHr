@@ -126,6 +126,18 @@ cd secuhr
 plusieurs fois plus lents, et Vite ne voit pas les modifications de fichiers —
 le rechargement à chaud ne marche plus.
 
+Si vous aviez déjà cloné côté Windows, récupérez l'adresse du dépôt depuis ce
+clone plutôt que de la chercher :
+
+```bash
+cd ~
+git clone "$(git -C /mnt/c/Users/VOTRE_NOM/desktop/secuHr remote get-url origin)" secuhr
+cd secuhr && git checkout staging_v01
+```
+
+L'ancien clone peut ensuite être supprimé — mais vérifiez d'abord qu'il ne
+contient pas de travail non poussé (`git status`, `git log origin/staging_v01..`).
+
 Pour éditer : installez l'extension VS Code **WSL**, puis depuis Ubuntu, dans le
 dossier du projet, tapez `code .`.
 

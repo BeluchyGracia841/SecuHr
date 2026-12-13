@@ -79,10 +79,20 @@ verifier_prerequis() {
   if ! command -v docker >/dev/null 2>&1; then
     rouge "Docker est introuvable."
     if [ "$WINDOWS" = "1" ]; then
-      echo "  1. Installer Docker Desktop : https://www.docker.com/products/docker-desktop/" >&2
-      echo "  2. Dans ses reglages : General > Use the WSL 2 based engine" >&2
-      echo "  3. Le demarrer, attendre que l'icone baleine soit verte" >&2
-      echo "  4. Fermer et rouvrir Git Bash (le PATH n'est lu qu'au demarrage)" >&2
+      echo "  Vous etes dans Git Bash. Deux possibilites :" >&2
+      echo >&2
+      echo "  A. Docker est deja installe dans WSL (Ubuntu) ?" >&2
+      echo "     Git Bash ne le verra jamais : il n'execute que des programmes" >&2
+      echo "     Windows, et ce Docker-la vit du cote Linux. Ouvrez le terminal" >&2
+      echo "     Ubuntu et relancez ce script depuis la-bas." >&2
+      echo "     Voir la section WSL du README (cloner dans ~, pas dans /mnt/c)." >&2
+      echo >&2
+      echo "  B. Rester sous Git Bash : installer Docker Desktop" >&2
+      echo "     1. https://www.docker.com/products/docker-desktop/" >&2
+      echo "     2. Reglages : General > Use the WSL 2 based engine" >&2
+      echo "     3. Le demarrer, attendre que l'icone baleine soit verte" >&2
+      echo "     4. Fermer et rouvrir Git Bash (le PATH n'est lu qu'au demarrage)" >&2
+      echo "     Il faudra aussi .NET SDK 8 et Node installes cote Windows." >&2
     elif [ "$WSL" = "1" ]; then
       echo "  curl -fsSL https://get.docker.com | sudo sh" >&2
       # Entre apostrophes : la commande doit s'afficher telle quelle, a copier.
