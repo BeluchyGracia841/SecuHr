@@ -16,7 +16,10 @@ services:
       backup-volume-init:
         condition: service_completed_successfully
     environment:
-      - SA_PASSWORD=YourStrong!Passw0rd123
+      # Jamais de valeur par defaut ici : un mot de passe ecrit dans le depot
+      # est public. Il vient du fichier .env, a cote de ce fichier, que git
+      # ignore (voir .env.example). Compose refuse de demarrer sans lui.
+      - SA_PASSWORD=${SECUHR_SA_PASSWORD:?Definir SECUHR_SA_PASSWORD dans Poject-backend/.env}
       - ACCEPT_EULA=Y
       - MSSQL_PID=Express
     volumes:

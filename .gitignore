@@ -14,3 +14,9 @@ Poject-backend/SecuHR.API/appsettings.Development.json
 
 # Journaux du script de lancement local
 /logs/
+
+# Secrets locaux de Docker Compose (mot de passe sa, secret JWT)
+Poject-backend/.env
+
+# Adresse de l API en ligne, propre a chaque deploiement
+securehr-front-end/.env.production

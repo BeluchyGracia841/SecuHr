@@ -1,0 +1,4 @@
+# Les scripts shell doivent garder des fins de ligne Unix meme apres un
+# checkout sous Windows : avec des CRLF, Git Bash echoue sur "$'\r': command
+# not found" des la premiere ligne.
+*.sh text eol=lf

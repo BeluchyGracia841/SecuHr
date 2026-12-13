@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -17,8 +18,18 @@ var builder = WebApplication.CreateBuilder(args);
 // ============================================
 // 1. CONFIGURATION DE LA BASE DE DONNÉES
 // ============================================
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+     throw new InvalidOperationException(
+         "ConnectionStrings:DefaultConnection n'est pas définie. Renseignez-la dans " +
+         "appsettings.Development.json en local, ou dans la variable d'environnement " +
+         "ConnectionStrings__DefaultConnection sur le serveur.");
+}
+
 builder.Services.AddDbContext<SecurHRDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
+    options.UseSqlServer(connectionString,
         sqlOptions =>
         {
              sqlOptions.EnableRetryOnFailure(
@@ -93,7 +104,26 @@ builder.Services.AddScoped<ICommunicationService, CommunicationService>();
 // ============================================
 // 4. CONFIGURATION DE L'AUTHENTIFICATION JWT
 // ============================================
-var key = Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Secret"] ?? "SuperSecretKeyForSecuHR12345678901234567890");
+// Aucune valeur de repli : une clé écrite dans le dépôt est publique, et
+// l'API signerait des jetons que n'importe qui peut fabriquer, sans rien
+// signaler. Mieux vaut refuser de démarrer que de démarrer sans sécurité.
+var jwtSecret = builder.Configuration["Jwt:Secret"];
+
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+     throw new InvalidOperationException(
+         "Jwt:Secret n'est pas défini. Renseignez-le dans appsettings.Development.json " +
+         "en local, ou dans la variable d'environnement Jwt__Secret sur le serveur.");
+}
+
+// HMAC-SHA256 exige une clé d'au moins 256 bits ; en ASCII, 32 caractères.
+if (jwtSecret.Length < 32)
+{
+     throw new InvalidOperationException(
+         $"Jwt:Secret est trop court ({jwtSecret.Length} caractères) : il en faut au moins 32.");
+}
+
+var key = Encoding.ASCII.GetBytes(jwtSecret);
 
 builder.Services.AddAuthentication(x =>
 {
@@ -117,15 +147,45 @@ builder.Services.AddAuthentication(x =>
 // ============================================
 // 5. CONFIGURATION DE LA POLITIQUE DE CORS
 // ============================================
+// En ligne, seules les origines déclarées dans Cors:AllowedOrigins peuvent
+// appeler l'API. Ouvert à tous, n'importe quel site pourrait la solliciter
+// depuis le navigateur d'un utilisateur connecté.
+// La liste accepte les deux écritures : un tableau dans appsettings.json, ou
+// une seule variable d'environnement séparée par des virgules, plus commode à
+// passer à Docker.
+var allowedOrigins = (builder.Configuration
+         .GetSection("Cors:AllowedOrigins")
+         .Get<string[]>() ?? Array.Empty<string>())
+    .SelectMany(origin => origin.Split(',', StringSplitOptions.RemoveEmptyEntries))
+    .Select(origin => origin.Trim().TrimEnd('/'))
+    .Where(origin => origin.Length > 0)
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
+
+// Hors développement, pas de liste vaut interdiction de démarrer, jamais
+// ouverture à tous : une API en ligne ouverte par oubli ne se remarque pas.
+if (!builder.Environment.IsDevelopment() && allowedOrigins.Length == 0)
+{
+     throw new InvalidOperationException(
+         "Cors:AllowedOrigins est vide. Déclarez l'adresse du front " +
+         "(variable Cors__AllowedOrigins__0), sinon l'API serait ouverte à tous.");
+}
+
 builder.Services.AddCors(options =>
 {
-     options.AddPolicy("AllowAll",
-         builder =>
-         {
-              builder.AllowAnyOrigin()
-                    .AllowAnyMethod()
-                    .AllowAnyHeader();
-         });
+     options.AddPolicy("AllowAll", policy =>
+     {
+          if (allowedOrigins.Length == 0)
+          {
+               // Développement seulement : le port de Vite change selon qu'il
+               // est déjà pris.
+               policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
+          }
+          else
+          {
+               policy.WithOrigins(allowedOrigins).AllowAnyMethod().AllowAnyHeader();
+          }
+     });
 });
 
 // ============================================
@@ -215,6 +275,28 @@ if (app.Environment.IsDevelopment())
      });
 }
 
+// Derrière un reverse proxy (Caddy, nginx), c'est lui qui termine le TLS et
+// transmet la requête en HTTP. Sans lire ses en-têtes, l'API se croit en clair
+// et UseHttpsRedirection renvoie une redirection que le proxy rejoue en
+// boucle. Doit venir avant tout middleware qui regarde le schéma.
+var forwardedOptions = new ForwardedHeadersOptions
+{
+     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+
+// Par défaut, seuls les en-têtes venant de 127.0.0.1 sont pris en compte, et
+// dans Docker le proxy a une autre adresse : il faut donc vider cette liste.
+// On ne le fait que si la configuration déclare un proxy de confiance devant
+// l'API (BehindProxy), sinon n'importe quel appelant pourrait se faire passer
+// pour lui et mentir sur l'adresse d'origine de la requête.
+if (builder.Configuration.GetValue<bool>("BehindProxy"))
+{
+     forwardedOptions.KnownNetworks.Clear();
+     forwardedOptions.KnownProxies.Clear();
+}
+
+app.UseForwardedHeaders(forwardedOptions);
+
 app.UseHttpsRedirection();
 
 app.UseCors("AllowAll");
@@ -224,7 +306,17 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// Sonde de vie, sans authentification et sans toucher à la base : Docker et le
+// reverse proxy ont besoin d'une adresse qui répond 200 quand l'API tourne.
+// Swagger n'existe qu'en développement et ne peut pas servir à ça.
+app.MapGet("/health", () => Results.Ok(new { Status = "ok" })).AllowAnonymous();
+
 // ============================================
 // 9. DÉMARRAGE DE L'APPLICATION
 // ============================================
+// Sur une base neuve, rien ne permettrait de se connecter : l'inscription
+// demande une invitation, et seul un administrateur connecté peut en émettre.
+await SecuHR.API.PremierCompte.CreerSiBaseVideAsync(
+    app.Services, app.Configuration, app.Logger);
+
 app.Run();

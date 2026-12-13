@@ -1,6 +1,10 @@
 **/.classpath
 **/.dockerignore
 **/.env
+# Secrets de developpement : sans cette ligne ils partiraient dans l'image,
+# ou n'importe qui ayant l'image pourrait les lire. En ligne la configuration
+# vient des variables d'environnement.
+**/appsettings.Development.json
 **/.git
 **/.gitignore
 **/.project

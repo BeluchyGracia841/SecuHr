@@ -28,6 +28,22 @@ FROM build AS publish
 RUN dotnet publish "SecuHR.API.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # ============================================
+# ÉTAPE 2 bis: BUNDLE DE MIGRATIONS
+# ============================================
+# Produit un exécutable autonome qui applique les migrations EF. Il part dans
+# l'image finale : au déploiement, la base se met à jour sans SDK .NET sur le
+# serveur et sans que l'API ne migre toute seule au démarrage (ce qui ferait
+# migrer plusieurs instances en même temps).
+FROM build AS migrations
+RUN dotnet tool install --global dotnet-ef --version 8.* \
+ && echo 'export PATH="$PATH:/root/.dotnet/tools"' >> /etc/profile
+ENV PATH="/root/.dotnet/tools:${PATH}"
+WORKDIR /src
+RUN dotnet ef migrations bundle \
+      --project SecuHR.Data --startup-project SecuHR.API \
+      --configuration Release --force -o /app/migrer
+
+# ============================================
 # ÉTAPE 3: RUNTIME
 # ============================================
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
@@ -36,6 +52,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
 COPY --from=publish /app/publish .
+COPY --from=migrations /app/migrer ./migrer
 
 # Vérifie bien que le nom de la DLL est aussi en majuscules
 ENTRYPOINT ["dotnet", "SecuHR.API.dll"]

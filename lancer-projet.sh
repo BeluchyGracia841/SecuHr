@@ -21,18 +21,122 @@ CONTENEUR="securhr_sql"
 PORT_API=5000
 PORT_FRONT=5173
 
-# Seul le SDK .NET 10 est installe pour un projet net8.0.
+# Si le SDK installe est plus recent que net8.0 (cas d'un poste en .NET 9/10).
 export DOTNET_ROLL_FORWARD=Major
 
-mkdir -p "$LOGS"
+# Les outils .NET installes en global ne sont pas toujours dans le PATH,
+# notamment sous Git Bash : dotnet-ef sert aux migrations.
+export PATH="$PATH:$HOME/.dotnet/tools"
 
 bleu()  { printf "\033[1;34m%s\033[0m\n" "$*"; }
 vert()  { printf "\033[1;32m%s\033[0m\n" "$*"; }
 rouge() { printf "\033[1;31m%s\033[0m\n" "$*" >&2; }
 
-port_occupe() { ss -ltn 2>/dev/null | grep -q ":$1 "; }
+# Git Bash / MSYS sous Windows : pas de "ss", pas de "kill" sur les PID Windows.
+WINDOWS=0
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ;; esac
 
-pid_sur_port() { ss -ltnp 2>/dev/null | grep ":$1 " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2; }
+# WSL est un Linux normal pour ce script, mais ses services ne se demarrent pas
+# comme ailleurs : le message d'erreur de Docker n'est pas le meme.
+WSL=0
+grep -qi microsoft /proc/version 2>/dev/null && WSL=1
+
+port_occupe() {
+  if [ "$WINDOWS" = "1" ]; then
+    netstat -ano 2>/dev/null | grep -qE "TCP[[:space:]]+[^[:space:]]*:$1[[:space:]]+.*LISTENING"
+  else
+    ss -ltn 2>/dev/null | grep -q ":$1 "
+  fi
+}
+
+pid_sur_port() {
+  if [ "$WINDOWS" = "1" ]; then
+    # Sous Windows le PID est la derniere colonne de netstat -ano.
+    netstat -ano 2>/dev/null \
+      | grep -E "TCP[[:space:]]+[^[:space:]]*:$1[[:space:]]+.*LISTENING" \
+      | awk '{print $NF}' | tr -d '\r' | head -1
+  else
+    ss -ltnp 2>/dev/null | grep ":$1 " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2
+  fi
+}
+
+arreter_pid() {
+  if [ "$WINDOWS" = "1" ]; then
+    # Les // evitent que MSYS prenne /F et /PID pour des chemins. //T tue aussi
+    # les processus enfants : npm et dotnet en lancent.
+    taskkill //F //T //PID "$1" >/dev/null 2>&1 || true
+  else
+    kill "$1" 2>/dev/null || true
+  fi
+}
+
+# --- Outils necessaires -----------------------------------------------------
+# Mieux vaut une liste claire de ce qui manque qu'un "command not found" au
+# milieu du script.
+verifier_prerequis() {
+  manquant=0
+
+  if ! command -v docker >/dev/null 2>&1; then
+    rouge "Docker est introuvable."
+    if [ "$WINDOWS" = "1" ]; then
+      echo "  1. Installer Docker Desktop : https://www.docker.com/products/docker-desktop/" >&2
+      echo "  2. Dans ses reglages : General > Use the WSL 2 based engine" >&2
+      echo "  3. Le demarrer, attendre que l'icone baleine soit verte" >&2
+      echo "  4. Fermer et rouvrir Git Bash (le PATH n'est lu qu'au demarrage)" >&2
+    elif [ "$WSL" = "1" ]; then
+      echo "  curl -fsSL https://get.docker.com | sudo sh" >&2
+      # Entre apostrophes : la commande doit s'afficher telle quelle, a copier.
+      echo '  sudo usermod -aG docker "$USER"   # puis rouvrir le terminal' >&2
+      echo "  sudo service docker start" >&2
+    else
+      echo "  curl -fsSL https://get.docker.com | sh" >&2
+    fi
+    manquant=1
+  elif ! docker info >/dev/null 2>&1; then
+    rouge "Docker est installe mais ne repond pas."
+    if [ "$WINDOWS" = "1" ]; then
+      echo "  Demarrer Docker Desktop et attendre que l'icone baleine soit verte." >&2
+    elif [ "$WSL" = "1" ]; then
+      echo "  sudo service docker start" >&2
+      echo "  (ou, si vous utilisez Docker Desktop : le demarrer cote Windows," >&2
+      echo "   Settings > Resources > WSL integration, et cocher cette distribution)" >&2
+    else
+      echo "  sudo systemctl start docker" >&2
+    fi
+    manquant=1
+  fi
+
+  if ! command -v dotnet >/dev/null 2>&1; then
+    rouge "Le SDK .NET est introuvable."
+    echo "  https://dotnet.microsoft.com/download/dotnet/8.0 (SDK, pas Runtime)" >&2
+    manquant=1
+  fi
+
+  if ! command -v npm >/dev/null 2>&1; then
+    rouge "Node.js est introuvable."
+    echo "  https://nodejs.org (version LTS)" >&2
+    manquant=1
+  fi
+
+  [ "$manquant" = "0" ] || exit 1
+}
+
+verifier_prerequis
+
+# Les secrets locaux (mot de passe sa) vivent dans Poject-backend/.env, hors du
+# depot. Compose le lit tout seul ; ce script en a besoin aussi, pour sqlcmd.
+if [ -f "$BACKEND/.env" ]; then
+  set -a; . "$BACKEND/.env"; set +a
+fi
+if [ -z "${SECUHR_SA_PASSWORD:-}" ]; then
+  rouge "Il manque le fichier Poject-backend/.env (il n'est pas dans le depot)."
+  echo "  cp Poject-backend/.env.example Poject-backend/.env" >&2
+  echo "  puis renseigner SECUHR_SA_PASSWORD (8 caracteres minimum, avec" >&2
+  echo "  majuscule, minuscule, chiffre et symbole)." >&2
+  exit 1
+fi
+
+mkdir -p "$LOGS"
 
 etat() {
   echo
@@ -54,7 +158,7 @@ arreter() {
     pid="$(pid_sur_port "$port" || true)"
     if [ -n "${pid:-}" ]; then
       echo "  port $port : arret du processus $pid"
-      kill "$pid" 2>/dev/null || true
+      arreter_pid "$pid"
     fi
   done
 
@@ -91,7 +195,7 @@ fi
 printf "  attente de la base"
 for _ in $(seq 1 60); do
   if docker exec "$CONTENEUR" /opt/mssql-tools18/bin/sqlcmd \
-       -S localhost -U sa -P "${SECUHR_SA_PASSWORD:-YourStrong!Passw0rd123}" \
+       -S localhost -U sa -P "$SECUHR_SA_PASSWORD" \
        -C -Q "SELECT 1" >/dev/null 2>&1; then
     echo
     vert "  base prete"
@@ -113,6 +217,13 @@ if [ "$SANS_BUILD" = "0" ]; then
   fi
 
   bleu "=== 3/4  Migrations ==="
+  # L'outil n'est pas livre avec le SDK : sur un poste neuf il faut l'installer.
+  if ! dotnet ef --version >/dev/null 2>&1; then
+    echo "  installation de l'outil dotnet-ef..."
+    dotnet tool install --global dotnet-ef --version "8.*" >/dev/null 2>&1 \
+      || dotnet tool update --global dotnet-ef --version "8.*" >/dev/null 2>&1 || true
+  fi
+
   # --no-build : le DLL vient d'etre compile, et relancer un build ici fait
   # parfois rester 'dotnet ef' bloque sur un demon MSBuild deja en place.
   if (cd "$BACKEND" && dotnet ef database update \
@@ -136,9 +247,15 @@ else
   # exec + redirection de tout le sous-shell : sans ca il reste un bash parent
   # qui garde la sortie du script ouverte, et "./lancer-projet.sh | tee" ne
   # rend jamais la main meme une fois tout demarre.
+  # Bootstrap__* ne sert que si la base n'a aucun compte : sur un poste neuf,
+  # le volume SQL Server est vide et personne ne pourrait se connecter
+  # (l'inscription reclame une invitation, qu'un admin connecte doit emettre).
+  # Des qu'un compte existe, ces deux lignes ne font plus rien.
   (cd "$BACKEND/SecuHR.API" && \
      ASPNETCORE_ENVIRONMENT=Development \
      ASPNETCORE_URLS="http://localhost:$PORT_API" \
+     Bootstrap__AdminUsername=admin \
+     Bootstrap__AdminPassword='Admin123!' \
      exec dotnet run --no-launch-profile --no-build) \
      > "$LOGS/api.log" 2>&1 < /dev/null &
   disown

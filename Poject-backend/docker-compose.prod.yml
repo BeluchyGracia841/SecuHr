@@ -1,0 +1,47 @@
+# Reglages de DEPLOIEMENT. A invoquer explicitement, pour que l'override de
+# developpement ne soit pas charge :
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# ou, plus simplement, ./scripts/deployer.sh
+#
+# Les valeurs sensibles viennent du fichier .env a cote (non versionne) :
+# SECUHR_SA_PASSWORD, SECUHR_JWT_SECRET, SECUHR_CORS_ORIGINS.
+services:
+  sqlserver:
+    # Aucun port publie : la base n'est joignable que depuis le reseau Docker,
+    # donc que par l'API. C'est la difference la plus importante avec le
+    # developpement.
+    restart: unless-stopped
+
+  secuhr.api:
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=SecuHR;User Id=sa;Password=${SECUHR_SA_PASSWORD:?manquant};TrustServerCertificate=True;Encrypt=False
+      - Jwt__Secret=${SECUHR_JWT_SECRET:?manquant - en generer un avec openssl rand -base64 48}
+      - Jwt__Issuer=SecuHR
+      - Jwt__Audience=SecuHR
+      # Seules ces adresses peuvent appeler l'API depuis un navigateur.
+      - Cors__AllowedOrigins__0=${SECUHR_CORS_ORIGINS:?manquant - l adresse du front}
+      # Le reverse proxy (Caddy, Nginx) termine le HTTPS et transmet
+      # X-Forwarded-Proto ; sans ca l'API se croit en clair et boucle sur sa
+      # propre redirection HTTPS.
+      - BehindProxy=true
+      # Premier compte super_admin, cree uniquement si la base n'a aucun compte.
+      # Une fois connecte et le mot de passe change, ces trois lignes peuvent
+      # etre videes du .env : elles ne servent plus a rien.
+      - Bootstrap__AdminUsername=${SECUHR_ADMIN_USER:-}
+      - Bootstrap__AdminPassword=${SECUHR_ADMIN_PASSWORD:-}
+      - Bootstrap__AdminEmail=${SECUHR_ADMIN_EMAIL:-}
+    ports:
+      # Sur 127.0.0.1 : c'est le reverse proxy de la machine qui expose l'API
+      # au public, en HTTPS. L'API elle-meme ne sort jamais en clair.
+      - "127.0.0.1:5000:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
