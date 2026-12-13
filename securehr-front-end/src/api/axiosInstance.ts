@@ -5,6 +5,12 @@ const axiosInstance: AxiosInstance = axios.create({
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
+    // Quand l'API est exposée par un tunnel ngrok gratuit, ngrok intercale une
+    // page d'avertissement devant les requêtes GET venant d'un navigateur. Nos
+    // appels en portent la signature, et recevraient donc du HTML à la place du
+    // JSON attendu. Cet en-tête la désactive, pour nos requêtes uniquement.
+    // Sans tunnel, il est simplement ignoré.
+    "ngrok-skip-browser-warning": "true",
   },
 });
 

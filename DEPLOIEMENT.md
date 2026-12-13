@@ -103,6 +103,68 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f secuhr.a
 
 En développement, rien ne change : `./lancer-projet.sh` à la racine.
 
+## Montrer le projet sans serveur : un tunnel ngrok
+
+Pour faire voir l'application à un client, ou la tester depuis un téléphone,
+sans rien héberger. **Ce n'est pas un déploiement** : ça expose votre machine de
+développement sur Internet, le temps d'une démonstration.
+
+### Côté API
+
+L'application doit déjà tourner en local (`./lancer-projet.sh`). Puis, dans un
+autre terminal :
+
+```bash
+ngrok http 5000
+```
+
+ngrok affiche une adresse du genre `https://xxxx-xx-xx.ngrok-free.app`. Sous
+Windows, il s'installe avec `winget install ngrok.ngrok`, et il faut une fois
+pour toutes `ngrok config add-authtoken <votre-jeton>`.
+
+En développement, la politique CORS est ouverte : rien à régler. Si vous lancez
+l'API en `Production`, il faut y déclarer l'adresse du front
+(`Cors__AllowedOrigins__0`), sinon le navigateur bloquera les appels.
+
+### Côté front
+
+Le plus simple est de garder le front en local et de le faire parler au tunnel.
+Dans `securehr-front-end/.env` :
+
+```
+VITE_API_BASE_URL=https://xxxx-xx-xx.ngrok-free.app/api
+```
+
+Redémarrez `npm run dev` : Vite ne relit ce fichier qu'au démarrage.
+
+Pour exposer aussi le front, ouvrez un second tunnel et autorisez son nom
+d'hôte — Vite refuse par défaut les `Host` qu'il ne connaît pas :
+
+```bash
+VITE_ALLOWED_HOSTS=".ngrok-free.app" npm run dev
+ngrok http 5173      # dans un troisième terminal
+```
+
+> Sur l'offre gratuite, ngrok intercale une page d'avertissement devant les
+> requêtes GET venant d'un navigateur. Nos appels d'API y échappent :
+> `axiosInstance.ts` envoie l'en-tête `ngrok-skip-browser-warning`. Un visiteur
+> qui ouvre l'adresse du front la verra une fois, puis plus pendant sept jours.
+
+### Ce que ça expose, vraiment
+
+Le temps du tunnel, **toute l'API est sur Internet**, à une adresse certes peu
+devinable mais que rien ne protège :
+
+- le compte `admin` / `Admin123!` est joignable par n'importe qui — **changez ce
+  mot de passe avant d'ouvrir le tunnel** ;
+- en `Development`, **Swagger est publié** : toute la surface de l'API est
+  documentée pour qui trouve l'adresse ;
+- fermez le tunnel (`Ctrl+C`) dès la démonstration terminée.
+
+N'exposez jamais le port 1433 : la base n'a aucune raison de sortir.
+
+---
+
 ## Avant d'ouvrir à de vrais utilisateurs
 
 - **L'ancien secret JWT reste lisible dans l'historique git** (commit du 7 août).
