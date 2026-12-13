@@ -169,13 +169,87 @@ node -v
 
 ---
 
-## Étape 4 — Cloner le projet dans `~`
+## Étape 4 — S'authentifier auprès de GitHub
+
+Sous Windows, le **Git Credential Manager** s'en chargeait sans rien demander.
+Dans WSL il n'existe pas : il faut s'identifier une fois.
+
+> ### `Password authentication is no longer supported for Git operations`
+>
+> GitHub n'accepte plus votre mot de passe de compte pour `git` depuis 2021.
+> Ce n'est pas une erreur de frappe : il faut un **jeton** ou passer par
+> l'outil `gh`.
+
+### Option A — L'outil GitHub (recommandé)
+
+Il règle l'authentification de `git` tout seul, et il n'y a aucun jeton à
+conserver quelque part.
+
+```bash
+sudo apt install -y gh
+gh auth login
+```
+
+Répondez : **GitHub.com** → **HTTPS** → **Yes** (authentifier git) → **Login
+with a web browser**. Il affiche un code à huit caractères, ouvre votre
+navigateur Windows, vous collez le code, et c'est fini.
+
+Si `gh` est introuvable dans les paquets de votre Ubuntu :
+
+```bash
+sudo mkdir -p -m 755 /etc/apt/keyrings
+wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null
+sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+  | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+sudo apt update && sudo apt install -y gh
+```
+
+### Option B — Un jeton personnel
+
+Sur github.com : votre photo → *Settings* → *Developer settings* →
+*Personal access tokens* → *Tokens (classic)* → *Generate new token (classic)*.
+Cochez la case **`repo`**, choisissez une expiration, générez, **copiez le
+jeton** — il ne sera plus jamais affiché.
+
+```bash
+git config --global credential.helper store
+```
+
+Au premier `git clone`, à l'invite `Username` mettez votre nom d'utilisateur
+GitHub, et à l'invite `Password` **collez le jeton** (rien ne s'affiche pendant
+que vous collez, c'est normal).
+
+> `credential.helper store` écrit le jeton **en clair** dans
+> `~/.git-credentials`. C'est acceptable sur votre machine personnelle ; sur un
+> poste partagé, préférez l'option A.
+
+### Et si l'accès est refusé après ça ?
+
+Une erreur `Repository not found` ou `403` avec une authentification qui
+fonctionne veut dire que votre compte GitHub n'a pas encore accès au dépôt.
+Demandez au propriétaire de vous ajouter comme collaborateur
+(*Settings > Collaborators* sur le dépôt), et acceptez l'invitation reçue par
+courriel.
+
+---
+
+## Étape 5 — Cloner le projet dans `~`
 
 ```bash
 cd ~
 git clone <adresse-du-depot> secuhr
 cd secuhr
 git checkout staging_v01
+```
+
+Avec `gh` (option A de l'étape 4), le nom du dépôt suffit :
+
+```bash
+cd ~
+gh repo clone <proprietaire>/<depot> secuhr
+cd secuhr && git checkout staging_v01
 ```
 
 Si vous aviez déjà cloné côté Windows, récupérez l'adresse depuis ce clone au
@@ -202,12 +276,12 @@ cd secuhr && git checkout staging_v01
 
 ---
 
-## Étape 5 — Les deux fichiers de secrets
+## Étape 6 — Les deux fichiers de secrets
 
 Ils ne sont **pas** dans le dépôt : ils contiennent de vrais mots de passe.
 Chacun a un modèle versionné à copier.
 
-### 5a. Le mot de passe de la base
+### 6a. Le mot de passe de la base
 
 ```bash
 cd ~/secuhr
@@ -221,7 +295,7 @@ démarre puis s'arrête aussitôt. Par exemple `SecuHR!Local2026`.
 
 Enregistrez (`Ctrl+O`, `Entrée`), quittez (`Ctrl+X`).
 
-### 5b. La configuration de l'API
+### 6b. La configuration de l'API
 
 ```bash
 cd ~/secuhr/Poject-backend/SecuHR.API
@@ -234,7 +308,7 @@ Deux valeurs à remplacer :
 
 | Dans le fichier | À mettre |
 |---|---|
-| `Password=REMPLACEZ_MOI` | **exactement** le même mot de passe qu'à l'étape 5a |
+| `Password=REMPLACEZ_MOI` | **exactement** le même mot de passe qu'à l'étape 6a |
 | `REMPLACEZ_MOI_PAR_UN_SECRET_LONG_ET_ALEATOIRE` | le résultat de `openssl rand` |
 
 > Le mot de passe doit être **identique dans les deux fichiers**. S'ils
@@ -247,7 +321,7 @@ jeton administrateur.
 
 ---
 
-## Étape 6 — Démarrer
+## Étape 7 — Démarrer
 
 ```bash
 cd ~/secuhr
@@ -317,13 +391,15 @@ alors un terminal Ubuntu : les commandes ci-dessus y fonctionnent.
 | `Cannot connect to the Docker daemon` | `sudo service docker start` |
 | `permission denied ... docker.sock` | Vous n'avez pas rouvert le terminal après `usermod -aG docker`. Fermez-le et rouvrez-le. |
 | `Couldn't find a valid ICU package` | `sudo apt install -y libicu-dev` — voir l'étape 3. |
-| `Il manque le fichier Poject-backend/.env` | Étape 5a. |
+| `Password authentication is no longer supported` | Étape 4 : `gh auth login`, ou un jeton personnel. |
+| `Repository not found` alors que vous êtes connecté | Votre compte n'a pas accès au dépôt. Demandez une invitation de collaborateur. |
+| `Il manque le fichier Poject-backend/.env` | Étape 6a. |
 | `Jwt:Secret est trop court` | Le secret fait moins de 32 caractères. Reprenez `openssl rand -base64 48`. |
-| Le conteneur démarre puis s'arrête | Mot de passe `sa` trop faible. Voir `logs/docker.log` et l'étape 5a. |
-| L'API démarre mais la connexion échoue | Les mots de passe des étapes 5a et 5b diffèrent. |
+| Le conteneur démarre puis s'arrête | Mot de passe `sa` trop faible. Voir `logs/docker.log` et l'étape 6a. |
+| L'API démarre mais la connexion échoue | Les mots de passe des étapes 6a et 6b diffèrent. |
 | `bash: ./lancer-projet.sh: Permission denied` | `chmod +x lancer-projet.sh` |
 | Le navigateur n'affiche rien sur `:5173` | `./lancer-projet.sh --etat`, puis `logs/front.log` |
-| Les modifications de code ne se rechargent pas | Le projet est dans `/mnt/c`. Reclonez dans `~` (étape 4). |
+| Les modifications de code ne se rechargent pas | Le projet est dans `/mnt/c`. Reclonez dans `~` (étape 5). |
 
 ---
 
