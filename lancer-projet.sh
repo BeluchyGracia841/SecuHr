@@ -85,7 +85,7 @@ verifier_prerequis() {
       echo "     Git Bash ne le verra jamais : il n'execute que des programmes" >&2
       echo "     Windows, et ce Docker-la vit du cote Linux. Ouvrez le terminal" >&2
       echo "     Ubuntu et relancez ce script depuis la-bas." >&2
-      echo "     Voir la section WSL du README (cloner dans ~, pas dans /mnt/c)." >&2
+      echo "     Voir INSTALLATION-WINDOWS.md (cloner dans ~, pas dans /mnt/c)." >&2
       echo >&2
       echo "  B. Rester sous Git Bash : installer Docker Desktop" >&2
       echo "     1. https://www.docker.com/products/docker-desktop/" >&2

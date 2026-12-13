@@ -43,117 +43,22 @@ s'installent dans WSL, pas côté Windows.
 
 ---
 
-## Sous Windows : tout se passe dans WSL
+## Sous Windows
 
-Docker tourne sous Linux. Sous Windows il passe toujours par **WSL 2**, et le
-plus simple est de travailler **à l'intérieur de WSL** : le projet se comporte
-alors exactement comme sur une machine Linux, et `lancer-projet.sh` fonctionne
-tel quel.
+Docker est une technologie Linux : sous Windows il passe par **WSL**, et le plus
+simple est de travailler à l'intérieur de WSL. Le projet s'y comporte comme sur
+une machine Linux et `lancer-projet.sh` fonctionne tel quel.
+
+**→ [INSTALLATION-WINDOWS.md](INSTALLATION-WINDOWS.md)** : le guide complet, de
+l'installation de WSL jusqu'à l'application qui tourne.
 
 > `docker: command not found` dans **Git Bash** est normal si Docker est
-> installé dans WSL : la commande n'existe que du côté Linux. Ouvrez le
-> terminal **Ubuntu**, pas Git Bash.
+> installé dans WSL : Git Bash n'exécute que des programmes Windows, et ce
+> Docker-là vit du côté Linux. Ouvrez le terminal **Ubuntu**.
 
-### 1. Installer WSL
-
-Dans **PowerShell en administrateur** :
-
-```powershell
-wsl --install -d Ubuntu
-```
-
-Redémarrez, puis ouvrez **Ubuntu** depuis le menu Démarrer et créez votre
-utilisateur Linux. Tout le reste se fait dans ce terminal.
-
-### 2. Installer Docker
-
-**Option A — Docker Desktop** (si vous l'avez déjà) : *Settings > General >
-Use the WSL 2 based engine*, puis *Settings > Resources > WSL integration* et
-cochez **Ubuntu**. Docker Desktop doit être démarré (icône baleine verte).
-Vérifiez dans Ubuntu : `docker info`.
-
-**Option B — Docker directement dans WSL**, sans Docker Desktop :
-
-```bash
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker "$USER"
-```
-
-Fermez et rouvrez le terminal Ubuntu (le changement de groupe n'est lu qu'à la
-connexion), puis démarrez le service :
-
-```bash
-sudo service docker start
-```
-
-Pour qu'il démarre tout seul, activez systemd — `sudo nano /etc/wsl.conf` :
-
-```ini
-[boot]
-systemd=true
-```
-
-Puis, depuis PowerShell : `wsl --shutdown`, et rouvrez Ubuntu. `docker info`
-doit répondre sans erreur.
-
-### 3. Installer .NET et Node dans Ubuntu
-
-Installés côté Windows, ils ne sont **pas** visibles depuis WSL : il faut les
-réinstaller dans Ubuntu.
-
-```bash
-sudo apt update
-sudo apt install -y dotnet-sdk-8.0 git
-
-curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
-sudo apt install -y nodejs
-```
-
-> Si `dotnet-sdk-8.0` est introuvable (Ubuntu 22.04), ajoutez d'abord le dépôt
-> Microsoft : voir [la page d'installation .NET](https://learn.microsoft.com/dotnet/core/install/linux-ubuntu).
-
-Vérifiez : `docker info`, `dotnet --version`, `node -v`.
-
-### 4. Cloner dans le système de fichiers Linux
-
-```bash
-cd ~
-git clone <url-du-depot> secuhr
-cd secuhr
-```
-
-**Pas dans `/mnt/c/Users/...`** : à travers `/mnt/c`, les accès disque sont
-plusieurs fois plus lents, et Vite ne voit pas les modifications de fichiers —
-le rechargement à chaud ne marche plus.
-
-Si vous aviez déjà cloné côté Windows, récupérez l'adresse du dépôt depuis ce
-clone plutôt que de la chercher :
-
-```bash
-cd ~
-git clone "$(git -C /mnt/c/Users/VOTRE_NOM/desktop/secuHr remote get-url origin)" secuhr
-cd secuhr && git checkout staging_v01
-```
-
-L'ancien clone peut ensuite être supprimé — mais vérifiez d'abord qu'il ne
-contient pas de travail non poussé (`git status`, `git log origin/staging_v01..`).
-
-Pour éditer : installez l'extension VS Code **WSL**, puis depuis Ubuntu, dans le
-dossier du projet, tapez `code .`.
-
-### 5. Démarrer
-
-Suivez le « Démarrage rapide » ci-dessous. Les adresses `http://localhost:5173`
-et `http://localhost:5000` s'ouvrent directement dans le navigateur Windows :
-WSL 2 redirige `localhost` tout seul.
-
-### Et sans WSL ?
-
-`lancer-projet.sh` fonctionne aussi sous **Git Bash** (il détecte Windows et
-utilise `netstat` et `taskkill` au lieu de `ss` et `kill`), à condition d'avoir
-**Docker Desktop installé côté Windows** — pas seulement dans WSL. Après
-l'installation, fermez et rouvrez Git Bash : le `PATH` n'est lu qu'au démarrage
-du terminal.
+`lancer-projet.sh` fonctionne aussi sous Git Bash — il détecte Windows et
+utilise `netstat` et `taskkill` au lieu de `ss` et `kill` — mais il faut alors
+Docker Desktop, .NET et Node installés **côté Windows**.
 
 ---
 
