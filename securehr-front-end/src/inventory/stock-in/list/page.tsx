@@ -134,7 +134,7 @@ export default function StockInList() {
 
   return (
     <div className="space-y-6 p-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Entrées de Stock")}</h1>
         <Button asChild>
           <Link to="/inventory/stock-in/new">

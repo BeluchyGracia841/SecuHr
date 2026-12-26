@@ -82,25 +82,6 @@ namespace SecurHR.Services.Implementations
 
                await _context.SaveChangesAsync();
 
-               // Mettre à jour le status_log
-               var statusLog = new StatusLog
-               {
-                    SlDate = DateTime.UtcNow,
-                    SlCategory = "Arme à feu",
-                    SlDescription = $"{weapon.WpMark} {weapon.WpModel} {weapon.WpCaliber}",
-                    SlSerie = serie,
-                    WpSerie = serie,
-                    StlQty = 1,
-                    SlStatus = status,
-                    SlCondition = weapon.WpCondition,
-                    BranchId = weapon.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusLogs.AddAsync(statusLog);
-               await _context.SaveChangesAsync();
-
                return true;
           }
 
@@ -182,6 +163,16 @@ namespace SecurHR.Services.Implementations
                     UpdatedAt = DateTime.UtcNow
                };
 
+               // La remise ferme l'assignation et garde le nom de celui qui rend.
+               var open = await _context.StockOuts
+                   .Where(o => o.WpSerie == serie && o.StoStatus == "Assignation").ToListAsync();
+               foreach (var o in open) o.StoStatus = "Remise";
+               var last = open.OrderByDescending(o => o.StoDate).FirstOrDefault();
+               stockOut.ConsType = last?.ConsType;
+               stockOut.ConsName = last?.ConsName;
+               stockOut.EmpCode = last?.EmpCode;
+               stockOut.Scode = last?.Scode;
+
                await _context.StockOuts.AddAsync(stockOut);
                await _context.SaveChangesAsync();
 
@@ -251,41 +242,6 @@ namespace SecurHR.Services.Implementations
 
                await _context.StockEntries.AddAsync(stockEntry);
 
-               // Créer un status_log
-               var statusLog = new StatusLog
-               {
-                    SlDate = DateTime.UtcNow,
-                    SlCategory = "Arme à feu",
-                    SlDescription = $"{entity.WpMark} {entity.WpModel} {entity.WpCaliber}",
-                    SlSerie = entity.WpSerie,
-                    WpSerie = entity.WpSerie,
-                    StlQty = 1,
-                    SlStatus = "En stock",
-                    SlCondition = entity.WpCondition,
-                    BranchId = entity.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusLogs.AddAsync(statusLog);
-
-               // Créer un stock_log
-               var stockLog = new StockLog
-               {
-                    StkDate = DateTime.UtcNow,
-                    StkCategory = "Arme à feu",
-                    StkDescription = $"{entity.WpMark} {entity.WpModel} {entity.WpCaliber}",
-                    WpSerie = entity.WpSerie,
-                    StkInit = 0,
-                    StkIn = 1,
-                    StkOut = 0,
-                    StkBal = 1,
-                    BranchId = entity.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StockLogs.AddAsync(stockLog);
                await _context.SaveChangesAsync();
           }
      }

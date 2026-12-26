@@ -19,6 +19,26 @@ namespace SecurHR.API.Controllers
                });
           }
 
+          /// <summary>
+          /// Traduit une erreur de règle métier en réponse claire. Une erreur de base de
+          /// données garde son détail dans les journaux, pas à l'écran.
+          /// </summary>
+          protected async Task<IActionResult> Attempt(Func<Task<IActionResult>> action)
+          {
+               try
+               {
+                    return await action();
+               }
+               catch (KeyNotFoundException ex)
+               {
+                    return ApiNotFound(ex.Message);
+               }
+               catch (InvalidOperationException ex)
+               {
+                    return ApiBadRequest(ex.Message);
+               }
+          }
+
           protected IActionResult ApiError(string message, HttpStatusCode statusCode = HttpStatusCode.BadRequest, object errors = null)
           {
                return StatusCode((int)statusCode, new ApiResponse<object>
@@ -41,7 +61,7 @@ namespace SecurHR.API.Controllers
 
           protected IActionResult ApiNoContent(string message = null)
           {
-               return StatusCode((int)HttpStatusCode.NoContent, new ApiResponse<object>
+               return StatusCode((int)HttpStatusCode.OK, new ApiResponse<object>
                {
                     Success = true,
                     Message = message ?? "Opération réussie"

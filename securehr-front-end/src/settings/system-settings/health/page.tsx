@@ -147,7 +147,7 @@ export default function SystemHealthPage() {
       {health && (
         <Card className={`border-2 ${statusInfo.borderColor}`}>
           <CardHeader className={statusInfo.bgColor}>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-3 items-center justify-between">
               <div className="flex items-center gap-3">
                 <StatusIcon className="w-8 h-8" />
                 <div>
@@ -167,7 +167,7 @@ export default function SystemHealthPage() {
           {/* Disk Usage */}
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap gap-3 items-center justify-between">
                 <CardTitle className="text-lg">{t("Utilisation Disque")}</CardTitle>
                 <Badge variant={getUsageColor(health.diskUsage).variant}>
                   {getUsageColor(health.diskUsage).label}
@@ -201,7 +201,7 @@ export default function SystemHealthPage() {
           {/* Memory Usage */}
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap gap-3 items-center justify-between">
                 <CardTitle className="text-lg">{t("Utilisation Mémoire")}</CardTitle>
                 <Badge variant={getUsageColor(health.memoryUsage).variant}>
                   {getUsageColor(health.memoryUsage).label}

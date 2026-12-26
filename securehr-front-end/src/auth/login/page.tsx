@@ -1,7 +1,7 @@
 "use client";
 import type React from "react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,6 +104,11 @@ export default function LoginPage() {
             >
               {isLoading ? t("Connexion...") : t("Connectez-vous")}
             </Button>
+            <p className="text-center text-sm">
+              <Link to="/auth/recovery" className="text-[#ff6600] underline">
+                {t("Accès oublié ?")}
+              </Link>
+            </p>
           </form>
         </CardContent>
       </Card>

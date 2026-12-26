@@ -1,3 +1,4 @@
+﻿using SecurHR.Services.Implementations;
 using Microsoft.AspNetCore.Authorization;
 using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -136,6 +137,41 @@ namespace SecurHR.API.Controllers
                }
           }
 
+          /// <summary>Restaure un fichier téléchargé auparavant depuis l'application.</summary>
+          [HttpPost("backups/restore-file")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
+          [RequestSizeLimit(100 * 1024 * 1024)]
+          public Task<IActionResult> RestoreFile(IFormFile file) => Attempt(async () =>
+          {
+               if (file == null || file.Length == 0) return ApiBadRequest("Le fichier est vide");
+               using var content = new MemoryStream();
+               await file.CopyToAsync(content);
+               await _service.RestoreFileAsync(content.ToArray(), CurrentUser);
+               return ApiResponse(true, "Base de données restaurée avec succès");
+          });
+
+          // ---------- Import CSV ----------
+
+          [HttpGet("import/targets")]
+          public IActionResult GetImportTargets([FromServices] CsvImportService import) => ApiResponse(import.GetTargets());
+
+          /// <param name="mapping">Objet JSON : champ de l'application -> titre de colonne.</param>
+          [HttpPost("import/{target}")]
+          [RequestSizeLimit(10 * 1024 * 1024)]
+          public Task<IActionResult> Import(string target, IFormFile file, [FromForm] string mapping, [FromServices] CsvImportService import) => Attempt(async () =>
+          {
+               if (file == null || file.Length == 0) return ApiBadRequest("Le fichier est vide");
+               Dictionary<string, string>? columns;
+               try { columns = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(mapping); }
+               catch (System.Text.Json.JsonException) { columns = null; }
+               if (columns == null) return ApiBadRequest("La correspondance des colonnes est invalide");
+
+               await using var stream = file.OpenReadStream();
+               var count = await import.ImportAsync(target, columns, stream);
+               await _service.LogAsync("Importation", CurrentUser, $"{target} : {count} ligne(s)", "success", ClientIp, "data");
+               return ApiResponse(count, $"{count} ligne(s) importée(s)");
+          });
+
           [HttpDelete("backups/{id}")]
           [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> DeleteBackup(int id)
@@ -146,7 +182,9 @@ namespace SecurHR.API.Controllers
                return ApiNoContent("Sauvegarde supprimée avec succès");
           }
 
+          // La sauvegarde contient toutes les branches : seul le super_admin la télécharge.
           [HttpGet("backups/{id}/download")]
+          [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> DownloadBackup(int id)
           {
                try
@@ -167,9 +205,9 @@ namespace SecurHR.API.Controllers
           // ---------- Journal d'audit ----------
 
           [HttpGet("audit-logs")]
-          public async Task<IActionResult> GetAuditLogs([FromQuery] string category = "", [FromQuery] int limit = 100, [FromQuery] int offset = 0)
+          public async Task<IActionResult> GetAuditLogs([FromQuery] string category = "", [FromQuery] int limit = 100, [FromQuery] int offset = 0, [FromQuery] string user = "", [FromQuery(Name = "event")] string evt = "")
           {
-               var result = await _service.GetAuditLogsAsync(category, limit, offset);
+               var result = await _service.GetAuditLogsAsync(category ?? "", limit, offset, user ?? "", evt ?? "");
                return ApiResponse(result);
           }
 

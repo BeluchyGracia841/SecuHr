@@ -148,7 +148,7 @@ export default function WorkStationListPage() {
       <main className="container mx-auto px-6 py-8">
         <div className="bg-white rounded-lg shadow">
           <div className="p-6 border-b border-gray-200">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
               <h2 className="text-lg font-semibold text-[#111827]">
                 {t("Liste des Postes de Travail ({{count}})", { count: filteredStations.length })}
               </h2>
@@ -166,7 +166,7 @@ export default function WorkStationListPage() {
               {/* Criteria 1 */}
               <div className="space-y-2">
                 <label className="text-xs font-medium text-[#111827]">{t("Critère 1")}</label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <select
                     value={criteria1.field}
                     onChange={(e) => setCriteria1({ ...criteria1, field: e.target.value, operator: "contains" })}
@@ -215,7 +215,7 @@ export default function WorkStationListPage() {
               {/* Criteria 2 */}
               <div className="space-y-2">
                 <label className="text-xs font-medium text-[#111827]">{t("Critère 2")}</label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <select
                     value={criteria2.field}
                     onChange={(e) => setCriteria2({ ...criteria2, field: e.target.value, operator: "contains" })}

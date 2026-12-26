@@ -23,6 +23,7 @@ import {
 import { Badge } from "../components/ui/badge";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Select,
   SelectContent,
@@ -34,13 +35,16 @@ import {
   getBranchesForDashboard,
   type BranchDashboardData,
 } from "../service/branch-service";
+import { authService } from "@/service/auth-service";
 import { getEmployees, type Employee } from "@/service/employe-service";
 
-type UserRole = "super_admin" | "admin" | "user";
-
 export default function HRDashboard() {
-  const [selectedBranch, setSelectedBranch] = useState("all");
-  const [userRole] = useState<UserRole>("admin");
+  const { t } = useTranslation("modules");
+  const user = authService.getCurrentUser();
+  const isSuperAdmin = user?.userRole === "super_admin";
+  const [selectedBranch, setSelectedBranch] = useState(
+    isSuperAdmin ? "all" : String(user?.branchId ?? "all"),
+  );
   const [branchesData, setBranchesData] = useState<BranchDashboardData[]>([]);
   const [recentEmployees, setRecentEmployees] = useState<Employee[]>([]);
 
@@ -75,7 +79,6 @@ export default function HRDashboard() {
           activePosts: acc.activePosts + branch.activePosts,
           employeesOnLeave: acc.employeesOnLeave + branch.employeesOnLeave,
           loansAmount: acc.loansAmount + branch.loansAmount,
-          advancesAmount: acc.advancesAmount + branch.advancesAmount,
           presentToday: acc.presentToday + branch.presentToday,
           activeSanctions: acc.activeSanctions + branch.activeSanctions,
           leaveRequests: acc.leaveRequests + branch.leaveRequests,
@@ -93,7 +96,6 @@ export default function HRDashboard() {
           activePosts: 0,
           employeesOnLeave: 0,
           loansAmount: 0,
-          advancesAmount: 0,
           presentToday: 0,
           activeSanctions: 0,
           leaveRequests: 0,
@@ -115,7 +117,6 @@ export default function HRDashboard() {
         activePosts: 0,
         employeesOnLeave: 0,
         loansAmount: 0,
-        advancesAmount: 0,
         presentToday: 0,
         activeSanctions: 0,
         leaveRequests: 0,
@@ -127,35 +128,30 @@ export default function HRDashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* <SharedHeader
-        title="Tableau de bord"
-        description="Vue globale de la réalité opérationnelle"
-        userRole={userRole}
-      /> */}
 
       <main className="container mx-auto px-6 py-8">
         <div className="mb-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-3 items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">
-                Tableau de bord
+                {t("Tableau de bord")}
               </h1>
               <p className="text-muted-foreground">
-                Vue globale de la réalité opérationnelle
+                {t("Vue globale de la réalité opérationnelle")}
               </p>
             </div>
             <div className="flex items-center space-x-4">
-              {userRole === "super_admin" && (
+              {isSuperAdmin && (
                 <Select
                   value={selectedBranch}
                   onValueChange={setSelectedBranch}
                 >
                   <SelectTrigger className="w-64">
                     <Building2 className="w-4 h-4 mr-2" />
-                    <SelectValue placeholder="Sélectionner une branche" />
+                    <SelectValue placeholder={t("Sélectionner une branche")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Toutes les branches</SelectItem>
+                    <SelectItem value="all">{t("Toutes les branches")}</SelectItem>
                     {branchesData.map((branch) => (
                       <SelectItem key={branch.id} value={branch.id.toString()}>
                         {branch.name} - {branch.location}
@@ -164,18 +160,12 @@ export default function HRDashboard() {
                   </SelectContent>
                 </Select>
               )}
-              {userRole === "admin" && branchesData.length > 0 && (
+              {!isSuperAdmin && branchesData.length > 0 && (
                 <div className="flex items-center px-4 py-2 bg-accent/50 rounded-lg">
                   <Building2 className="w-4 h-4 mr-2" />
                   <span>
-                    {branchesData[0].name} - {branchesData[0].location}
+                    {currentData.name}
                   </span>
-                </div>
-              )}
-              {userRole === "user" && (
-                <div className="flex items-center px-4 py-2 bg-muted/50 rounded-lg">
-                  <Building2 className="w-4 h-4 mr-2" />
-                  <span>Bienvenue sur votre tableau de bord</span>
                 </div>
               )}
             </div>
@@ -186,7 +176,7 @@ export default function HRDashboard() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Postes actifs
+                {t("Postes actifs")}
               </CardTitle>
               <MapPin className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -195,26 +185,26 @@ export default function HRDashboard() {
                 {currentData.activePosts}
               </div>
               <p className="text-xs text-muted-foreground">
-                Postes de sécurité
+                {t("Postes de sécurité")}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Employés</CardTitle>
+              <CardTitle className="text-sm font-medium">{t("Employés")}</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{currentData.employees}</div>
               <p className="text-xs text-muted-foreground">
-                {currentData.employeesOnLeave} en congé
+                {t("{{count}} en congé", { count: currentData.employeesOnLeave })}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Présences aujourd'hui
+                {t("Présences aujourd'hui")}
               </CardTitle>
               <UserCheck className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -222,25 +212,24 @@ export default function HRDashboard() {
               <div className="text-2xl font-bold">
                 {currentData.presentToday}
               </div>
-              <p className="text-xs text-muted-foreground">Agents présents</p>
+              <p className="text-xs text-muted-foreground">{t("Agents présents")}</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Prêts et avances
+                {t("Prêts et avances")}
               </CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                $
                 {(
-                  currentData.loansAmount + currentData.advancesAmount
+                  currentData.loansAmount
                 ).toLocaleString()}
               </div>
               <p className="text-xs text-muted-foreground">
-                Montants mobilisés
+                {t("Montants mobilisés")}
               </p>
             </CardContent>
           </Card>
@@ -249,40 +238,40 @@ export default function HRDashboard() {
         {selectedBranch === "all" && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Répartition par branche</CardTitle>
+              <CardTitle>{t("Répartition par branche")}</CardTitle>
               <CardDescription>
-                Données détaillées pour chaque division
+                {t("Données détaillées pour chaque division")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {branchesData.map((branch) => (
                   <div key={branch.id} className="p-4 border rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex flex-wrap gap-3 items-center justify-between mb-2">
                       <h4 className="font-semibold">{branch.name}</h4>
                       <Badge variant="outline">{branch.location}</Badge>
                     </div>
                     <div className="space-y-1 text-sm">
                       <div className="flex justify-between">
-                        <span>Postes:</span>
+                        <span>{t("Postes")}:</span>
                         <span className="font-medium">
                           {branch.activePosts}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Employés:</span>
+                        <span>{t("Employés")}:</span>
                         <span className="font-medium">{branch.employees}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Présents:</span>
+                        <span>{t("Présents")}:</span>
                         <span className="font-medium">
                           {branch.presentToday}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Prêts:</span>
+                        <span>{t("Prêts")}:</span>
                         <span className="font-medium">
-                          ${branch.loansAmount.toLocaleString()}
+                          {branch.loansAmount.toLocaleString()}
                         </span>
                       </div>
                     </div>
@@ -296,14 +285,14 @@ export default function HRDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Activité récente</CardTitle>
-              <CardDescription>Dernières actions du personnel</CardDescription>
+              <CardTitle>{t("Activité récente")}</CardTitle>
+              <CardDescription>{t("Dernières actions du personnel")}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {recentEmployees.length === 0 && (
                   <p className="text-sm text-muted-foreground">
-                    Aucune activité récente.
+                    {t("Aucune activité récente.")}
                   </p>
                 )}
                 {recentEmployees.map((emp) => (
@@ -314,10 +303,10 @@ export default function HRDashboard() {
                     <div className="w-2 h-2 bg-accent rounded-full"></div>
                     <div className="flex-1">
                       <p className="text-sm font-medium">
-                        {emp.emp_firstname} {emp.emp_lastname} a été ajouté(e)
+                        {t("{{name}} a été ajouté(e)", { name: `${emp.emp_firstname} ${emp.emp_lastname}` })}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Code : {emp.emp_code} • Statut : {emp.emp_status}
+                        {t("Code")} : {emp.emp_code} • {t("Statut")} : {emp.emp_status}
                       </p>
                     </div>
                   </div>
@@ -328,8 +317,8 @@ export default function HRDashboard() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Actions rapides</CardTitle>
-              <CardDescription>Accès direct aux modules clés</CardDescription>
+              <CardTitle>{t("Actions rapides")}</CardTitle>
+              <CardDescription>{t("Accès direct aux modules clés")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <Link to="/hr/employees/list">
@@ -338,43 +327,43 @@ export default function HRDashboard() {
                   variant="outline"
                 >
                   <Users className="w-4 h-4 mr-2 text-[#ff6600]" />
-                  Gérer les employés
+                  {t("Gérer les employés")}
                 </Button>
               </Link>
-              <Link to="/settings/schedules/list">
+              <Link to="/hr/schedules">
                 <Button
                   className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <Calendar className="w-4 h-4 mr-2 text-[#ff6600]" />
-                  Gérer les horaires
+                  {t("Gérer les horaires")}
                 </Button>
               </Link>
-              <Link to="/settings/sanctions/list">
+              <Link to="/hr/sanctions">
                 <Button
                   className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <AlertTriangle className="w-4 h-4 mr-2 text-[#ff6600]" />
-                  Gérer les sanctions
+                  {t("Gérer les sanctions")}
                 </Button>
               </Link>
-              <Link to="/settings/loans/list">
+              <Link to="/hr/loans">
                 <Button
                   className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <DollarSign className="w-4 h-4 mr-2 text-[#ff6600]" />
-                  Gérer les prêts
+                  {t("Gérer les prêts")}
                 </Button>
               </Link>
-              <Link to="/hr/employees/list">
+              <Link to="/hr/worktime">
                 <Button
                   className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <ClipboardList className="w-4 h-4 mr-2 text-[#ff6600]" />
-                  Dossiers employés
+                  {t("Temps de travail")}
                 </Button>
               </Link>
               <Link to="/settings/workstations/list">
@@ -383,48 +372,63 @@ export default function HRDashboard() {
                   variant="outline"
                 >
                   <Briefcase className="w-4 h-4 mr-2 text-[#ff6600]" />
-                  Gérer les postes
+                  {t("Gérer les postes")}
                 </Button>
               </Link>
-              <Link to="/settings/departments/list">
+              <Link to="/documentation">
                 <Button
                   className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                   variant="outline"
                 >
                   <FileArchive className="w-4 h-4 mr-2 text-[#ff6600]" />
-                  Documents administratifs
+                  {t("Documents administratifs")}
                 </Button>
               </Link>
+              <Link to="/inventory/report">
               <Button
                 className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                 variant="outline"
               >
                 <Shield className="w-4 h-4 mr-2 text-[#ff6600]" />
-                Inventaire matériel
+                {t("Inventaire matériel")}
               </Button>
+              </Link>
+              <Link to="/settings/users/list">
               <Button
                 className="w-full justify-start bg-transparent text-[#111827] font-semibold hover:text-[#ff6600]"
                 variant="outline"
               >
                 <KeyRound className="w-4 h-4 mr-2 text-[#ff6600]" />
-                Gestion des accès
+                {t("Gestion des accès")}
               </Button>
+              </Link>
             </CardContent>
           </Card>
         </div>
 
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle>Alertes & échéances</CardTitle>
+            <CardTitle>{t("Alertes & échéances")}</CardTitle>
             <CardDescription>
-              Sanctions, renouvellements, congés à venir
+              {t("Demandes de congé et sanctions du mois")}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Aucune alerte disponible pour le moment — ce module n'est pas
-              encore connecté au backend.
-            </p>
+            {currentData.leaveRequests + currentData.activeSanctions === 0 && (
+              <p className="text-sm text-muted-foreground">{t("Aucune alerte pour le moment.")}</p>
+            )}
+            <div className="space-y-2 text-sm">
+              {currentData.leaveRequests > 0 && (
+                <Link to="/hr/leaves" className="block hover:underline">
+                  {t("{{count}} demande(s) de congé à traiter", { count: currentData.leaveRequests })}
+                </Link>
+              )}
+              {currentData.activeSanctions > 0 && (
+                <Link to="/hr/sanctions" className="block hover:underline">
+                  {t("{{count}} sanction(s) ce mois-ci", { count: currentData.activeSanctions })}
+                </Link>
+              )}
+            </div>
           </CardContent>
         </Card>
       </main>

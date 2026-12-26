@@ -100,6 +100,9 @@ namespace SecurHR.Services.Implementations
                if (munition.MntStatus != "En stock")
                     throw new InvalidOperationException("Les munitions ne sont pas disponibles.");
 
+               if (quantity <= 0)
+                    throw new InvalidOperationException("La quantité doit être supérieure à zéro.");
+
                // Créer une sortie de stock
                var stockOut = new StockOut
                {
@@ -116,6 +119,12 @@ namespace SecurHR.Services.Implementations
                     UpdatedAt = DateTime.UtcNow
                };
 
+               var available = await _context.StockLogs
+                   .Where(l => l.StkCategory == stockOut.StoCategory && l.StkDescription == stockOut.StoDescription)
+                   .SumAsync(l => l.StkIn - l.StkOut);
+               if (quantity > available)
+                    throw new InvalidOperationException($"Stock insuffisant : {available} disponible(s).");
+
                await _context.StockOuts.AddAsync(stockOut);
                await _context.SaveChangesAsync();
 
@@ -127,6 +136,9 @@ namespace SecurHR.Services.Implementations
                var munition = await _dbSet.FindAsync(mntCode);
                if (munition == null)
                     return false;
+
+               if (quantity <= 0)
+                    throw new InvalidOperationException("La quantité doit être supérieure à zéro.");
 
                // Créer une entrée de stock
                var stockEntry = new StockEntry

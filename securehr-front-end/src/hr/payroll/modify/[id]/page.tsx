@@ -26,18 +26,11 @@ interface Loan {
   currentAmount: number;
 }
 
-// NOTE: le backend n'a pas d'endpoint dédié pour lister les prêts actifs d'un employé
-// pour une paie donnée. En attendant sa création, on garde une liste de référence simple
-// basée sur les arriérés/prêts déjà présents sur la fiche de paie de l'employé.
+/** The loans this slip pays back; their code is what the API adjusts them by. */
 function buildLoansFromEmployeePayroll(emp: EmployeePayroll): Loan[] {
-  return [
-    {
-      id: "loan_principal",
-      name: "Prêt / Avance sur salaire",
-      active: (emp.empyr_tsloan ?? 0) > 0 || true,
-      currentAmount: emp.empyr_tsloan ?? 0,
-    },
-  ];
+  return (emp.lines ?? [])
+    .filter((line) => line.kind === "Prêt")
+    .map((line) => ({ id: line.reference, name: line.label, active: true, currentAmount: line.amount }));
 }
 
 export default function PayrollEditPage() {
@@ -204,8 +197,7 @@ export default function PayrollEditPage() {
               <div>
                 <Label className="text-gray-600 text-sm">Salaire Brut</Label>
                 <p className="text-2xl font-bold text-[#111827] mt-2">
-                  {state.employeePayroll.empyr_gsalary.toLocaleString("fr-FR")}{" "}
-                  €
+                  {state.employeePayroll.empyr_gsalary.toLocaleString("fr-FR")}
                 </p>
               </div>
               <div>
@@ -213,8 +205,7 @@ export default function PayrollEditPage() {
                 <p className="text-2xl font-bold text-[#111827] mt-2">
                   {state.employeePayroll.empyr_allwithdraws.toLocaleString(
                     "fr-FR",
-                  )}{" "}
-                  €
+                  )}
                 </p>
               </div>
               <div>
@@ -222,15 +213,13 @@ export default function PayrollEditPage() {
                 <p className="text-2xl font-bold text-[#111827] mt-2">
                   {state.employeePayroll.empyr_othearnings.toLocaleString(
                     "fr-FR",
-                  )}{" "}
-                  €
+                  )}
                 </p>
               </div>
               <div>
                 <Label className="text-gray-600 text-sm">Salaire Net</Label>
                 <p className="text-2xl font-bold text-green-600 mt-2">
-                  {state.employeePayroll.empyr_nsalary.toLocaleString("fr-FR")}{" "}
-                  €
+                  {state.employeePayroll.empyr_nsalary.toLocaleString("fr-FR")}
                 </p>
               </div>
             </div>
@@ -257,7 +246,6 @@ export default function PayrollEditPage() {
                   className={`pr-12 ${state.errors.backlog ? "border-red-500" : ""}`}
                   placeholder="0.00"
                 />
-                <span className="absolute right-3 top-3 text-gray-500">€</span>
               </div>
               {state.errors.backlog && (
                 <p className="text-red-600 text-sm">{state.errors.backlog}</p>
@@ -272,6 +260,9 @@ export default function PayrollEditPage() {
                 Remboursement des Prêts
               </h3>
               <div className="space-y-4">
+                {loans.length === 0 && (
+                  <p className="text-gray-500 text-sm">Aucun prêt à rembourser sur cette paie.</p>
+                )}
                 {loans.map((loan) => (
                   <div
                     key={loan.id}
@@ -309,9 +300,6 @@ export default function PayrollEditPage() {
                         className={`pr-12 ${state.errors[loan.id] ? "border-red-500" : ""}`}
                         placeholder="0.00"
                       />
-                      <span className="absolute right-3 top-3 text-gray-500">
-                        €
-                      </span>
                     </div>
                     {state.errors[loan.id] && (
                       <p className="text-red-600 text-sm">
@@ -323,12 +311,12 @@ export default function PayrollEditPage() {
               </div>
 
               <div className="p-4 bg-amber-50 rounded border border-amber-200">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap gap-3 justify-between items-center">
                   <Label className="text-amber-900 font-semibold">
                     Total Prêts
                   </Label>
                   <p className="text-xl font-bold text-amber-900">
-                    {totalLoans.toLocaleString("fr-FR")} €
+                    {totalLoans.toLocaleString("fr-FR")}
                   </p>
                 </div>
               </div>

@@ -23,6 +23,10 @@ namespace SecurHR.Core.Models
 
           public decimal ActualBal { get; set; }
 
+          /// <summary>Paie qui a fait ce prélèvement, pour pouvoir l'annuler si elle est réactivée.</summary>
+          [StringLength(10)]
+          public string? PyCode { get; set; }
+
           // Navigation properties
           [ForeignKey("EmpLnCode")]
           public virtual EmployeeLoan EmployeeLoan { get; set; }

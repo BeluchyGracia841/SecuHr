@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
-using SecuHR.Services.Implementations;
+using SecuHR.Core.Interfaces.Services;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
@@ -55,6 +55,7 @@ namespace SecurHR.Services.Implementations
 
                var totalCount = await query.CountAsync();
                var items = await query
+                   .OrderBy(u => u.Username)
                    .Skip((page - 1) * pageSize)
                    .Take(pageSize)
                    .ToListAsync();
@@ -92,7 +93,7 @@ namespace SecurHR.Services.Implementations
                return _mapper.Map<UserResponseDto>(user);
           }
 
-          public async Task<bool> InviteUserAsync(CreateUserInvitationDto invitationDto)
+          public async Task<InvitationResultDto> InviteUserAsync(CreateUserInvitationDto invitationDto)
           {
                return await _authService.SendInvitationAsync(invitationDto);
           }
@@ -102,9 +103,7 @@ namespace SecurHR.Services.Implementations
                return await _authService.CompleteRegistrationAsync(userDto);
           }
 
-          // ✅ CORRIGÉ : Retourne bool
-          // ✅ SOLUTION DE SECOURS - Utiliser SendAsync au lieu de SendPasswordResetEmailAsync
-          public async Task<bool> ResetUserPasswordAsync(string username)
+          public async Task<PasswordResetResultDto> ResetUserPasswordAsync(string username)
           {
                var user = await _context.UserDbs
                    .Include(u => u.UserInvitation)
@@ -113,62 +112,24 @@ namespace SecurHR.Services.Implementations
                if (user == null)
                     throw new KeyNotFoundException($"L'utilisateur '{username}' n'existe pas.");
 
-               var tempPassword = GenerateRandomPassword(15);
-
-               user.Passcode = PasswordHash.Creer(tempPassword);
-               user.UpdatedAt = DateTime.UtcNow;
-
+               var temporary = PasswordPolicy.Generate();
+               user.Passcode = PasswordHash.Creer(temporary);
                await _context.SaveChangesAsync();
 
-               // ✅ SOLUTION DE SECOURS : Envoyer manuellement l'email
                try
                {
-                    // Envoyer l'email directement
-                    await SendEmailAsync(user.UserInvitation.Email,
-                        "Réinitialisation de votre mot de passe",
-                        $"Votre nouveau mot de passe temporaire est : {tempPassword}");
-                    return true;
-               }
-               catch
-               {
-                    return false;
-               }
-          }
-
-          // ✅ Méthode d'envoi d'email directe
-          private async Task<bool> SendEmailAsync(string toEmail, string subject, string body)
-          {
-               try
-               {
-                    // Configurer le client SMTP
-                    var smtpServer = "smtp.gmail.com";
-                    var smtpPort = 587;
-                    var smtpUsername = "votre-email@gmail.com";
-                    var smtpPassword = "votre-mot-de-passe";
-
-                    using var client = new SmtpClient(smtpServer, smtpPort)
-                    {
-                         EnableSsl = true,
-                         Credentials = new NetworkCredential(smtpUsername, smtpPassword)
-                    };
-
-                    var mailMessage = new MailMessage
-                    {
-                         From = new MailAddress("votre-email@gmail.com", "SecuHR"),
-                         Subject = subject,
-                         Body = body,
-                         IsBodyHtml = true
-                    };
-
-                    mailMessage.To.Add(toEmail);
-
-                    await client.SendMailAsync(mailMessage);
-                    return true;
+                    await _emailService.SendEmailAsync(user.UserInvitation.Email,
+                        "Réinitialisation de votre mot de passe - SecuHR",
+                        $"<p>Votre nouveau mot de passe temporaire est : <strong>{WebUtility.HtmlEncode(temporary)}</strong></p>" +
+                        "<p>Connectez-vous puis changez-le depuis votre profil.</p>");
+                    return new PasswordResetResultDto { EmailSent = true };
                }
                catch (Exception ex)
                {
-                    Console.WriteLine($"Erreur lors de l'envoi de l'email: {ex.Message}");
-                    return false;
+                    // Le mot de passe est déjà changé : sans email, l'administrateur doit
+                    // pouvoir le transmettre, sinon l'utilisateur est bloqué dehors.
+                    Console.WriteLine($"[ResetUserPasswordAsync] Email non envoyé : {ex.Message}");
+                    return new PasswordResetResultDto { EmailSent = false, TemporaryPassword = temporary };
                }
           }
 
@@ -179,6 +140,8 @@ namespace SecurHR.Services.Implementations
 
                if (user == null)
                     throw new KeyNotFoundException($"L'utilisateur '{username}' n'existe pas.");
+
+               PasswordPolicy.Verify(newPassword);
 
                if (!PasswordHash.Verifier(oldPassword, user.Passcode, out _))
                     throw new InvalidOperationException("Ancien mot de passe incorrect.");
@@ -225,49 +188,31 @@ namespace SecurHR.Services.Implementations
                return true;
           }
 
-          public async Task<bool> ValidateInvitationCodeAsync(int code)
-          {
-               var invitation = await _context.UserInvitations
-                   .FirstOrDefaultAsync(u => u.CodeInvint == code);
+          public Task<bool> ValidateInvitationCodeAsync(int code, string token) =>
+               _authService.IsInvitationUsableAsync(code, token);
 
-               return invitation != null && invitation.UserStatus == "actif";
-          }
-
-          public async Task<string> GenerateResetTokenAsync(string email)
+          // Fonction, rôle et statut vivent dans user_invitation : la mise à jour
+          // générique ne touchait que user_db et ne changeait donc rien.
+          public override async Task<UserResponseDto> UpdateAsync(object id, UpdateUserDto dto)
           {
-               return await _authService.GenerateResetCodeAsync(email);
-          }
+               var user = await _context.UserDbs
+                   .Include(u => u.UserInvitation)
+                   .FirstOrDefaultAsync(u => u.Username == (string)id);
 
-          // ✅ CORRIGÉ : Retourne bool
-          // ✅ Alternative avec try-catch
-          public async Task<bool> SendPasswordResetEmailAsync(string email)
-          {
-               try
+               if (user == null)
+                    throw new KeyNotFoundException($"L'utilisateur '{id}' n'existe pas.");
+
+               if (!string.IsNullOrWhiteSpace(dto.Fonction)) user.UserInvitation.Fonction = dto.Fonction;
+               if (!string.IsNullOrWhiteSpace(dto.UserRole))
                {
-                    var code = await GenerateResetTokenAsync(email);
-
-                    // Appeler la méthode void
-                    await _emailService.SendPasswordResetEmailAsync(email, code);
-
-                    // ✅ Retourner true car l'opération a réussi (pas d'exception)
-                    return true;
+                    if (!AccessRoles.Any.Split(',').Contains(dto.UserRole))
+                         throw new InvalidOperationException("Rôle inconnu.");
+                    user.UserInvitation.UserRole = dto.UserRole;
                }
-               catch (Exception ex)
-               {
-                    Console.WriteLine($"Erreur lors de l'envoi de l'email: {ex.Message}");
-                    return false;
-               }
-          }
+               if (dto.UserStatus is "actif" or "inactif") user.UserInvitation.UserStatus = dto.UserStatus;
 
-          private string GenerateRandomPassword(int length)
-          {
-               // Ce mot de passe est envoyé par courriel et donne accès au
-               // compte : il doit être imprévisible. System.Random part d'une
-               // graine devinable à partir de l'heure, et la suite entière se
-               // rejoue à partir de là.
-               const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-               return new string(RandomNumberGenerator.GetItems<char>(chars, length));
+               await _context.SaveChangesAsync();
+               return _mapper.Map<UserResponseDto>(user);
           }
-
      }
 }

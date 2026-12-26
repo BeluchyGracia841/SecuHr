@@ -3,6 +3,9 @@ using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
+using Microsoft.EntityFrameworkCore;
+using SecurHR.Data;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace SecurHR.API.Controllers
@@ -58,6 +61,20 @@ namespace SecurHR.API.Controllers
                var result = await _stationService.GetEmployeeCountAtStationAsync(code);
                return ApiResponse(result);
           }
+
+          /// <summary>Employés actuellement affectés à ce poste.</summary>
+          [HttpGet("{code}/employees")]
+          public async Task<IActionResult> GetEmployees(string code, [FromServices] SecurHRDbContext db) =>
+               ApiResponse(await db.EmployeeAssignments.AsNoTracking()
+                    .Where(a => a.StationCode == code && a.AssStatus == "Actif")
+                    .OrderBy(a => a.Employee.EmpLastname)
+                    .Select(a => new
+                    {
+                         a.AssCode,
+                         a.EmpCode,
+                         EmployeeName = a.Employee.EmpLastname + ", " + a.Employee.EmpFirstname
+                    })
+                    .ToListAsync());
 
           [HttpPost]
           [Authorize(Roles = AccessRoles.StationWrite)]

@@ -49,7 +49,7 @@ namespace SecurHR.Services.Implementations
                }
 
                var totalCount = await query.CountAsync();
-               var items = await query
+               var items = await Ordered(query)
                    .Skip((page - 1) * pageSize)
                    .Take(pageSize)
                    .ToListAsync();
@@ -60,6 +60,29 @@ namespace SecurHR.Services.Implementations
                     PageSize = pageSize,
                     TotalCount = totalCount,
                     TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+                    Items = _mapper.Map<List<TResponseDto>>(items)
+               };
+          }
+
+          /// <summary>Sans ordre, SQL Server peut rendre la même ligne sur deux pages.</summary>
+          private static IQueryable<TEntity> Ordered(IQueryable<TEntity> query) =>
+               query.Expression.Type.IsAssignableTo(typeof(IOrderedQueryable<TEntity>))
+                    ? query
+                    : query.OrderByDescending(e => e.CreatedAt);
+
+          /// <summary>Une page d'une requête déjà triée.</summary>
+          protected async Task<PagedResultDto<TResponseDto>> PageAsync(IQueryable<TEntity> query, int page, int pageSize)
+          {
+               page = Math.Max(1, page);
+               pageSize = Math.Clamp(pageSize, 1, 1000);
+               var total = await query.CountAsync();
+               var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+               return new PagedResultDto<TResponseDto>
+               {
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = total,
+                    TotalPages = (int)Math.Ceiling(total / (double)pageSize),
                     Items = _mapper.Map<List<TResponseDto>>(items)
                };
           }
@@ -99,6 +122,7 @@ namespace SecurHR.Services.Implementations
 
                // Mapper les valeurs de mise à jour
                _mapper.Map(updateDto, entity);
+               KeepOmittedValues(entity, updateDto);
                entity.UpdatedAt = DateTime.UtcNow;
 
                // Validation personnalisée avant la mise à jour
@@ -116,6 +140,22 @@ namespace SecurHR.Services.Implementations
                await AfterUpdateAsync(entity, updateDto);
 
                return _mapper.Map<TResponseDto>(entity);
+          }
+
+          /// <summary>
+          /// Un champ absent de la requête garde sa valeur. AutoMapper convertit un
+          /// DateTime? ou un int? vide en 1/1/0001 ou 0 avant de tester s'il est nul,
+          /// ce qui effaçait la donnée.
+          /// </summary>
+          private void KeepOmittedValues(TEntity entity, TUpdateDto updateDto)
+          {
+               var entry = _context.Entry(entity);
+               foreach (var property in typeof(TUpdateDto).GetProperties())
+               {
+                    if (Nullable.GetUnderlyingType(property.PropertyType) == null || property.GetValue(updateDto) != null) continue;
+                    if (entry.Metadata.FindProperty(property.Name) is { } column && !column.IsPrimaryKey())
+                         entry.Property(property.Name).CurrentValue = entry.Property(property.Name).OriginalValue;
+               }
           }
 
           public virtual async Task<bool> DeleteAsync(object id)

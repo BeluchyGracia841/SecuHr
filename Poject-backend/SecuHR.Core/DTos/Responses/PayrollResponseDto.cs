@@ -32,5 +32,20 @@ namespace SecurHR.Core.DTOs.Responses
           public decimal EmpyrBacklog { get; set; }
           public decimal EmpyrAllwithdraws { get; set; }
           public decimal EmpyrNsalary { get; set; }
+          public decimal EmpyrTovertime { get; set; }
+          public decimal EmpyrTbenefit { get; set; }
+          public decimal EmpyrTdeductible { get; set; }
+          public decimal EmpyrTsloan { get; set; }
+          public decimal EmpyrTsanc { get; set; }
+          public List<PayrollLineDto> Lines { get; set; } = new();
+     }
+
+     public class PayrollLineDto
+     {
+          public string Kind { get; set; }
+          public string Reference { get; set; }
+          public string Label { get; set; }
+          public decimal? Quantity { get; set; }
+          public decimal Amount { get; set; }
      }
 }

@@ -322,5 +322,17 @@
   "Nom": "Name",
   "Type": "Type",
   "Chargement...": "Loading...",
-  "Nouveau": "New"
+  "Nouveau": "New",
+  "Super administrateur": "Super administrator",
+  "RH - Administrateur": "HR - Administrator",
+  "RH - Gestionnaire": "HR - Clerk",
+  "Ops - Administrateur": "Ops - Administrator",
+  "Ops - Gestionnaire": "Ops - Clerk",
+  "Dispatch - Administrateur": "Dispatch - Administrator",
+  "Dispatch - Gestionnaire": "Dispatch - Clerk",
+  "Logistique - Administrateur": "Logistics - Administrator",
+  "Logistique - Gestionnaire": "Logistics - Clerk",
+  "Lecteur": "Reader",
+  "Rechercher une fonction...": "Search for a function...",
+  "Erreur lors du chargement du département": "Could not load the department"
 }

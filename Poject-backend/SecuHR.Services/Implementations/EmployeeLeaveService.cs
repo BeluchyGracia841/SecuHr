@@ -23,6 +23,18 @@ namespace SecurHR.Services.Implementations
                _leaveService = leaveService;
           }
 
+          /// <summary>Liste de tous les employés, avec recherche par nom ou code.</summary>
+          public override Task<PagedResultDto<EmployeeLeaveResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, string search = "", string filter = "")
+          {
+               var query = _dbSet.Include(x => x.Employee).Include(x => x.Leave).AsQueryable();
+               if (!string.IsNullOrWhiteSpace(search))
+                    query = query.Where(x => x.EmpCode.Contains(search) ||
+                         (x.Employee.EmpFirstname + " " + x.Employee.EmpLastname + " " + x.Employee.EmpFirstname).Contains(search));
+               if (!string.IsNullOrWhiteSpace(filter))
+                    query = query.Where(x => x.Status == filter);
+               return PageAsync(query.OrderByDescending(x => x.EmpLvSdate).ThenBy(x => x.EmpCode), page, pageSize);
+          }
+
           public async Task<PagedResultDto<EmployeeLeaveResponseDto>> GetLeavesForEmployeeAsync(string empCode, int page = 1, int pageSize = 10)
           {
                var query = _dbSet
@@ -49,39 +61,10 @@ namespace SecurHR.Services.Implementations
 
           public async Task<EmployeeLeaveBalResponseDto> GetLeaveBalanceForEmployeeAsync(string empCode)
           {
-               var balance = await _context.EmployeeLeaveBals
-                   .FirstOrDefaultAsync(b => b.EmpCode == empCode);
-
-               if (balance == null)
-               {
-                    // The row below carries a foreign key to employee_pi, so an
-                    // unknown code has to be reported as such: without this check the
-                    // insert fails on the constraint and the caller only sees
-                    // "An error occurred while saving the entity changes".
-                    var employeeExists = await _context.EmployeePis
-                        .AnyAsync(e => e.EmpCode == empCode);
-
-                    if (!employeeExists)
-                         throw new KeyNotFoundException($"Employé '{empCode}' non trouvé.");
-
-                    // Créer une nouvelle balance
-                    balance = new EmployeeLeaveBal
-                    {
-                         EmpCode = empCode,
-                         EmpLvAlloc = 0,
-                         EmpEffecLv = "Actif",
-                         EmpLvCons = 0,
-                         EmpLvBal = 0,
-                         EmpLeaveStatus = "Actif",
-                         CreatedAt = DateTime.UtcNow,
-                         UpdatedAt = DateTime.UtcNow
-                    };
-
-                    await _context.EmployeeLeaveBals.AddAsync(balance);
-                    await _context.SaveChangesAsync();
-               }
-
-               return _mapper.Map<EmployeeLeaveBalResponseDto>(balance);
+               // Recalculé à la lecture : l'allocation augmente chaque mois.
+               await UpdateLeaveBalanceAsync(empCode);
+               return _mapper.Map<EmployeeLeaveBalResponseDto>(
+                    await _context.EmployeeLeaveBals.FirstAsync(b => b.EmpCode == empCode));
           }
 
           public async Task<bool> RequestLeaveAsync(string empCode, CreateEmployeeLeaveDto leaveDto)
@@ -137,14 +120,21 @@ namespace SecurHR.Services.Implementations
                if (leave.Status != "Soumis")
                     throw new InvalidOperationException("Seul un congé soumis peut être approuvé.");
 
+               // Seuls les congés cumulables puisent dans le solde.
+               if (leave.Leave.LvCumulent > 0)
+               {
+                    await UpdateLeaveBalanceAsync(leave.EmpCode);
+                    var balance = await GetLeaveBalanceForEmployeeAsync(leave.EmpCode);
+                    if (leave.EmpLvDuration > balance.EmpLvBal)
+                         throw new InvalidOperationException($"Solde de congé insuffisant : {balance.EmpLvBal:0.##} jour(s).");
+               }
+
                // Mettre à jour le statut
                leave.Status = "Approuvé";
                leave.UpdatedAt = DateTime.UtcNow;
 
-               // Mettre à jour la balance
-               await UpdateLeaveBalanceAsync(leave.EmpCode);
-
                await _context.SaveChangesAsync();
+               await UpdateLeaveBalanceAsync(leave.EmpCode);
 
                return true;
           }
@@ -190,31 +180,28 @@ namespace SecurHR.Services.Implementations
                return true;
           }
 
+          /// <summary>
+          /// lv_duration / 12 par mois travaillé depuis le dernier anniversaire de
+          /// remise à zéro, qui revient toutes les lv_cumul années.
+          /// </summary>
           public async Task<decimal> CalculateLeaveAllocationAsync(string empCode)
           {
-               var employee = await _context.EmployeePis
-                   .FirstOrDefaultAsync(e => e.EmpCode == empCode);
+               var employee = await _context.EmployeePis.FirstOrDefaultAsync(e => e.EmpCode == empCode)
+                    ?? throw new KeyNotFoundException("Employé non trouvé.");
+               if (employee.EmpStatus == "Inactif") return 0;
 
-               if (employee == null)
-                    throw new KeyNotFoundException("Employé non trouvé.");
+               var types = await _context.Leaves.Where(l => l.LvCumulent > 0).ToListAsync();
+               return Math.Round(types.Sum(l =>
+                    l.LvDuration / 12m * MonthsBetween(PeriodStart(employee.EmpHiringDate, l.LvCumulent), DateTime.Today)), 2);
+          }
 
-               // Calculer les mois travaillés
-               var monthsWorked = (int)Math.Floor((DateTime.UtcNow - employee.EmpHiringDate).Days / 30.4);
+          private static int MonthsBetween(DateTime from, DateTime to) =>
+               Math.Max(0, (to.Year - from.Year) * 12 + to.Month - from.Month - (to.Day < from.Day ? 1 : 0));
 
-               // Allouer les congés pour chaque type
-               var leaves = await _context.Leaves.ToListAsync();
-               var totalAllocation = 0m;
-
-               foreach (var leave in leaves)
-               {
-                    if (leave.LvCumulent > 0)
-                    {
-                         var allocation = await _leaveService.CalculateLeaveAllocationAsync(leave.LvCode, monthsWorked);
-                         totalAllocation += allocation;
-                    }
-               }
-
-               return totalAllocation;
+          private static DateTime PeriodStart(DateTime hired, int cumulativeYears)
+          {
+               var years = MonthsBetween(hired, DateTime.Today) / 12;
+               return hired.Date.AddYears(years / cumulativeYears * cumulativeYears);
           }
 
           public async Task<bool> UpdateLeaveBalanceAsync(string empCode)
@@ -244,17 +231,32 @@ namespace SecurHR.Services.Implementations
                     await _context.EmployeeLeaveBals.AddAsync(balance);
                }
 
-               // Calculer l'allocation
+               // Un congé approuvé dont la date de fin est passée a été pris.
+               await _dbSet.Where(l => l.EmpCode == empCode && l.Status == "Approuvé" && l.EmpLvEdate < DateTime.Today)
+                    .ExecuteUpdateAsync(l => l.SetProperty(x => x.Status, "Pris"));
+
+               var employee = await _context.EmployeePis.FirstAsync(e => e.EmpCode == empCode);
                var allocation = await CalculateLeaveAllocationAsync(empCode);
+
+               var taken = 0;
+               var resetRecently = false;
+               foreach (var type in await _context.Leaves.Where(l => l.LvCumulent > 0).ToListAsync())
+               {
+                    var start = PeriodStart(employee.EmpHiringDate, type.LvCumulent);
+                    resetRecently |= start > employee.EmpHiringDate.Date && (DateTime.Today - start).Days < 30;
+                    taken += await _dbSet
+                         .Where(l => l.EmpCode == empCode && l.LeaveCode == type.LvCode && l.EmpLvSdate >= start &&
+                                     (l.Status == "Approuvé" || l.Status == "Pris"))
+                         .SumAsync(l => l.EmpLvDuration);
+               }
+
+               var active = employee.EmpStatus != "Inactif";
+               balance.EmpLeaveStatus = active ? "Actif" : "Inactif";
+               // Inactif pendant les 30 jours qui suivent l'anniversaire de remise à zéro.
+               balance.EmpEffecLv = active && !resetRecently ? "Actif" : "Inactif";
                balance.EmpLvAlloc = allocation;
-
-               // Calculer les congés pris
-               var leavesTaken = await _dbSet
-                   .Where(l => l.EmpCode == empCode && (l.Status == "Approuvé" || l.Status == "Pris"))
-                   .SumAsync(l => l.EmpLvDuration);
-
-               balance.EmpLvCons = leavesTaken;
-               balance.EmpLvBal = allocation - leavesTaken;
+               balance.EmpLvCons = active ? taken : 0;
+               balance.EmpLvBal = balance.EmpLvAlloc - balance.EmpLvCons;
                balance.UpdatedAt = DateTime.UtcNow;
 
                await _context.SaveChangesAsync();
@@ -289,45 +291,45 @@ namespace SecurHR.Services.Implementations
           public async Task<int> GetEmployeesOnLeaveAsync(DateTime date)
           {
                var count = await _dbSet
-                   .CountAsync(l => l.EmpLvSdate <= date && l.EmpLvEdate >= date && l.Status == "Approuvé");
+                   .CountAsync(l => l.EmpLvSdate <= date && l.EmpLvEdate >= date && (l.Status == "Approuvé" || l.Status == "Pris"));
 
                return count;
           }
 
           protected override async Task BeforeCreateAsync(EmployeeLeave entity, CreateEmployeeLeaveDto createDto)
           {
-               // Vérifier les dates
-               if (entity.EmpLvSdate >= entity.EmpLvEdate)
-                    throw new InvalidOperationException("La date de début doit être antérieure à la date de fin.");
+               if (!await _context.EmployeePis.AnyAsync(e => e.EmpCode == entity.EmpCode && e.EmpStatus == "Actif"))
+                    throw new KeyNotFoundException("Employé non trouvé ou inactif.");
+               if (!await _context.Leaves.AnyAsync(l => l.LvCode == entity.LeaveCode))
+                    throw new KeyNotFoundException("Type de congé non trouvé.");
 
-               // Calculer la durée (EmpLvDuration n'est pas fourni par le DTO de création,
-               // seule RequestLeaveAsync le faisait jusqu'ici ; la route CRUD standard
-               // (POST /EmployeeLeave) doit aussi le calculer).
-               entity.EmpLvDuration = (entity.EmpLvEdate - entity.EmpLvSdate).Days + 1;
+               entity.Status = "Soumis";
+               await CheckPeriodAsync(entity);
+          }
 
-               // Vérifier les conflits avec d'autres congés
-               var conflict = await _dbSet
-                   .AnyAsync(l => l.EmpCode == entity.EmpCode &&
-                                  l.Status != "Rejeté" &&
-                                  ((l.EmpLvSdate <= entity.EmpLvEdate && l.EmpLvEdate >= entity.EmpLvSdate)));
+          private async Task CheckPeriodAsync(EmployeeLeave entity)
+          {
+               if (entity.EmpLvSdate.Date > entity.EmpLvEdate.Date)
+                    throw new InvalidOperationException("La date de début doit précéder la date de fin.");
 
-               if (conflict)
+               entity.EmpLvDuration = (entity.EmpLvEdate.Date - entity.EmpLvSdate.Date).Days + 1;
+
+               if (await _dbSet.AnyAsync(l => l.EmpLvCode != entity.EmpLvCode && l.EmpCode == entity.EmpCode && l.Status != "Rejeté" &&
+                                              l.EmpLvSdate <= entity.EmpLvEdate && l.EmpLvEdate >= entity.EmpLvSdate))
                     throw new InvalidOperationException("Un congé existe déjà pour cette période.");
           }
 
-          // EmpLvSdate/EmpLvEdate sont ignorés par AutoMapper dans UpdateEmployeeLeaveDto ->
-          // EmployeeLeave (voir MappingProfile) car la conversion Nullable<T> -> T empêche
-          // la condition ForAllMembers de détecter correctement une valeur omise. On les
-          // applique donc ici manuellement, à partir du DTO original (non muté).
-          protected override Task BeforeUpdateAsync(EmployeeLeave entity, UpdateEmployeeLeaveDto updateDto)
+          // Les dates sont appliquées à la main : AutoMapper ne distingue pas une date
+          // omise d'une date vide. Le statut se change par Approuve / Rejette.
+          protected override async Task BeforeUpdateAsync(EmployeeLeave entity, UpdateEmployeeLeaveDto updateDto)
           {
-               if (updateDto.EmpLvSdate.HasValue)
-                    entity.EmpLvSdate = updateDto.EmpLvSdate.Value;
+               entity.Status = _context.Entry(entity).OriginalValues.GetValue<string>(nameof(entity.Status));
+               if (entity.Status != "Soumis")
+                    throw new InvalidOperationException("Seul un congé soumis peut être modifié.");
 
-               if (updateDto.EmpLvEdate.HasValue)
-                    entity.EmpLvEdate = updateDto.EmpLvEdate.Value;
-
-               return Task.CompletedTask;
+               if (updateDto.EmpLvSdate.HasValue) entity.EmpLvSdate = updateDto.EmpLvSdate.Value;
+               if (updateDto.EmpLvEdate.HasValue) entity.EmpLvEdate = updateDto.EmpLvEdate.Value;
+               await CheckPeriodAsync(entity);
           }
      }
 }

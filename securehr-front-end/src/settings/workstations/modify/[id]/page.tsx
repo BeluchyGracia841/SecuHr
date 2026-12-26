@@ -11,7 +11,8 @@ import { Loader2 } from "lucide-react"
 import {
   getWorkStationById,
   updateWorkStation,
-  getWorkStationEmployeeCount,
+  getWorkStationEmployees,
+  type StationEmployee,
   type WorkStation,
 } from "@/service/workstation-service"
 import { getApiErrorMessage } from "@/lib/api-error"
@@ -47,7 +48,7 @@ export default function ModifyWorkStationPage() {
   const [apiError, setApiError] = useState<string | null>(null)
   const [station, setStation] = useState<WorkStation | null>(null)
   const [formData, setFormData] = useState<EditableFields>(emptyForm)
-  const [employeeCount, setEmployeeCount] = useState<number | null>(null)
+  const [assigned, setAssigned] = useState<StationEmployee[] | null>(null)
 
   useEffect(() => {
     if (!stationId) return
@@ -70,10 +71,10 @@ export default function ModifyWorkStationPage() {
         })
         // Pas d'endpoint pour lister les employés d'un poste, seulement leur nombre.
         try {
-          const count = await getWorkStationEmployeeCount(stationId)
-          if (!cancelled) setEmployeeCount(count)
+          const employees = await getWorkStationEmployees(stationId)
+          if (!cancelled) setAssigned(employees)
         } catch {
-          if (!cancelled) setEmployeeCount(null)
+          if (!cancelled) setAssigned(null)
         }
       } catch (err) {
         if (!cancelled) {
@@ -167,7 +168,7 @@ export default function ModifyWorkStationPage() {
       <main className="container mx-auto px-6 py-8  flex items-center justify-center">
         <div className="bg-white rounded-lg shadow max-w-4xl w-full">
           <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
               <h2 className="text-xl font-semibold text-[#111827]">{t("Détails du Poste de Travail")}</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
@@ -287,7 +288,7 @@ export default function ModifyWorkStationPage() {
 
               <hr className="my-4" />
 
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex flex-wrap gap-3 justify-between items-center mb-4">
                 <h3 className="text-sm font-semibold text-[#111827]">{t("Adresse du Poste")}</h3>
                 <Link to={`/settings/workstations/modify/${stationId ?? ""}/adddress`}>
                   <Button variant="outline" className="text-[#111827] border-[#111827] bg-transparent">
@@ -303,13 +304,20 @@ export default function ModifyWorkStationPage() {
 
               <h3 className="text-sm font-semibold text-[#111827]">{t("Agents et Employés Assignés")}</h3>
               <p className="text-sm text-gray-600">
-                {employeeCount !== null
-                  ? t("{{count}} employé(s) affecté(s) à ce poste.", { count: employeeCount })
+                {assigned !== null
+                  ? t("{{count}} employé(s) affecté(s) à ce poste.", { count: assigned.length })
                   : t("Nombre d'employés affectés indisponible.")}
               </p>
-              {/* TODO: le backend n'expose pas encore de liste des employés affectés à un
-                  poste (GET /Station/{code}/employee-count ne renvoie qu'un total). Quand un
-                  endpoint de liste existera, remplacer ce bloc par un vrai tableau. */}
+              {assigned && assigned.length > 0 && (
+                <ul className="mt-2 divide-y text-sm text-[#111827]">
+                  {assigned.map((a) => (
+                    <li key={a.assCode} className="flex justify-between py-2">
+                      <Link to={`/hr/employees/${a.empCode}`} className="hover:underline">{a.employeeName}</Link>
+                      <span className="text-gray-500">{a.empCode}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 

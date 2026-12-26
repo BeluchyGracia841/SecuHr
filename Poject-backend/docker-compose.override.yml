@@ -17,7 +17,20 @@ services:
       retries: 10
 
   secuhr.api:
+    # L'API met la base à jour en démarrant : il faut que celle-ci réponde déjà.
+    depends_on:
+      sqlserver:
+        condition: service_healthy
     environment:
+      - MIGRER_AU_DEMARRAGE=true
+      # Vide, l'API refuse de démarrer et le dit : voir .env.example. Le script
+      # demarrer.cmd en génère un.
+      - Jwt__Secret=${SECUHR_JWT_SECRET:-}
+      # Adresse du front, pour les liens d'invitation.
+      - AppUrl=http://localhost:5173
+      # Premier compte, créé seulement si la base n'en a aucun.
+      - Bootstrap__AdminUsername=${SECUHR_ADMIN_USER:-admin}
+      - Bootstrap__AdminPassword=${SECUHR_ADMIN_PASSWORD:-Admin123!}
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=SecuHR;User Id=sa;Password=${SECUHR_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False

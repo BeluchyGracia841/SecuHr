@@ -215,7 +215,7 @@ export default function ReferenceListPage() {
 
             {/* GROUP 1 */}
 
-            <div className="grid grid-cols-5 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
 
               <Select value={filter1.field} onValueChange={(v) => updateFilter1({ field: v as SearchField })}>
                 <SelectTrigger>
@@ -282,7 +282,7 @@ export default function ReferenceListPage() {
 
             {/* GROUP 2 */}
 
-            <div className="grid grid-cols-5 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
 
               <Select value={filter2.field} onValueChange={(v) => updateFilter2({ field: v as SearchField })}>
                 <SelectTrigger>

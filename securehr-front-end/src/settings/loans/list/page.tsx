@@ -49,7 +49,7 @@ export default function LoansListPage() {
       <main className="container mx-auto px-6 py-8">
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-3 items-center justify-between">
               <CardTitle className="text-2xl font-bold text-[#111827]">
                 {t("Liste des Prêts et Avances sur Salaire")}
               </CardTitle>

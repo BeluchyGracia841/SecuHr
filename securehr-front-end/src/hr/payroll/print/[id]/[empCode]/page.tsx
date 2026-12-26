@@ -2,8 +2,19 @@ import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Printer, ArrowLeft, Download } from "lucide-react"
-import type { EmployeePayroll } from "@/types/payroll"
+import type { EmployeePayroll, PayrollLine } from "@/types/payroll"
 import { payrollService } from "@/service/payroll-service"
+
+const EARNINGS: PayrollLine["kind"][] = ["HeureSup", "Bénéfice"]
+
+function DetailRow({ line, sign }: { line: PayrollLine; sign: "" | "-" }) {
+  return (
+    <tr className="border-b border-gray-200 text-sm text-gray-700">
+      <td className="py-2 pl-8 pr-3">{line.label}{line.quantity ? ` (${line.quantity.toLocaleString("fr-FR")} h)` : ""}</td>
+      <td className="py-2 pr-3 text-right">{sign}{line.amount.toLocaleString("fr-FR")}</td>
+    </tr>
+  )
+}
 
 export default function EmployeePayrollSlipPrintPage() {
   const navigate = useNavigate()
@@ -119,21 +130,29 @@ export default function EmployeePayrollSlipPrintPage() {
                 <tr className="border-b border-gray-300 bg-gray-50">
                   <td className="p-3 font-medium">Salaire Brut</td>
                   <td className="p-3 text-right font-bold">
-                    {employeePayroll.empyr_gsalary.toLocaleString("fr-FR")} €
+                    {employeePayroll.empyr_gsalary.toLocaleString("fr-FR")}
                   </td>
                 </tr>
+
+                {(employeePayroll.lines ?? []).filter((l) => EARNINGS.includes(l.kind)).map((line) => (
+                  <DetailRow key={`${line.kind}-${line.reference}`} line={line} sign="" />
+                ))}
 
                 <tr className="bg-amber-50 border-t-2 border-b border-amber-200">
                   <td className="p-3 font-medium text-amber-900">Autres Revenus</td>
                   <td className="p-3 text-right font-bold text-amber-900">
-                    {employeePayroll.empyr_othearnings.toLocaleString("fr-FR")} €
+                    {employeePayroll.empyr_othearnings.toLocaleString("fr-FR")}
                   </td>
                 </tr>
+
+                {(employeePayroll.lines ?? []).filter((l) => !EARNINGS.includes(l.kind)).map((line) => (
+                  <DetailRow key={`${line.kind}-${line.reference}`} line={line} sign="-" />
+                ))}
 
                 <tr className="bg-red-50 border-t-2 border-b border-red-200">
                   <td className="p-3 font-medium text-red-900">Total Prélèvements</td>
                   <td className="p-3 text-right font-bold text-red-900">
-                    -{employeePayroll.empyr_allwithdraws.toLocaleString("fr-FR")} €
+                    -{employeePayroll.empyr_allwithdraws.toLocaleString("fr-FR")}
                   </td>
                 </tr>
 
@@ -141,7 +160,7 @@ export default function EmployeePayrollSlipPrintPage() {
                   <tr className="border-b border-gray-300">
                     <td className="p-3">Arriérés Payés</td>
                     <td className="p-3 text-right">
-                      {employeePayroll.empyr_backlog.toLocaleString("fr-FR")} €
+                      {employeePayroll.empyr_backlog.toLocaleString("fr-FR")}
                     </td>
                   </tr>
                 )}
@@ -149,7 +168,7 @@ export default function EmployeePayrollSlipPrintPage() {
                 <tr className="bg-green-50 border-t-2 border-b-2 border-green-600">
                   <td className="p-3 font-bold text-green-900">SALAIRE NET À PAYER</td>
                   <td className="p-3 text-right font-bold text-lg text-green-900">
-                    {employeePayroll.empyr_nsalary.toLocaleString("fr-FR")} €
+                    {employeePayroll.empyr_nsalary.toLocaleString("fr-FR")}
                   </td>
                 </tr>
               </tbody>
@@ -161,19 +180,19 @@ export default function EmployeePayrollSlipPrintPage() {
             <div className="p-4 bg-amber-50 rounded border border-amber-200">
               <p className="text-sm text-amber-600">Salaire Brut</p>
               <p className="text-2xl font-bold text-amber-900">
-                {employeePayroll.empyr_gsalary.toLocaleString("fr-FR")} €
+                {employeePayroll.empyr_gsalary.toLocaleString("fr-FR")}
               </p>
             </div>
             <div className="p-4 bg-red-50 rounded border border-red-200">
               <p className="text-sm text-red-600">Prélèvements</p>
               <p className="text-2xl font-bold text-red-900">
-                {employeePayroll.empyr_allwithdraws.toLocaleString("fr-FR")} €
+                {employeePayroll.empyr_allwithdraws.toLocaleString("fr-FR")}
               </p>
             </div>
             <div className="p-4 bg-green-50 rounded border border-green-200">
               <p className="text-sm text-green-600">Salaire Net</p>
               <p className="text-2xl font-bold text-green-900">
-                {employeePayroll.empyr_nsalary.toLocaleString("fr-FR")} €
+                {employeePayroll.empyr_nsalary.toLocaleString("fr-FR")}
               </p>
             </div>
           </div>

@@ -119,10 +119,7 @@ export const connectToBranch = async (id: number): Promise<void> => {
   localStorage.setItem("activeBranchId", id.toString());
 };
 
-// --- Compatibilité avec les composants existants (dashboard) ---
-// Forme attendue par le tableau de bord (src/page/hrdashboard-page.tsx).
-// Les métriques agrégées (postes actifs, présences, prêts...) n'ont pas encore
-// d'endpoint backend dédié : elles sont à 0 en attendant leur implémentation.
+// Chiffres du jour par branche, pour le tableau de bord.
 export interface BranchDashboardData {
   id: number;
   name: string;
@@ -131,29 +128,13 @@ export interface BranchDashboardData {
   activePosts: number;
   employeesOnLeave: number;
   loansAmount: number;
-  advancesAmount: number;
   presentToday: number;
   activeSanctions: number;
   leaveRequests: number;
 }
 
-// GET pour le dashboard — pas d'endpoint dédié côté backend,
-// on réutilise la liste standard en complétant avec des valeurs à 0.
-export const getBranchesForDashboard = async (): Promise<
-  BranchDashboardData[]
-> => {
-  const branches = await getBranches();
-  return branches.map((b) => ({
-    id: b.branchId,
-    name: b.branchName,
-    location: b.branchAddress,
-    employees: 0,
-    activePosts: 0,
-    employeesOnLeave: 0,
-    loansAmount: 0,
-    advancesAmount: 0,
-    presentToday: 0,
-    activeSanctions: 0,
-    leaveRequests: 0,
-  }));
+// GET /api/Branch/dashboard
+export const getBranchesForDashboard = async (): Promise<BranchDashboardData[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<BranchDashboardData[]>>(`${API_BASE}/dashboard`);
+  return data.data;
 };

@@ -1,4 +1,4 @@
-import axiosInstance from "@/api/axiosInstance";
+import axiosInstance, { BRANCH_KEY } from "@/api/axiosInstance";
 
 // Forme exacte renvoyée par le backend (UserResponseDto - SecuHR.Core/DTos/Responses)
 export interface AuthUser {
@@ -27,6 +27,16 @@ interface LoginResponseData {
   token: string;
 }
 
+const openSession = ({ user, token }: LoginResponseData): AuthUser => {
+  localStorage.setItem("authToken", token);
+  localStorage.setItem("isAuthenticated", "true");
+  localStorage.setItem("userEmail", user.email);
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  // The branch another account was looking at does not carry over.
+  localStorage.removeItem(BRANCH_KEY);
+  return user;
+};
+
 export const authService = {
   // POST /api/Auth/login
   login: async (username: string, password: string): Promise<AuthUser> => {
@@ -38,38 +48,46 @@ export const authService = {
       },
     );
 
-    const { user, token } = data.data;
-    localStorage.setItem("authToken", token);
-    localStorage.setItem("isAuthenticated", "true");
-    localStorage.setItem("userEmail", user.email);
-    localStorage.setItem("currentUser", JSON.stringify(user));
-
-    return user;
+    return openSession(data.data);
   },
 
-  // POST /api/Auth/forgot-password
-  forgotPassword: async (email: string): Promise<string> => {
-    const { data } = await axiosInstance.post<
-      ApiResponse<{ resetCode: string }>
-    >("/Auth/forgot-password", { email });
-    return data.data.resetCode;
+  // POST /api/Auth/forgot-password : le code part par email, jamais dans la réponse.
+  forgotPassword: async (email: string): Promise<void> => {
+    await axiosInstance.post("/Auth/forgot-password", { email });
+  },
+
+  // POST /api/Auth/verify-code : le code reçu par email ouvre la session.
+  loginWithCode: async (email: string, code: string): Promise<AuthUser> => {
+    const { data } = await axiosInstance.post<ApiResponse<LoginResponseData>>(
+      "/Auth/verify-code",
+      { email, code },
+    );
+    return openSession(data.data);
   },
 
   // POST /api/Auth/reset-password
-  resetPassword: async (
-    email: string,
-    code: string,
-    newPassword: string,
-  ): Promise<boolean> => {
-    const { data } = await axiosInstance.post<ApiResponse<boolean>>(
-      "/Auth/reset-password",
-      {
-        email,
-        code,
-        newPassword,
-      },
+  resetPassword: async (email: string, code: string, newPassword: string): Promise<void> => {
+    await axiosInstance.post("/Auth/reset-password", {
+      email,
+      resetCode: code,
+      newPassword,
+      confirmPassword: newPassword,
+    });
+  },
+
+  // GET /api/User/invitation/{code}/validate
+  checkInvitation: async (code: number, token: string): Promise<boolean> => {
+    if (!code || !token) return false;
+    const { data } = await axiosInstance.get<ApiResponse<boolean>>(
+      `/User/invitation/${code}/validate`,
+      { params: { token } },
     );
-    return data.success;
+    return data.data;
+  },
+
+  // POST /api/Auth/register
+  register: async (code: number, token: string, username: string, password: string): Promise<void> => {
+    await axiosInstance.post("/Auth/register", { username, passcode: password, codeInvint: code, token });
   },
 
   // POST /api/Auth/logout
@@ -81,6 +99,7 @@ export const authService = {
       localStorage.removeItem("isAuthenticated");
       localStorage.removeItem("userEmail");
       localStorage.removeItem("currentUser");
+      localStorage.removeItem(BRANCH_KEY);
     }
   },
 

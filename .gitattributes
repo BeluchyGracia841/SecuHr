@@ -2,3 +2,5 @@
 # checkout sous Windows : avec des CRLF, Git Bash echoue sur "$'\r': command
 # not found" des la premiere ligne.
 *.sh text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

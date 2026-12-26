@@ -152,45 +152,34 @@ namespace SecurHR.Services.Implementations
 
           protected override async Task AfterCreateAsync(StockEntry entity, CreateStockEntryDto createDto)
           {
-               // Mettre à jour le stock_log
-               var stockLog = await _context.StockLogs
-                   .FirstOrDefaultAsync(sl => sl.StkCategory == entity.SteCategory &&
-                                             sl.StkDescription == entity.SteName);
-
-               if (stockLog != null)
-               {
-                    // Mettre à jour l'entrée existante
-                    stockLog.StkIn += entity.SteQty;
-                    stockLog.StkBal = stockLog.StkInit + stockLog.StkIn - stockLog.StkOut;
-                    stockLog.UpdatedAt = DateTime.UtcNow;
-               }
-               else
-               {
-                    // Créer une nouvelle entrée
-                    stockLog = new StockLog
-                    {
-                         StkDate = DateTime.UtcNow,
-                         StkCategory = entity.SteCategory,
-                         StkDescription = entity.SteName,
-                         StkInit = 0,
-                         StkIn = entity.SteQty,
-                         StkOut = 0,
-                         StkBal = entity.SteQty,
-                         BranchId = entity.BranchId,
-                         CreatedAt = DateTime.UtcNow,
-                         UpdatedAt = DateTime.UtcNow
-                    };
-
-                    await _context.StockLogs.AddAsync(stockLog);
-               }
-
                // Receiving an item records the condition it arrived in, so the item
-               // itself carries that condition from now on. Stock-outs read it back
-               // (StockOutService.ResolveItemConditionAsync), which keeps the running
-               // balance in status_sum on a single condition line per item.
+               // itself carries that condition from now on.
                await AlignItemConditionAsync(entity);
-
                await _context.SaveChangesAsync();
+          }
+
+          public override Task<PagedResultDto<StockEntryResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, string search = "", string filter = "") =>
+               PageAsync(_dbSet.Where(s => (search == "" || s.SteName.Contains(search) || s.SteSerie!.Contains(search)) &&
+                                           (filter == "" || s.SteCategory == filter))
+                    .OrderByDescending(s => s.SteDate).ThenByDescending(s => s.SteCode), page, pageSize);
+
+          protected override async Task BeforeUpdateAsync(StockEntry entity, UpdateStockEntryDto dto)
+          {
+               if (dto.SteDate.HasValue) entity.SteDate = dto.SteDate.Value;
+               if (dto.SteQty.HasValue)
+               {
+                    if (dto.SteQty <= 0)
+                         throw new InvalidOperationException("La quantité doit être supérieure à zéro.");
+                    if (!string.IsNullOrEmpty(entity.SteSerie) && dto.SteQty != 1)
+                         throw new InvalidOperationException("Un article à numéro de série compte pour un.");
+                    entity.SteQty = dto.SteQty.Value;
+               }
+               // Le nom et l'état identifient la ligne de solde : l'état se change par
+               // « Changer l'état », qui déplace la quantité d'un état à l'autre.
+               var original = _context.Entry(entity).OriginalValues;
+               entity.SteName = original.GetValue<string>(nameof(entity.SteName));
+               entity.SteCondition = original.GetValue<string>(nameof(entity.SteCondition));
+               await Task.CompletedTask;
           }
 
           private async Task AlignItemConditionAsync(StockEntry entity)

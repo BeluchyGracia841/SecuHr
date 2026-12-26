@@ -1,122 +1,91 @@
-"use client"
+import { useEffect, useState } from "react"
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
+import { AuthCard } from "@/auth/auth-card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { getApiErrorMessage } from "@/lib/api-error"
+import { authService } from "@/service/auth-service"
 
-import { useState, useEffect, useRef } from "react"
-import { useNavigate } from "react-router-dom"
-import { Button } from "../components/ui/button"
-import { Input } from "../components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
-import { Mail, Timer } from "lucide-react"
+const LIFETIME = 300
 
+/** Signs in with the code received by email, or uses it to set a new password. */
 export default function VerifyCodePage() {
-  const [code, setCode] = useState(["", "", "", "", "", ""])
-  const [timeLeft, setTimeLeft] = useState(300)
-  const [isLoading, setIsLoading] = useState(false)
+  const { t } = useTranslation(["modules", "common"])
   const navigate = useNavigate()
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([])
+  const email = (useLocation().state as { email?: string } | null)?.email
+  const [left, setLeft] = useState(LIFETIME)
+  const [code, setCode] = useState("")
+  const [change, setChange] = useState(false)
+  const [password, setPassword] = useState("")
+  const [confirm, setConfirm] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (timeLeft > 0) {
-      const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000)
-      return () => clearTimeout(timer)
-    } else {
-      navigate("/auth/error?type=expired")
-    }
-  }, [timeLeft, navigate])
+    const end = Date.now() + LIFETIME * 1000
+    const timer = setInterval(() => setLeft(Math.max(0, Math.round((end - Date.now()) / 1000))), 1000)
+    return () => clearInterval(timer)
+  }, [])
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
+  if (!email) return <Navigate to="/auth/recovery" replace />
 
-  const handleInputChange = (index: number, value: string) => {
-    if (value.length > 1) return
-    if (value && !/^\d$/.test(value)) return
-
-    const newCode = [...code]
-    newCode[index] = value
-    setCode(newCode)
-
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus()
-    }
-  }
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !code[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus()
-    }
-  }
-
-  const isFormValid = code.every((digit) => digit !== "")
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!isFormValid) return
-
-    setIsLoading(true)
-    const enteredCode = code.join("")
-
-    // The API exposes no "verify code only" endpoint: the reset code is checked by
-    // POST /Auth/reset-password, which also requires the new password. This screen
-    // therefore only collects the code and hands it to the next step of the flow,
-    // which still has to be built (see recovery flow TODO).
-    navigate(`/auth/recovery?code=${encodeURIComponent(enteredCode)}`)
-    setIsLoading(false)
+    if (change && password !== confirm) return setError(t("Les deux mots de passe sont différents."))
+    setBusy(true)
+    setError(null)
+    try {
+      if (change) {
+        await authService.resetPassword(email, code, password)
+        navigate("/auth/login")
+      } else {
+        await authService.loginWithCode(email, code)
+        navigate("/dashboard")
+      }
+    } catch (err) {
+      setError(getApiErrorMessage(err, t("Code incorrect ou expiré.")))
+      setBusy(false)
+    }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--color-primary-bg)] p-4">
-      <Card className="w-full max-w-md bg-[var(--color-light-bg)] text-[var(--color-text)] shadow-lg">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            <Mail className="h-12 w-12 text-[var(--color-accent)]" />
-          </div>
-          <CardTitle className="text-xl font-bold">Code de vérification</CardTitle>
-          <CardDescription className="text-gray-500">
-            Saisissez le code à 6 chiffres envoyé par email
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <div className="flex items-center justify-center mb-6 text-sm text-gray-600">
-            <Timer className="h-4 w-4 mr-2 text-[var(--color-accent)]" />
-            <span>Temps restant: {formatTime(timeLeft)}</span>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex justify-center gap-3">
-              {code.map((digit, index) => (
-                <Input
-                  key={index}
-                  ref={(el) => {
-                    inputRefs.current[index] = el
-                  }}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleInputChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-12 h-12 text-center text-lg font-bold rounded-lg border border-gray-300 focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]"
-                />
-              ))}
+    <AuthCard title={t("Code de vérification")} description={t("Si {{email}} correspond à un compte actif, un code à 6 chiffres vient d'y être envoyé.", { email })}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-center text-sm text-gray-600">
+          {left > 0
+            ? t("Temps restant : {{time}}", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` })
+            : t("Ce code a expiré. Demandez-en un nouveau.")}
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="code">{t("Code à 6 chiffres")}</Label>
+          <Input id="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required
+            className="text-center text-lg font-bold tracking-[0.5em]" value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={change} onChange={(e) => setChange(e.target.checked)} />
+          {t("Choisir un nouveau mot de passe")}
+        </label>
+        {change && (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor="password">{t("Nouveau mot de passe")}</Label>
+              <Input id="password" type="password" required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-
-            <Button
-              type="submit"
-              className="w-full bg-[var(--color-accent)] hover:bg-orange-500 text-white font-semibold"
-              disabled={!isFormValid || isLoading}
-            >
-              {isLoading ? "Vérification..." : "Connectez-vous"}
-            </Button>
-          </form>
-
-          <div className="mt-4 text-center text-sm text-gray-500">
-            Code à usage unique valable 5 minutes
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirm">{t("Confirmez le mot de passe")}</Label>
+              <Input id="confirm" type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            </div>
+          </>
+        )}
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <Button type="submit" className="w-full" disabled={busy || left === 0 || code.length !== 6}>
+          {busy ? t("Vérification...") : change ? t("Changer le mot de passe") : t("Se connecter")}
+        </Button>
+        <p className="text-center text-sm"><Link to="/auth/recovery" className="text-[#ff6600] underline">{t("Demander un nouveau code")}</Link></p>
+      </form>
+    </AuthCard>
   )
 }

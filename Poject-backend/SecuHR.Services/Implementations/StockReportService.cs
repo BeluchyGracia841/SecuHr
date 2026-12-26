@@ -22,232 +22,86 @@ namespace SecurHR.Services.Implementations
                _mapper = mapper;
           }
 
-          public async Task<StockReportResponseDto> GenerateBalanceReportAsync(DateTime? asOfDate = null)
-          {
-               var date = asOfDate ?? DateTime.UtcNow;
+          private static readonly string[] AllCategories = ["Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels"];
 
-               var report = new StockReportResponseDto
+          public Task<StockReportResponseDto> GenerateBalanceReportAsync(DateTime? asOfDate = null) =>
+               BalanceAsync(AllCategories, asOfDate);
+
+          public Task<StockReportResponseDto> GenerateCategoryReportAsync(string category, DateTime? asOfDate = null) =>
+               BalanceAsync([category], asOfDate);
+
+          // Une date sans heure vaut pour toute la journée.
+          private static DateTime EndOf(DateTime date) => date.TimeOfDay == TimeSpan.Zero ? date.AddDays(1).AddTicks(-1) : date;
+
+          private async Task<StockReportResponseDto> BalanceAsync(string[] categories, DateTime? asOfDate)
+          {
+               var date = EndOf(asOfDate ?? DateTime.UtcNow);
+               var lines = await _context.StatusSums
+                    .Where(s => categories.Contains(s.SmCategory) && s.SmDate <= date)
+                    .GroupBy(s => new { s.SmCategory, s.SmDescription, s.SmCondition })
+                    .Select(g => new { g.Key.SmCategory, g.Key.SmDescription, g.Key.SmCondition, Quantity = g.Sum(x => x.SmIn - x.SmOut) })
+                    .ToListAsync();
+
+               return new StockReportResponseDto
                {
                     ReportType = "Balance",
                     StartDate = date,
                     EndDate = date,
-                    Categories = new List<StockCategoryReportDto>()
-               };
-
-               var categories = new[] { "Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels" };
-
-               foreach (var category in categories)
-               {
-                    var categoryReport = new StockCategoryReportDto
+                    Categories = categories.Select(category => new StockCategoryReportDto
                     {
                          Category = category,
-                         Items = new List<StockItemReportDto>()
-                    };
-
-                    // Récupérer les derniers statuts pour chaque article
-                    var items = await _context.StatusSums
-                        .Where(s => s.SmCategory == category && s.SmDate <= date)
-                        .GroupBy(s => s.SmDescription)
-                        .Select(g => new
-                        {
-                             Description = g.Key,
-                             LatestEntry = g.OrderByDescending(x => x.SmDate).FirstOrDefault()
-                        })
-                        .ToListAsync();
-
-                    foreach (var item in items)
-                    {
-                         if (item.LatestEntry != null)
-                         {
-                              // Récupérer toutes les conditions pour cet article
-                              var conditions = await _context.StatusSums
-                                  .Where(s => s.SmDescription == item.Description &&
-                                             s.SmCategory == category &&
-                                             s.SmDate <= date)
-                                  .GroupBy(s => s.SmCondition)
-                                  .Select(g => new
-                                  {
-                                       Condition = g.Key,
-                                       Balance = g.OrderByDescending(x => x.SmDate).FirstOrDefault().SmBalance
-                                  })
-                                  .ToListAsync();
-
-                              var stockItem = new StockItemReportDto
+                         Items = lines.Where(l => l.SmCategory == category).GroupBy(l => l.SmDescription).OrderBy(g => g.Key)
+                              .Select(g =>
                               {
-                                   Description = item.Description,
-                                   TotalStock = 0,
-                                   Acceptable = 0,
-                                   Bon = 0,
-                                   Excellent = 0,
-                                   Endommage = 0
-                              };
-
-                              foreach (var cond in conditions)
-                              {
-                                   switch (cond.Condition)
+                                   int Of(string condition) => g.Where(x => x.SmCondition == condition).Sum(x => x.Quantity);
+                                   return new StockItemReportDto
                                    {
-                                        case "Acceptable":
-                                             stockItem.Acceptable = cond.Balance;
-                                             break;
-                                        case "Bon":
-                                             stockItem.Bon = cond.Balance;
-                                             break;
-                                        case "Excellent":
-                                             stockItem.Excellent = cond.Balance;
-                                             break;
-                                        case "Endommagé":
-                                             stockItem.Endommage = cond.Balance;
-                                             break;
-                                   }
-                                   stockItem.TotalStock += cond.Balance;
-                              }
-
-                              categoryReport.Items.Add(stockItem);
-                         }
-                    }
-
-                    report.Categories.Add(categoryReport);
-               }
-
-               return report;
+                                        Description = g.Key,
+                                        TotalStock = g.Sum(x => x.Quantity),
+                                        Acceptable = Of("Acceptable"),
+                                        Bon = Of("Bon"),
+                                        Excellent = Of("Excellent"),
+                                        Endommage = Of("Endommagé")
+                                   };
+                              }).ToList()
+                    }).ToList()
+               };
           }
 
           public async Task<StockReportResponseDto> GenerateMovementReportAsync(DateTime startDate, DateTime endDate)
           {
-               var report = new StockReportResponseDto
+               var end = EndOf(endDate);
+               var lines = await _context.StockLogs
+                    .Where(s => s.StkDate <= end)
+                    .GroupBy(s => new { s.StkCategory, s.StkDescription })
+                    .Select(g => new
+                    {
+                         g.Key.StkCategory,
+                         g.Key.StkDescription,
+                         Before = g.Sum(x => x.StkDate < startDate ? x.StkIn - x.StkOut : 0),
+                         In = g.Sum(x => x.StkDate >= startDate ? x.StkIn : 0),
+                         Out = g.Sum(x => x.StkDate >= startDate ? x.StkOut : 0)
+                    }).ToListAsync();
+
+               return new StockReportResponseDto
                {
                     ReportType = "Mouvement",
                     StartDate = startDate,
-                    EndDate = endDate,
-                    Categories = new List<StockCategoryReportDto>()
-               };
-
-               var categories = new[] { "Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels" };
-
-               foreach (var category in categories)
-               {
-                    var categoryReport = new StockCategoryReportDto
+                    EndDate = end,
+                    Categories = AllCategories.Select(category => new StockCategoryReportDto
                     {
                          Category = category,
-                         Items = new List<StockItemReportDto>()
-                    };
-
-                    // Récupérer les mouvements pour chaque article
-                    var movements = await _context.StockLogs
-                        .Where(s => s.StkCategory == category &&
-                                   s.StkDate >= startDate &&
-                                   s.StkDate <= endDate)
-                        .GroupBy(s => s.StkDescription)
-                        .Select(g => new
-                        {
-                             Description = g.Key,
-                             StockDebut = g.OrderBy(x => x.StkDate).FirstOrDefault().StkInit,
-                             Entrees = g.Sum(x => x.StkIn),
-                             Sorties = g.Sum(x => x.StkOut),
-                             Balance = g.OrderByDescending(x => x.StkDate).FirstOrDefault().StkBal
-                        })
-                        .ToListAsync();
-
-                    foreach (var movement in movements)
-                    {
-                         categoryReport.Items.Add(new StockItemReportDto
-                         {
-                              Description = movement.Description,
-                              StockDebut = movement.StockDebut,
-                              Entrees = movement.Entrees,
-                              Sorties = movement.Sorties,
-                              Balance = movement.Balance
-                         });
-                    }
-
-                    report.Categories.Add(categoryReport);
-               }
-
-               return report;
-          }
-
-          public async Task<StockReportResponseDto> GenerateCategoryReportAsync(string category, DateTime? asOfDate = null)
-          {
-               var date = asOfDate ?? DateTime.UtcNow;
-
-               var report = new StockReportResponseDto
-               {
-                    ReportType = "Balance",
-                    StartDate = date,
-                    EndDate = date,
-                    Categories = new List<StockCategoryReportDto>()
-               };
-
-               var categoryReport = new StockCategoryReportDto
-               {
-                    Category = category,
-                    Items = new List<StockItemReportDto>()
-               };
-
-               // Récupérer les articles par catégorie
-               var items = await _context.StatusSums
-                   .Where(s => s.SmCategory == category && s.SmDate <= date)
-                   .GroupBy(s => s.SmDescription)
-                   .Select(g => new
-                   {
-                        Description = g.Key,
-                        LatestEntry = g.OrderByDescending(x => x.SmDate).FirstOrDefault()
-                   })
-                   .ToListAsync();
-
-               foreach (var item in items)
-               {
-                    if (item.LatestEntry != null)
-                    {
-                         var conditions = await _context.StatusSums
-                             .Where(s => s.SmDescription == item.Description &&
-                                        s.SmCategory == category &&
-                                        s.SmDate <= date)
-                             .GroupBy(s => s.SmCondition)
-                             .Select(g => new
-                             {
-                                  Condition = g.Key,
-                                  Balance = g.OrderByDescending(x => x.SmDate).FirstOrDefault().SmBalance
-                             })
-                             .ToListAsync();
-
-                         var stockItem = new StockItemReportDto
-                         {
-                              Description = item.Description,
-                              TotalStock = 0,
-                              Acceptable = 0,
-                              Bon = 0,
-                              Excellent = 0,
-                              Endommage = 0
-                         };
-
-                         foreach (var cond in conditions)
-                         {
-                              switch (cond.Condition)
+                         Items = lines.Where(l => l.StkCategory == category).OrderBy(l => l.StkDescription)
+                              .Select(l => new StockItemReportDto
                               {
-                                   case "Acceptable":
-                                        stockItem.Acceptable = cond.Balance;
-                                        break;
-                                   case "Bon":
-                                        stockItem.Bon = cond.Balance;
-                                        break;
-                                   case "Excellent":
-                                        stockItem.Excellent = cond.Balance;
-                                        break;
-                                   case "Endommagé":
-                                        stockItem.Endommage = cond.Balance;
-                                        break;
-                              }
-                              stockItem.TotalStock += cond.Balance;
-                         }
-
-                         categoryReport.Items.Add(stockItem);
-                    }
-               }
-
-               report.Categories.Add(categoryReport);
-
-               return report;
+                                   Description = l.StkDescription,
+                                   StockDebut = l.Before,
+                                   Entrees = l.In,
+                                   Sorties = l.Out,
+                                   Balance = l.Before + l.In - l.Out
+                              }).ToList()
+                    }).ToList()
+               };
           }
 
           public async Task<byte[]> ExportReportToExcelAsync(StockReportResponseDto report)
@@ -290,7 +144,8 @@ namespace SecurHR.Services.Implementations
                     csv.AppendLine();
                }
 
-               return Encoding.UTF8.GetBytes(csv.ToString());
+               // Sans BOM, Excel affiche mal les accents.
+               return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv.ToString())];
           }
 
           public async Task<byte[]> ExportReportToPdfAsync(StockReportResponseDto report)
@@ -388,7 +243,7 @@ namespace SecurHR.Services.Implementations
                     // Compter les articles par catégorie
                     var quantity = await _context.StatusSums
                         .Where(s => s.SmCategory == category && s.SmDate <= date)
-                        .SumAsync(s => s.SmBalance);
+                        .SumAsync(s => s.SmIn - s.SmOut);
                     summary.QuantityByCategory[category] = quantity;
 
                     // Estimer la valeur (pour simplifier, on utilise des valeurs moyennes par défaut)

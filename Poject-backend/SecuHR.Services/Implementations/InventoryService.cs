@@ -35,301 +35,143 @@ namespace SecurHR.Services.Implementations
                // Vérifier si l'article existe déjà en stock
                if (!string.IsNullOrEmpty(stockEntryDto.SteSerie))
                {
-                    var existing = await _context.StockEntries
-                        .FirstOrDefaultAsync(s => s.SteSerie == stockEntryDto.SteSerie &&
-                                                 s.SteCategory == stockEntryDto.SteCategory);
-
-                    if (existing != null)
+                    if (await IsStockAvailableAsync(stockEntryDto.SteCategory, stockEntryDto.SteSerie))
                          throw new InvalidOperationException("Cet article existe déjà en stock.");
                }
 
                var result = await _stockEntryService.CreateAsync(stockEntryDto);
-
-               // Mettre à jour le status_sum
-               await UpdateStatusSumAsync(result);
 
                return result;
           }
 
           public async Task<StockOutResponseDto> IssueStockAsync(CreateStockOutDto stockOutDto)
           {
-               // Vérifier la disponibilité
-               var available = await GetAvailableStockQuantityAsync(
-                   stockOutDto.StoCategory,
-                   stockOutDto.StoDescription);
-
-               if (stockOutDto.StoQty > available)
-                    throw new InvalidOperationException("Stock insuffisant.");
-
                var result = await _stockOutService.CreateAsync(stockOutDto);
-
-               // Mettre à jour le status_sum
-               await UpdateStatusSumAsync(result);
 
                return result;
           }
 
           public async Task<bool> UpdateStockStatusAsync(string category, string serie, string condition, int quantity)
           {
-               // Trouver l'article en stock
-               var stockEntry = await _context.StockEntries
-                   .FirstOrDefaultAsync(s => s.SteCategory == category &&
-                                            s.SteSerie == serie &&
-                                            s.SteStatus == "En stock");
+               if (condition is not ("Acceptable" or "Bon" or "Excellent" or "Endommagé"))
+                    throw new InvalidOperationException("État invalide : Acceptable, Bon, Excellent ou Endommagé.");
 
-               if (stockEntry == null)
-                    return false;
+               string description, from, status;
+               int? branch, munition = null, material = null;
 
-               // Créer un status_log
-               var statusLog = new StatusLog
-               {
-                    SlDate = DateTime.UtcNow,
-                    SlCategory = category,
-                    SlDescription = stockEntry.SteName,
-                    SlSerie = serie,
-                    StlQty = quantity,
-                    SlStatus = "En stock",
-                    SlCondition = condition,
-                    BranchId = stockEntry.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusLogs.AddAsync(statusLog);
-
-               // Mettre à jour la condition de l'article
+               // Pour les munitions et matériels, « serie » porte le code de l'article.
                switch (category)
                {
-                    case "Arme à feu":
-                         var weapon = await _context.Weapons
-                             .FirstOrDefaultAsync(w => w.WpSerie == serie);
-                         if (weapon != null)
-                         {
-                              weapon.WpCondition = condition;
-                              weapon.UpdatedAt = DateTime.UtcNow;
-                         }
+                    case "Arme à feu" when await _context.Weapons.FindAsync(serie) is { } w:
+                         (description, from, status, branch) = ($"{w.WpMark} {w.WpModel} {w.WpCaliber}", w.WpCondition, w.WpStatus, w.BranchId);
+                         w.WpCondition = condition;
                          break;
-                    case "Équipement":
-                         var equipment = await _context.Equipments
-                             .FirstOrDefaultAsync(e => e.EqSerie == serie);
-                         if (equipment != null)
-                         {
-                              equipment.EqCondition = condition;
-                              equipment.UpdatedAt = DateTime.UtcNow;
-                         }
+                    case "Équipement" when await _context.Equipments.FindAsync(serie) is { } e:
+                         (description, from, status, branch) = (await DescriptionOfAsync(l => l.EqSerie == serie), e.EqCondition, e.EqStatus, e.BranchId);
+                         e.EqCondition = condition;
                          break;
-                    case "Véhicule":
-                         var vehicle = await _context.Vehicles
-                             .FirstOrDefaultAsync(v => v.VhVin == serie);
-                         if (vehicle != null)
-                         {
-                              vehicle.VhCondition = condition;
-                              vehicle.UpdatedAt = DateTime.UtcNow;
-                         }
+                    case "Véhicule" when await _context.Vehicles.FindAsync(serie) is { } v:
+                         (description, from, status, branch) = ($"{v.VhMark} {v.VhModel} {v.VhYear}", v.VhCondition, v.VhStatus, v.BranchId);
+                         v.VhCondition = condition;
                          break;
+                    case "Munition" when int.TryParse(serie, out var id) && await _context.Munitions.FindAsync(id) is { } m:
+                         (description, from, status, branch, munition) = ($"Cartouche {m.MntCaliber}", m.MntCondition, "En stock", m.BranchId, id);
+                         m.MntCondition = condition;
+                         break;
+                    case "Autres matériels" when int.TryParse(serie, out var id) && await _context.Materials.FindAsync(id) is { } x:
+                         (description, from, status, branch, material) = (await DescriptionOfAsync(l => l.MatCode == id), x.MatCondition, "En stock", x.BranchId, id);
+                         x.MatCondition = condition;
+                         break;
+                    default:
+                         return false;
                }
 
+               if (from == condition)
+                    throw new InvalidOperationException("L'article est déjà dans cet état.");
+
+               var bulk = munition != null || material != null;
+               if (bulk)
+               {
+                    var available = await GetAvailableStockQuantityAsync(category, description);
+                    if (quantity <= 0 || quantity > available)
+                         throw new InvalidOperationException($"La quantité doit être comprise entre 1 et {available}.");
+               }
+
+               await StockLedger.ChangeConditionAsync(_context, category, description, bulk ? null : serie,
+                    from, condition, bulk ? quantity : 1, branch, munition, material, status);
                await _context.SaveChangesAsync();
-
-               // Mettre à jour le status_sum
-               await UpdateStatusSumAsync(category, serie, condition, quantity);
-
                return true;
           }
 
-          public async Task<StockReportResponseDto> GetStockBalanceReportAsync(DateTime? asOfDate = null)
+          private async Task<string> DescriptionOfAsync(System.Linq.Expressions.Expression<Func<StockLog, bool>> item) =>
+               await _context.StockLogs.Where(item).OrderByDescending(l => l.StkCode).Select(l => l.StkDescription).FirstOrDefaultAsync()
+               ?? throw new KeyNotFoundException("Cet article n'a aucun mouvement de stock.");
+
+          public async Task<PagedResultDto<StatusLogDto>> GetStatusLogsAsync(int page, int pageSize, string search, string category)
           {
-               var date = asOfDate ?? DateTime.UtcNow;
-
-               var report = new StockReportResponseDto
-               {
-                    ReportType = "Balance",
-                    StartDate = date,
-                    EndDate = date,
-                    Categories = new List<StockCategoryReportDto>()
-               };
-
-               var categories = new[] { "Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels" };
-
-               foreach (var category in categories)
-               {
-                    var categoryReport = new StockCategoryReportDto
+               var q = _context.StatusLogs.Where(l => (category == "" || l.SlCategory == category) &&
+                    (search == "" || l.SlDescription.Contains(search) || l.SlSerie!.Contains(search)));
+               var total = await q.CountAsync();
+               var items = await q.OrderByDescending(l => l.SlDate).ThenByDescending(l => l.SlCode)
+                    .Skip((page - 1) * pageSize).Take(pageSize)
+                    .Select(l => new StatusLogDto
                     {
-                         Category = category,
-                         Items = new List<StockItemReportDto>()
-                    };
-
-                    // Récupérer les articles par catégorie
-                    var items = await _context.StatusSums
-                        .Where(s => s.SmCategory == category && s.SmDate <= date)
-                        .GroupBy(s => s.SmDescription)
-                        .Select(g => new
-                        {
-                             Description = g.Key,
-                             TotalStock = g.Sum(x => x.SmBalance),
-                             Acceptable = g.Where(x => x.SmCondition == "Acceptable").Sum(x => x.SmBalance),
-                             Bon = g.Where(x => x.SmCondition == "Bon").Sum(x => x.SmBalance),
-                             Excellent = g.Where(x => x.SmCondition == "Excellent").Sum(x => x.SmBalance),
-                             Endommage = g.Where(x => x.SmCondition == "Endommagé").Sum(x => x.SmBalance)
-                        })
-                        .ToListAsync();
-
-                    foreach (var item in items)
-                    {
-                         categoryReport.Items.Add(new StockItemReportDto
-                         {
-                              Description = item.Description,
-                              TotalStock = item.TotalStock,
-                              Acceptable = item.Acceptable,
-                              Bon = item.Bon,
-                              Excellent = item.Excellent,
-                              Endommage = item.Endommage
-                         });
-                    }
-
-                    report.Categories.Add(categoryReport);
-               }
-
-               return report;
+                         SlCode = l.SlCode, SlDate = l.SlDate, SlCategory = l.SlCategory, SlDescription = l.SlDescription,
+                         SlSerie = l.SlSerie, StlQty = l.StlQty, SlStatus = l.SlStatus, SlCondition = l.SlCondition, SlComment = l.SlComment
+                    }).ToListAsync();
+               return new() { Page = page, PageSize = pageSize, TotalCount = total, TotalPages = (int)Math.Ceiling(total / (double)pageSize), Items = items };
           }
 
-          public async Task<StockReportResponseDto> GetStockMovementReportAsync(DateTime startDate, DateTime endDate)
+          public async Task<PagedResultDto<AssignmentLogDto>> GetAssignmentLogsAsync(int page, int pageSize, string search, string category)
           {
-               var report = new StockReportResponseDto
-               {
-                    ReportType = "Mouvement",
-                    StartDate = startDate,
-                    EndDate = endDate,
-                    Categories = new List<StockCategoryReportDto>()
-               };
-
-               var categories = new[] { "Arme à feu", "Munition", "Équipement", "Véhicule", "Autres matériels" };
-
-               foreach (var category in categories)
-               {
-                    var categoryReport = new StockCategoryReportDto
+               var q = _context.AssignmentLogs.Where(l => (category == "" || l.AlCategory == category) &&
+                    (search == "" || l.AlDescription.Contains(search) || l.AlSerie!.Contains(search) || l.ConsName!.Contains(search)));
+               var total = await q.CountAsync();
+               var items = await q.OrderByDescending(l => l.AlDate).ThenByDescending(l => l.AlCode)
+                    .Skip((page - 1) * pageSize).Take(pageSize)
+                    .Select(l => new AssignmentLogDto
                     {
-                         Category = category,
-                         Items = new List<StockItemReportDto>()
-                    };
-
-                    // Récupérer les mouvements par catégorie
-                    var movements = await _context.StockLogs
-                        .Where(s => s.StkCategory == category &&
-                                   s.StkDate >= startDate &&
-                                   s.StkDate <= endDate)
-                        .GroupBy(s => s.StkDescription)
-                        .Select(g => new
-                        {
-                             Description = g.Key,
-                             StockDebut = g.Min(x => x.StkInit),
-                             Entrees = g.Sum(x => x.StkIn),
-                             Sorties = g.Sum(x => x.StkOut),
-                             Balance = g.OrderByDescending(x => x.StkDate).FirstOrDefault().StkBal
-                        })
-                        .ToListAsync();
-
-                    foreach (var movement in movements)
-                    {
-                         categoryReport.Items.Add(new StockItemReportDto
-                         {
-                              Description = movement.Description,
-                              StockDebut = movement.StockDebut,
-                              Entrees = movement.Entrees,
-                              Sorties = movement.Sorties,
-                              Balance = movement.Balance
-                         });
-                    }
-
-                    report.Categories.Add(categoryReport);
-               }
-
-               return report;
+                         AlCode = l.AlCode, StoCode = l.StoCode, AlDate = l.AlDate, EmpCode = l.EmpCode, Scode = l.Scode,
+                         ConsType = l.ConsType, ConsName = l.ConsName, AlCategory = l.AlCategory, AlDescription = l.AlDescription,
+                         AlSerie = l.AlSerie, AssQty = l.AssQty, AlCondition = l.AlCondition, AlStatus = l.AlStatus, AlComment = l.AlComment
+                    }).ToListAsync();
+               return new() { Page = page, PageSize = pageSize, TotalCount = total, TotalPages = (int)Math.Ceiling(total / (double)pageSize), Items = items };
           }
 
           public async Task<bool> ReassignStockAsync(int stockOutCode, string newConsigneeType, string newConsigneeName)
           {
-               var stockOut = await _context.StockOuts
-                   .FirstOrDefaultAsync(s => s.StoCode == stockOutCode);
-
+               var stockOut = await _context.StockOuts.FirstOrDefaultAsync(s => s.StoCode == stockOutCode);
                if (stockOut == null)
                     return false;
 
                if (stockOut.StoStatus != "Assignation")
                     throw new InvalidOperationException("Seul un article assigné peut être réassigné.");
 
-               // Créer une nouvelle sortie pour le nouveau consignataire
-               var newStockOut = new StockOut
-               {
-                    StoDate = DateTime.UtcNow,
-                    StoCategory = stockOut.StoCategory,
-                    StoDescription = stockOut.StoDescription,
-                    StoReason = "Assignation",
-                    StoSerie = stockOut.StoSerie,
-                    WpSerie = stockOut.WpSerie,
-                    EqSerie = stockOut.EqSerie,
-                    VhVin = stockOut.VhVin,
-                    MntCode = stockOut.MntCode,
-                    MatCode = stockOut.MatCode,
-                    StoQty = stockOut.StoQty,
-                    ConsType = newConsigneeType,
-                    ConsName = newConsigneeName,
-                    StoCondition = stockOut.StoCondition,
-                    StoStatus = "Assignation",
-                    BranchId = stockOut.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
+               var next = StockOutService.CopyOf(stockOut, "Assignation");
+               next.ConsType = newConsigneeType;
+               next.ConsName = newConsigneeName;
+               next.EmpCode = next.Scode = null;
+               await StockOutService.ResolveConsigneeAsync(_context, next);
 
-               // Gérer le consignataire selon le type
-               if (newConsigneeType == "Employé")
-               {
-                    var employee = await _context.EmployeePis
-                        .FirstOrDefaultAsync(e => $"{e.EmpLastname}, {e.EmpFirstname}" == newConsigneeName);
-                    if (employee != null)
-                         newStockOut.EmpCode = employee.EmpCode;
-               }
-               else if (newConsigneeType == "Poste d'affectation")
-               {
-                    var station = await _context.Stations
-                        .FirstOrDefaultAsync(s => s.Sname == newConsigneeName);
-                    if (station != null)
-                         newStockOut.Scode = station.Scode;
-               }
-
-               await _context.StockOuts.AddAsync(newStockOut);
-               await _context.SaveChangesAsync();
-
-               // Mettre à jour l'ancien stock_out
+               // Le premier rend, le second reçoit : le solde du stock ne bouge pas et
+               // le journal des assignations montre les deux.
                stockOut.StoStatus = "Remise";
-               stockOut.StoReason = "Remise";
-               stockOut.UpdatedAt = DateTime.UtcNow;
-
+               _context.StockOuts.Add(StockOutService.CopyOf(stockOut, "Remise"));
                await _context.SaveChangesAsync();
-
+               _context.StockOuts.Add(next);
+               await _context.SaveChangesAsync();
                return true;
           }
 
-          public async Task<int> GetAvailableStockQuantityAsync(string category, string description)
-          {
-               var available = await _context.StockEntries
-                   .Where(s => s.SteCategory == category &&
-                              s.SteName.Contains(description) &&
-                              s.SteStatus == "En stock")
-                   .SumAsync(s => s.SteQty);
+          public async Task<int> GetAvailableStockQuantityAsync(string category, string description) =>
+               await _context.StockLogs
+                    .Where(l => l.StkCategory == category && l.StkDescription.Contains(description))
+                    .SumAsync(l => l.StkIn - l.StkOut);
 
-               return available;
-          }
-
-          public async Task<bool> IsStockAvailableAsync(string category, string serie)
-          {
-               var available = await _context.StockEntries
-                   .AnyAsync(s => s.SteCategory == category &&
-                                 s.SteSerie == serie &&
-                                 s.SteStatus == "En stock");
-
-               return available;
-          }
+          public async Task<bool> IsStockAvailableAsync(string category, string serie) =>
+               await _context.StockLogs
+                    .Where(l => l.StkCategory == category && (l.WpSerie == serie || l.EqSerie == serie || l.VhVin == serie))
+                    .SumAsync(l => l.StkIn - l.StkOut) > 0;
 
           public async Task<StockStatusSummaryDto> GetStockStatusSummaryAsync()
           {
@@ -373,115 +215,5 @@ namespace SecurHR.Services.Implementations
                return summary;
           }
 
-          // Méthodes privées pour la mise à jour des statuts
-          private async Task UpdateStatusSumAsync(StockEntryResponseDto entry)
-          {
-               await RecordStockMovementAsync(
-                   category: entry.SteCategory,
-                   description: entry.SteName,
-                   serie: entry.SteSerie,
-                   condition: entry.SteCondition,
-                   date: entry.SteDate,
-                   status: entry.SteStatus,
-                   quantityIn: entry.SteQty,
-                   quantityOut: 0,
-                   branchId: entry.BranchId);
-          }
-
-          private async Task UpdateStatusSumAsync(StockOutResponseDto result)
-          {
-               await RecordStockMovementAsync(
-                   category: result.StoCategory,
-                   description: result.StoDescription,
-                   serie: result.StoSerie,
-                   condition: result.StoCondition,
-                   date: result.StoDate,
-                   status: result.StoStatus,
-                   quantityIn: 0,
-                   quantityOut: result.StoQty,
-                   branchId: result.BranchId);
-          }
-
-          private async Task UpdateStatusSumAsync(string category, string serie, string condition, int quantity)
-          {
-               var entry = await _context.StockEntries
-                   .Where(s => s.SteCategory == category && s.SteSerie == serie)
-                   .Select(s => new { s.SteName, s.BranchId })
-                   .FirstOrDefaultAsync();
-
-               await RecordStockMovementAsync(
-                   category: category,
-                   description: entry?.SteName ?? $"{category} - {serie}",
-                   serie: serie,
-                   condition: condition,
-                   date: DateTime.UtcNow,
-                   status: "En stock",
-                   quantityIn: quantity,
-                   quantityOut: 0,
-                   branchId: entry?.BranchId);
-          }
-
-          /// <summary>
-          /// Writes one stock movement: the status_log line that records it, then the
-          /// status_sum line that carries the running balance. status_sum.SlCode is a
-          /// foreign key to status_log, so the log has to be saved first to get its
-          /// generated code. The balance continues from the last movement of the same
-          /// item and condition, which is the grouping the stock reports read.
-          /// </summary>
-          private async Task RecordStockMovementAsync(
-              string category,
-              string description,
-              string? serie,
-              string condition,
-              DateTime date,
-              string? status,
-              int quantityIn,
-              int quantityOut,
-              int? branchId)
-          {
-               var statusLog = new StatusLog
-               {
-                    SlDate = date,
-                    SlCategory = category,
-                    SlDescription = description,
-                    SlSerie = serie,
-                    StlQty = quantityIn > 0 ? quantityIn : quantityOut,
-                    SlStatus = string.IsNullOrWhiteSpace(status) ? "En stock" : status,
-                    SlCondition = condition,
-                    BranchId = branchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusLogs.AddAsync(statusLog);
-               await _context.SaveChangesAsync();
-
-               var previousBalance = await _context.StatusSums
-                   .Where(s => s.SmCategory == category &&
-                               s.SmDescription == description &&
-                               s.SmCondition == condition)
-                   .OrderByDescending(s => s.SmDate)
-                   .ThenByDescending(s => s.SmCode)
-                   .Select(s => (int?)s.SmBalance)
-                   .FirstOrDefaultAsync() ?? 0;
-
-               var statusSum = new StatusSum
-               {
-                    SlCode = statusLog.SlCode,
-                    SmDescription = description,
-                    SmCategory = category,
-                    SmCondition = condition,
-                    SmDate = date,
-                    SmInitial = previousBalance,
-                    SmIn = quantityIn,
-                    SmOut = quantityOut,
-                    SmBalance = previousBalance + quantityIn - quantityOut,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusSums.AddAsync(statusSum);
-               await _context.SaveChangesAsync();
-          }
      }
 }

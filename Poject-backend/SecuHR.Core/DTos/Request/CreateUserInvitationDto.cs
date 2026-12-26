@@ -25,5 +25,8 @@ namespace SecurHR.Core.DTOs.Requests
           public string UserRole { get; set; } // "super_admin", "admin", "user"
 
           public string UserStatus { get; set; } = "actif";
+
+          [StringLength(300, ErrorMessage = "Le message ne peut pas dépasser 300 caractères")]
+          public string? Message { get; set; }
      }
 }

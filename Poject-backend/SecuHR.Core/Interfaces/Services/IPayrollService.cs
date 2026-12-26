@@ -15,7 +15,7 @@ namespace SecurHR.Core.Interfaces.Services
           Task<PayrollResponseDto> GetPayrollByCodeAsync(string code);
           Task<PagedResultDto<PayrollResponseDto>> GetPayrollsByPeriodAsync(DateTime startDate, DateTime endDate, int page = 1, int pageSize = 10);
           Task<PagedResultDto<PayrollResponseDto>> GetPayrollsByStatusAsync(string status, int page = 1, int pageSize = 10);
-          Task<bool> GeneratePayrollAsync(CreatePayrollDto payrollDto);
+          Task<string> GeneratePayrollAsync(CreatePayrollDto payrollDto);
           Task<bool> PostPayrollAsync(string payrollCode);
           Task<bool> UnpostPayrollAsync(string payrollCode);
           Task<bool> RegeneratePayrollAsync(string payrollCode);
@@ -65,5 +65,6 @@ namespace SecurHR.Core.Interfaces.Services
           public Dictionary<string, decimal> DeductionBreakdown { get; set; }
           public Dictionary<string, decimal> LoanBreakdown { get; set; }
           public Dictionary<string, decimal> OvertimeBreakdown { get; set; }
+          public Dictionary<string, decimal> SanctionBreakdown { get; set; }
      }
 }

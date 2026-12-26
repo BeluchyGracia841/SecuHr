@@ -29,6 +29,15 @@ export interface EmployeePayroll {
   empyr_tdeductible?: number // Total deductibles
   empyr_tsloan?: number // Total loans
   empyr_tsanc?: number // Total sanctions
+  lines?: PayrollLine[] // What the totals are made of
+}
+
+export interface PayrollLine {
+  kind: "HeureSup" | "Bénéfice" | "Déductible" | "Prêt" | "Sanction"
+  reference: string // Loan code, benefit code...
+  label: string
+  quantity: number | null
+  amount: number
 }
 
 export interface PayrollFilter {

@@ -143,7 +143,7 @@ export default function SystemSettingsListPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">{t("Paramètres Système")}</h1>
           <p className="mt-2 text-gray-600">{t("Gérez les paramètres et configurations du système (Super Admin uniquement)")}</p>
@@ -164,7 +164,7 @@ export default function SystemSettingsListPage() {
       {systemHealth && (
         <Card className={error ? "border-red-200" : systemHealth.status === "critical" ? "border-red-200" : "border-green-200"}>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-3 items-center justify-between">
               <div className="flex items-center gap-3">
                 <AlertCircle className={`w-6 h-6 ${systemHealth.status === "critical" ? "text-red-600" : systemHealth.status === "warning" ? "text-yellow-600" : "text-green-600"}`} />
                 <div>

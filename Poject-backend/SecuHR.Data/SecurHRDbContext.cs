@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SecuHR.Core.Models;
 using SecurHR.Core.Models;
+using SecurHR.Core.Security;
 using SecurHR.Data;
 using System;
 using System.Threading;
@@ -10,10 +11,17 @@ namespace SecurHR.Data
 {
     public class SecurHRDbContext : DbContext
     {
-        public SecurHRDbContext(DbContextOptions<SecurHRDbContext> options)
+        private readonly ICurrentUser? _user;
+
+        public SecurHRDbContext(DbContextOptions<SecurHRDbContext> options, ICurrentUser? user = null)
             : base(options)
         {
+            _user = user;
         }
+
+        // Lues par les filtres ci-dessous à chaque requête.
+        private bool Restricted => _user?.IsRestricted ?? false;
+        private int? CurrentBranch => _user?.BranchId;
 
         // ============================================
         // 1. TABLES DE BASE (PARAMÈTRES)
@@ -90,6 +98,9 @@ namespace SecurHR.Data
         // ============================================
         public DbSet<Payroll> Payrolls { get; set; }
         public DbSet<EmployeePayroll> EmployeePayrolls { get; set; }
+        public DbSet<EmployeePayrollLine> EmployeePayrollLines { get; set; }
+        public DbSet<EmployeeWorktimeOvertime> EmployeeWorktimeOvertimes { get; set; }
+        public DbSet<StoredDocument> StoredDocuments { get; set; }
 
         // ============================================
         // 9. TABLES D'INVENTAIRE
@@ -492,8 +503,69 @@ namespace SecurHR.Data
                 .HasForeignKey(a => a.BranchId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Autres relations simplifiées...
-            // (Pour gagner de la place, je continue avec les relations principales)
+            modelBuilder.Entity<EmployeePayrollLine>()
+                .HasOne(l => l.EmployeePayroll)
+                .WithMany(e => e.Lines)
+                .HasForeignKey(l => new { l.PyCode, l.EmpCode })
+                .OnDelete(DeleteBehavior.Cascade);
+
+            ApplyBranchFilters(modelBuilder);
+        }
+
+        // ============================================
+        // 10.3 SÉPARATION PAR BRANCHE
+        // ============================================
+        // Posée ici, elle vaut pour toutes les lectures sans exception : un écran
+        // ajouté plus tard ne peut pas oublier de filtrer.
+        private void ApplyBranchFilters(ModelBuilder mb)
+        {
+            // Paramètres : ceux sans branche sont communs à toutes.
+            mb.Entity<Department>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<Schedule>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<Overtime>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<Benefit>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<SalaryLoan>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<Deductible>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<Leave>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<Sanction>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+            mb.Entity<StoredDocument>().HasQueryFilter(e => !Restricted || e.BranchId == null || e.BranchId == CurrentBranch);
+
+            // Données de l'agence : strictement la branche de l'utilisateur.
+            mb.Entity<Station>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<Applicant>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<EmployeePi>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<Payroll>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<Weapon>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<Munition>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<Equipment>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<Vehicle>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<Material>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<StockEntry>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<StockOut>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<StockLog>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<StatusLog>().HasQueryFilter(e => !Restricted || e.BranchId == CurrentBranch);
+            mb.Entity<StatusSum>().HasQueryFilter(e => !Restricted || e.StatusLog.BranchId == CurrentBranch);
+            mb.Entity<AssignmentLog>().HasQueryFilter(e => !Restricted || e.StockOut.BranchId == CurrentBranch);
+
+            // Tout ce qui appartient à un employé suit la branche de l'employé.
+            mb.Entity<EmployeeSalary>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeLoan>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeBenefit>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeDeductible>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeLeave>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeLeaveBal>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeAssignment>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeSanction>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeSchedule>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeWorktime>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeePayroll>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeDependent>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeQualification>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeExperience>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeDoctorInfo>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeOnboarding>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeePromotion>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+            mb.Entity<EmployeeOffboarding>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
         }
 
         // ============================================
@@ -505,8 +577,44 @@ namespace SecurHR.Data
                 .Entries()
                 .Where(e => e.Entity is BaseEntity && (e.State == EntityState.Added || e.State == EntityState.Modified));
 
+            Stamp(entries.ToList());
+            await RequireOwnEmployeesAsync(cancellationToken);
+            await StockLedger.RecordAsync(this, cancellationToken);
+            // Les lignes de journal ajoutées ci-dessus doivent être datées aussi.
+            Stamp(entries.Where(e => e.State == EntityState.Added).ToList());
+
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+
+        // Les filtres ne protègent que les lectures : un code d'employé reçu d'un
+        // formulaire doit aussi désigner quelqu'un de la branche.
+        private async Task RequireOwnEmployeesAsync(CancellationToken cancellationToken)
+        {
+            if (!Restricted) return;
+
+            var codes = ChangeTracker.Entries()
+                .Where(e => e.State == EntityState.Added && e.Entity is not EmployeePi && e.Metadata.FindProperty("EmpCode") != null)
+                .Select(e => e.Property("EmpCode").CurrentValue as string)
+                .Where(code => !string.IsNullOrEmpty(code)).Distinct().ToList();
+            if (codes.Count == 0) return;
+
+            var local = ChangeTracker.Entries<EmployeePi>().Where(e => e.State == EntityState.Added).Select(e => e.Entity.EmpCode);
+            var toFind = codes.Except(local).ToList();
+            if (await EmployeePis.CountAsync(e => toFind.Contains(e.EmpCode), cancellationToken) != toFind.Count)
+                throw new KeyNotFoundException("Employé non trouvé dans cette branche.");
+        }
+
+        private void Stamp(List<Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry> entries)
+        {
             foreach (var entityEntry in entries)
             {
+                // Un utilisateur limité à une branche ne crée rien ailleurs que chez lui.
+                if (Restricted && CurrentBranch != null && entityEntry.State == EntityState.Added)
+                {
+                    var branch = entityEntry.Metadata.FindProperty("BranchId");
+                    if (branch != null) entityEntry.Property("BranchId").CurrentValue = CurrentBranch;
+                }
+
                 if (entityEntry.State == EntityState.Added)
                 {
                     ((BaseEntity)entityEntry.Entity).CreatedAt = DateTime.UtcNow;
@@ -514,11 +622,16 @@ namespace SecurHR.Data
                 }
                 else if (entityEntry.State == EntityState.Modified)
                 {
+                    // ... et ne déplace rien vers une autre branche.
+                    if (Restricted && entityEntry.Metadata.FindProperty("BranchId") != null &&
+                        entityEntry.Property("BranchId").IsModified)
+                    {
+                        entityEntry.Property("BranchId").CurrentValue = entityEntry.Property("BranchId").OriginalValue;
+                    }
+
                     ((BaseEntity)entityEntry.Entity).UpdatedAt = DateTime.UtcNow;
                 }
             }
-
-            return await base.SaveChangesAsync(cancellationToken);
         }
 
         public override int SaveChanges()

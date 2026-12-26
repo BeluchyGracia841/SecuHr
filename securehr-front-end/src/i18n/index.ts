@@ -43,6 +43,10 @@ i18n
     defaultNS: "common",
     fallbackLng: "fr",
     supportedLngs: ["fr", "en"],
+    // The keys are French sentences: a ":" or a "." in one is punctuation, and
+    // splitting on it made labels such as "Employé:" come out empty.
+    nsSeparator: false,
+    keySeparator: false,
     interpolation: {
       escapeValue: false,
     },

@@ -300,7 +300,7 @@ export default function EmployeeListPage() {
         <Card className="p-6 mb-6 border-gray-300">
           <div className="space-y-4">
             {/* GROUP 1 */}
-            <div className="grid grid-cols-5 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
               {/* Par */}
               <Select value={searchField1} onValueChange={setSearchField1}>
                 <SelectTrigger>
@@ -386,7 +386,7 @@ export default function EmployeeListPage() {
             </div>
 
             {/* GROUP 2 */}
-            <div className="grid grid-cols-5 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
               <Select value={searchField2} onValueChange={setSearchField2}>
                 <SelectTrigger>
                   <SelectValue />
@@ -458,7 +458,7 @@ export default function EmployeeListPage() {
 
         <Card className="border-gray-300">
           <div className="p-6">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-[#111827]">
                 {t("Employés trouvés: {{count}}", { count: filteredEmployees.length })}
               </h2>
@@ -532,7 +532,7 @@ export default function EmployeeListPage() {
                       <TableCell>{emp.emp_lastname}</TableCell>
                       <TableCell>{emp.emp_sex}</TableCell>
                       <TableCell>{emp.emp_bloodg}</TableCell>
-                      <TableCell>{emp.emp_hiring_date}</TableCell>
+                      <TableCell>{emp.emp_hiring_date?.slice(0, 10).split("-").reverse().join("/")}</TableCell>
                       <TableCell>
                         <span
                           className={`px-2 py-1 rounded text-white text-sm ${

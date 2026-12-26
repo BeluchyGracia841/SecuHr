@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace SecurHR.Core.DTOs.Responses
 {
@@ -58,6 +58,8 @@ namespace SecurHR.Core.DTOs.Responses
 
      public class AuditLogResponseDto
      {
+          public string Browser { get; set; } = "";
+          public string OperatingSystem { get; set; } = "";
           public int Id { get; set; }
           public string Action { get; set; }
           public string PerformedBy { get; set; }
@@ -82,6 +84,15 @@ namespace SecurHR.Core.DTOs.Responses
 
      public class SystemHealthResponseDto
      {
+          /// <summary>Temps de réponse de la base, en millisecondes.</summary>
+          public double ResponseTimeMs { get; set; }
+          public bool Connected { get; set; }
+          public int HttpStatus { get; set; }
+          /// <summary>Depuis combien d'heures l'API tourne sans interruption.</summary>
+          public double UptimeHours { get; set; }
+          public double AllocatedSpaceMb { get; set; }
+          public double UsedSpaceMb { get; set; }
+          public double SpaceUsage { get; set; }
           public string Status { get; set; } // "healthy" | "warning" | "critical"
           public double DiskUsage { get; set; }
           public double MemoryUsage { get; set; }

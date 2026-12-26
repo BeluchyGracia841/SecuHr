@@ -51,7 +51,7 @@ export default function BenefitsListPage() {
 
             <main className="container mx-auto px-6 py-8">
                 <div className="bg-white rounded-lg shadow-sm border p-6">
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
                         <div className="flex items-center space-x-4 flex-1">
                             <div className="relative flex-1 max-w-md">
                                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />

@@ -111,12 +111,18 @@ export const getWorkStationsByBranch = async (
   return data.data.items;
 };
 
-// GET /api/Station/{code}/employee-count
-export const getWorkStationEmployeeCount = async (
+export interface StationEmployee {
+  assCode: number;
+  empCode: string;
+  employeeName: string;
+}
+
+// GET /api/Station/{code}/employees
+export const getWorkStationEmployees = async (
   code: string,
-): Promise<number> => {
-  const { data } = await axiosInstance.get<ApiResponse<number>>(
-    `${API_BASE}/${code}/employee-count`,
+): Promise<StationEmployee[]> => {
+  const { data } = await axiosInstance.get<ApiResponse<StationEmployee[]>>(
+    `${API_BASE}/${code}/employees`,
   );
   return data.data;
 };

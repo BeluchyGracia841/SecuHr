@@ -18,6 +18,18 @@ namespace SecurHR.Services.Implementations
           {
           }
 
+          /// <summary>Liste de tous les employés, avec recherche par nom ou code.</summary>
+          public override Task<PagedResultDto<EmployeeLoanResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, string search = "", string filter = "")
+          {
+               var query = _dbSet.Include(x => x.Employee).Include(x => x.SalaryLoan).Include(x => x.LoanBalances).AsQueryable();
+               if (!string.IsNullOrWhiteSpace(search))
+                    query = query.Where(x => x.EmpCode.Contains(search) ||
+                         (x.Employee.EmpFirstname + " " + x.Employee.EmpLastname + " " + x.Employee.EmpFirstname).Contains(search));
+               if (!string.IsNullOrWhiteSpace(filter))
+                    query = query.Where(x => x.EmpLnStatus == filter);
+               return PageAsync(query.OrderByDescending(x => x.EmpLnDate).ThenBy(x => x.EmpCode), page, pageSize);
+          }
+
           public async Task<PagedResultDto<EmployeeLoanResponseDto>> GetLoansForEmployeeAsync(string empCode, int page = 1, int pageSize = 10)
           {
                var query = _dbSet
@@ -36,7 +48,6 @@ namespace SecurHR.Services.Implementations
                foreach (var item in items)
                {
                     var dto = _mapper.Map<EmployeeLoanResponseDto>(item);
-                    dto.ActualBalance = item.LoanBalances.OrderByDescending(b => b.CreatedAt).FirstOrDefault()?.ActualBal ?? 0;
                     result.Add(dto);
                }
 
@@ -68,8 +79,8 @@ namespace SecurHR.Services.Implementations
                     LoanCode = loan.EmpLnCode,
                     TotalDebt = loan.EmpLnDebt,
                     PaidAmount = loan.LoanBalances.Sum(b => b.AccrPmnt),
-                    RemainingBalance = lastBalance?.ActualBal ?? loan.EmpLnDebt,
-                    RemainingTerms = loan.EmpLnTerm - loan.LoanBalances.Count,
+                    RemainingBalance = loan.EmpLnDebt - loan.LoanBalances.Sum(b => b.AccrPmnt),
+                    RemainingTerms = Math.Max(0, loan.EmpLnTerm - loan.LoanBalances.Count(b => b.AccrPmnt > 0)),
                     NextPayment = loan.EmpLnTlevy,
                     Status = loan.EmpLnStatus
                };
@@ -207,7 +218,6 @@ namespace SecurHR.Services.Implementations
                foreach (var item in items)
                {
                     var dto = _mapper.Map<EmployeeLoanResponseDto>(item);
-                    dto.ActualBalance = item.LoanBalances.OrderByDescending(b => b.CreatedAt).FirstOrDefault()?.ActualBal ?? 0;
                     result.Add(dto);
                }
 
@@ -242,13 +252,16 @@ namespace SecurHR.Services.Implementations
 
           protected override async Task BeforeCreateAsync(EmployeeLoan entity, CreateEmployeeLoanDto createDto)
           {
+               if (entity.EmpLnGrant <= 0 || entity.EmpLnInterest < 0 || entity.EmpLnTerm <= 0)
+                    throw new InvalidOperationException("Le montant et le nombre de prélèvements doivent être supérieurs à zéro.");
+
                // Calculer la dette totale
                entity.EmpLnDebt = entity.EmpLnGrant + entity.EmpLnInterest;
 
                // Calculer le prélèvement par période
                if (entity.EmpLnTerm > 0)
                {
-                    entity.EmpLnLevy = entity.EmpLnDebt / entity.EmpLnTerm;
+                    entity.EmpLnLevy = Math.Round(entity.EmpLnDebt / entity.EmpLnTerm, 2);
                }
 
                // Si empLnTlevy n'est pas défini, utiliser empLnLevy

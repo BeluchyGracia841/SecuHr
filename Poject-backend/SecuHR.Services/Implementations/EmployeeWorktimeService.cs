@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
+using SecurHR.Core.Compensation;
 using SecurHR.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -28,7 +29,8 @@ namespace SecurHR.Services.Implementations
                    .Where(w => w.EmpCode == empCode &&
                               w.EktPeriodStart >= startDate &&
                               w.EktPeriodEnd <= endDate)
-                   .OrderByDescending(w => w.EktPeriodStart);
+                   .Include(w => w.Overtimes)
+                   .OrderByDescending(w => w.EktPeriodStart).ThenBy(w => w.EmpFullname);
 
                var totalCount = await query.CountAsync();
                var items = await query
@@ -50,7 +52,8 @@ namespace SecurHR.Services.Implementations
           {
                var query = _context.EmployeeWorktimes
                    .Where(w => w.EktPeriodStart >= startDate && w.EktPeriodEnd <= endDate)
-                   .OrderByDescending(w => w.EktPeriodStart);
+                   .Include(w => w.Overtimes)
+                   .OrderByDescending(w => w.EktPeriodStart).ThenBy(w => w.EmpFullname);
 
                var totalCount = await query.CountAsync();
                var items = await query
@@ -68,137 +71,126 @@ namespace SecurHR.Services.Implementations
                };
           }
 
-          public async Task<bool> GenerateWorktimeForPeriodAsync(DateTime startDate, DateTime endDate)
+          /// <summary>
+          /// « Générer Temps de Travail » : une ligne par employé et par semaine,
+          /// régulières et supplémentaires. Une semaine déjà générée est figée tant
+          /// que l'écran Activation ne l'a pas rouverte.
+          /// </summary>
+          public async Task<int> GenerateWorktimeForPeriodAsync(DateTime startDate, DateTime endDate, string? stationCode = null)
           {
-               // Récupérer tous les employés actifs
-               var employees = await _context.EmployeePis
-                   .Where(e => e.EmpStatus == "Actif")
-                   .ToListAsync();
+               var from = WorktimeRules.WeekStart(startDate);
+               var to = WorktimeRules.WeekStart(endDate).AddDays(6);
 
-               foreach (var employee in employees)
-               {
-                    await GenerateWorktimeForEmployeeAsync(employee.EmpCode, startDate, endDate);
-               }
+               var query = _context.EmployeePis.Where(e => e.EmpStatus == "Actif");
+               if (!string.IsNullOrEmpty(stationCode))
+                    query = query.Where(e => e.Assignments.Any(a => a.StationCode == stationCode && a.AssStatus == "Actif"));
 
-               return true;
+               return await GenerateAsync(await query.ToListAsync(), from, to);
           }
 
           public async Task<bool> GenerateWorktimeForEmployeeAsync(string empCode, DateTime startDate, DateTime endDate)
           {
-               var employee = await _context.EmployeePis
-                   .FirstOrDefaultAsync(e => e.EmpCode == empCode && e.EmpStatus == "Actif");
+               var employees = await _context.EmployeePis
+                   .Where(e => e.EmpCode == empCode && e.EmpStatus == "Actif").ToListAsync();
+               return await GenerateAsync(employees, WorktimeRules.WeekStart(startDate),
+                   WorktimeRules.WeekStart(endDate).AddDays(6)) > 0;
+          }
 
-               if (employee == null)
-                    return false;
-
-               // Récupérer les horaires de l'employé pour la période
+          private async Task<int> GenerateAsync(List<EmployeePi> employees, DateTime from, DateTime to)
+          {
+               var codes = employees.Select(e => e.EmpCode).ToList();
                var schedules = await _context.EmployeeSchedules
-                   .Where(es => es.EmpCode == empCode &&
-                               es.SchedDate >= startDate &&
-                               es.SchedDate <= endDate)
+                   .Where(s => codes.Contains(s.EmpCode) && s.SchedDate >= from && s.SchedDate < to.AddDays(1))
                    .ToListAsync();
+               var existing = await _context.EmployeeWorktimes
+                   .Where(w => codes.Contains(w.EmpCode) && w.EktPeriodStart >= from && w.EktPeriodStart <= to)
+                   .ToListAsync();
+               var stations = await _context.EmployeeAssignments
+                   .Where(a => codes.Contains(a.EmpCode) && a.AssStatus == "Actif")
+                   .OrderBy(a => a.AssDate)
+                   .Select(a => new { a.EmpCode, a.Station.Sname }).ToListAsync();
+               var types = await _context.Overtimes.ToListAsync();
+               var french = new System.Globalization.CultureInfo("fr-FR");
+               var created = 0;
+               var locked = 0;
 
-               if (!schedules.Any())
-                    return false;
-
-               // Grouper par semaine
-               var weeks = schedules.GroupBy(s =>
-                   new DateTime(s.SchedDate.Year, s.SchedDate.Month,
-                       s.SchedDate.Day - (int)s.SchedDate.DayOfWeek + (int)DayOfWeek.Monday));
-
-               foreach (var week in weeks)
+               foreach (var employee in employees)
                {
-                    var weekStart = week.Key;
-                    var weekEnd = weekStart.AddDays(6);
-
-                    // Calculer les heures régulières
-                    var totalHours = 0m;
-                    var workdays = 0;
-
-                    foreach (var schedule in week)
+                    foreach (var week in schedules.Where(s => s.EmpCode == employee.EmpCode)
+                                 .GroupBy(s => WorktimeRules.WeekStart(s.SchedDate)))
                     {
-                         var hours = (decimal)(schedule.EndTime - schedule.StartTime).TotalHours;
-                         if (hours > 0)
+                         var previous = existing.Where(w => w.EmpCode == employee.EmpCode && w.EktPeriodStart.Date == week.Key).ToList();
+                         if (previous.Any(w => !w.Reopened)) { locked++; continue; }
+                         _context.EmployeeWorktimes.RemoveRange(previous);
+
+                         var days = week.OrderBy(s => s.SchedDate).ToList();
+                         var result = WorktimeRules.Compute(days,
+                             types.Where(t => t.BranchId == null || t.BranchId == employee.BranchId));
+                         var end = week.Key.AddDays(6);
+
+                         _context.EmployeeWorktimes.Add(new EmployeeWorktime
                          {
-                              totalHours += hours;
-                              workdays++;
-                         }
+                              EmpCode = employee.EmpCode,
+                              EmpSchedCode = days[0].EmpSchedCode,
+                              EmpFullname = $"{employee.EmpLastname}, {employee.EmpFirstname}",
+                              EmpId = employee.EmpId,
+                              EmpStation = stations.LastOrDefault(s => s.EmpCode == employee.EmpCode)?.Sname ?? "",
+                              EktPeriodStart = week.Key,
+                              EktPeriodEnd = end,
+                              EktWorkdays = result.Workdays,
+                              WortimeName = $"{week.Key.ToString("d MMMM yyyy", french)} - {end.ToString("d MMMM yyyy", french)}",
+                              EktRegtime = result.Regular,
+                              Overtimes = result.Overtime
+                                  .Select(o => new EmployeeWorktimeOvertime { OtAbrev = o.Key, Hours = o.Value }).ToList()
+                         });
+                         created++;
                     }
-
-                    // Récupérer les types d'heures supplémentaires
-                    var overtimeTypes = await _context.Overtimes.ToListAsync();
-
-                    // Créer l'enregistrement de temps de travail
-                    var worktime = new EmployeeWorktime
-                    {
-                         EmpCode = empCode,
-                         EmpSchedCode = week.First().EmpSchedCode,
-                         EmpFullname = $"{employee.EmpLastname}, {employee.EmpFirstname}",
-                         EmpId = employee.EmpId,
-                         EmpStation = "", // À renseigner via l'affectation
-                         EktPeriodStart = weekStart,
-                         EktPeriodEnd = weekEnd,
-                         EktWorkdays = workdays,
-                         WortimeName = $"{weekStart:dd MMM yyyy} - {weekEnd:dd MMM yyyy}",
-                         EktRegtime = totalHours,
-                         CreatedAt = DateTime.UtcNow,
-                         UpdatedAt = DateTime.UtcNow
-                    };
-
-                    // Ajouter les heures supplémentaires si configurées
-                    foreach (var overtime in overtimeTypes)
-                    {
-                         // Calculer les heures supplémentaires
-                         var overtimeHours = await CalculateOvertimeForPeriodAsync(empCode, weekStart, weekEnd, overtime.OtAbrev);
-
-                         // Ajouter un champ dynamique pour chaque type d'heure sup
-                         // Note: Dans une implémentation réelle, vous utiliseriez une propriété de navigation ou un champ JSON
-                         // Pour cet exemple, nous supposons que le modèle a des propriétés dynamiques
-                    }
-
-                    await _context.EmployeeWorktimes.AddAsync(worktime);
                }
+
+               if (created == 0)
+                    throw new InvalidOperationException(locked > 0
+                        ? "Le temps de travail de cette semaine est déjà généré. Réactivez la présence pour le recalculer."
+                        : "Aucun horaire n'est défini pour cette semaine.");
 
                await _context.SaveChangesAsync();
-
-               return true;
+               return created;
           }
 
-          private async Task<decimal> CalculateOvertimeForPeriodAsync(string empCode, DateTime startDate, DateTime endDate, string otAbrev)
+          /// <summary>Semaines prises en compte par la dernière paie, si elle est en cours.</summary>
+          public async Task<List<WorktimeWeekDto>> GetReopenableWeeksAsync()
           {
-               var overtime = await _context.Overtimes
-                   .FirstOrDefaultAsync(o => o.OtAbrev == otAbrev);
+               var last = await _context.Payrolls.OrderByDescending(p => p.PyrDate).FirstOrDefaultAsync();
+               if (last == null || last.PyrStatus != "En cours") return new List<WorktimeWeekDto>();
 
-               if (overtime == null)
-                    return 0;
-
-               // Récupérer les horaires pour la période
-               var schedules = await _context.EmployeeSchedules
-                   .Where(es => es.EmpCode == empCode &&
-                               es.SchedDate >= startDate &&
-                               es.SchedDate <= endDate)
-                   .ToListAsync();
-
-               var totalHours = schedules.Sum(s => (decimal)(s.EndTime - s.StartTime).TotalHours);
-
-               if (overtime.OtFreq == "chaque jour")
-               {
-                    // Calculer par jour
-                    var dailyOvertime = 0m;
-                    foreach (var schedule in schedules)
-                    {
-                         var hours = (decimal)(schedule.EndTime - schedule.StartTime).TotalHours;
-                         dailyOvertime += Math.Max(0, hours - overtime.OtAppTime);
-                    }
-                    return dailyOvertime;
-               }
-               else // chaque semaine
-               {
-                    // Calculer par semaine
-                    var weeklyOvertime = Math.Max(0, totalHours - (overtime.OtAppTime * 7));
-                    return weeklyOvertime;
-               }
+               return await _context.EmployeeWorktimes
+                   .Where(w => w.EktPeriodEnd >= last.PyrStartdate && w.EktPeriodEnd <= last.PyrEnddate)
+                   .GroupBy(w => new { w.EktPeriodStart, w.EktPeriodEnd, w.WortimeName })
+                   .Select(g => new WorktimeWeekDto
+                   {
+                        StartDate = g.Key.EktPeriodStart,
+                        EndDate = g.Key.EktPeriodEnd,
+                        Display = g.Key.WortimeName,
+                        Reopened = g.All(w => w.Reopened)
+                   })
+                   .OrderByDescending(w => w.StartDate).ToListAsync();
           }
+
+          public async Task<int> ReopenWeekAsync(DateTime weekStart)
+          {
+               var start = WorktimeRules.WeekStart(weekStart);
+               if ((await GetReopenableWeeksAsync()).All(w => w.StartDate.Date != start))
+                    throw new InvalidOperationException("Cette semaine n'appartient pas à la dernière paie en cours.");
+
+               var rows = await _context.EmployeeWorktimes.Where(w => w.EktPeriodStart == start).ToListAsync();
+               rows.ForEach(w => w.Reopened = true);
+               await _context.SaveChangesAsync();
+               return rows.Count;
+          }
+
+          private async Task<decimal> SumOvertimeAsync(string empCode, DateTime startDate, DateTime endDate) =>
+               await _context.EmployeeWorktimeOvertimes
+                   .Where(o => o.Worktime.EmpCode == empCode && o.Worktime.EktPeriodStart >= startDate && o.Worktime.EktPeriodEnd <= endDate)
+                   .SumAsync(o => o.Hours);
 
           public async Task<EmployeeWorktimeSummaryDto> GetWorktimeSummaryForEmployeeAsync(string empCode, DateTime startDate, DateTime endDate)
           {
@@ -219,25 +211,14 @@ namespace SecurHR.Services.Implementations
                     EndDate = endDate,
                     TotalWorkdays = worktimes.Sum(w => (int)w.EktWorkdays),
                     TotalRegularHours = worktimes.Sum(w => w.EktRegtime),
-                    TotalOvertimeHours = 0, // À calculer depuis les propriétés dynamiques
-                    TotalHours = worktimes.Sum(w => w.EktRegtime),
-                    AverageHoursPerDay = worktimes.Any() ? worktimes.Average(w => w.EktRegtime) : 0
+                    TotalOvertimeHours = await SumOvertimeAsync(empCode, startDate, endDate),
+                    TotalHours = worktimes.Sum(w => w.EktRegtime) + await SumOvertimeAsync(empCode, startDate, endDate),
+                    AverageHoursPerDay = worktimes.Sum(w => w.EktWorkdays) > 0 ? Math.Round(worktimes.Sum(w => w.EktRegtime) / worktimes.Sum(w => w.EktWorkdays), 2) : 0
                };
           }
 
-          public async Task<decimal> CalculateOvertimeHoursAsync(string empCode, DateTime startDate, DateTime endDate)
-          {
-               var overtimeTypes = await _context.Overtimes.ToListAsync();
-               var totalOvertime = 0m;
-
-               foreach (var overtime in overtimeTypes)
-               {
-                    var hours = await CalculateOvertimeForPeriodAsync(empCode, startDate, endDate, overtime.OtAbrev);
-                    totalOvertime += hours;
-               }
-
-               return totalOvertime;
-          }
+          public Task<decimal> CalculateOvertimeHoursAsync(string empCode, DateTime startDate, DateTime endDate) =>
+               SumOvertimeAsync(empCode, startDate, endDate);
 
           public async Task<bool> UpdateWorktimeAsync(int worktimeCode, UpdateEmployeeWorktimeDto worktimeDto)
           {

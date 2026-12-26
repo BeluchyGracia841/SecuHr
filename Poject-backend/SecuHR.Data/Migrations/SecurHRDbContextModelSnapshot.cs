@@ -30,6 +30,9 @@ namespace SecuHR.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(6)
@@ -435,6 +438,11 @@ namespace SecuHR.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Browser")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -453,10 +461,15 @@ namespace SecuHR.Data.Migrations
                         .HasMaxLength(45)
                         .HasColumnType("nvarchar(45)");
 
+                    b.Property<string>("OperatingSystem")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("PerformedBy")
                         .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -478,6 +491,9 @@ namespace SecuHR.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("Content")
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -1219,6 +1235,10 @@ namespace SecuHR.Data.Migrations
                     b.Property<decimal>("PrvBal")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("PyCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -1343,6 +1363,21 @@ namespace SecuHR.Data.Migrations
                     b.Property<decimal>("EmpyrOthearnings")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("EmpyrTbenefit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("EmpyrTdeductible")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("EmpyrTovertime")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("EmpyrTsanc")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("EmpyrTsloan")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -1351,6 +1386,58 @@ namespace SecuHR.Data.Migrations
                     b.HasIndex("EmpCode");
 
                     b.ToTable("employee_payroll");
+                });
+
+            modelBuilder.Entity("SecurHR.Core.Models.EmployeePayrollLine", b =>
+                {
+                    b.Property<int>("LineCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LineCode"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmpCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("PyCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("LineCode");
+
+                    b.HasIndex("PyCode", "EmpCode");
+
+                    b.ToTable("employee_payroll_line");
                 });
 
             modelBuilder.Entity("SecurHR.Core.Models.EmployeePi", b =>
@@ -1705,6 +1792,9 @@ namespace SecuHR.Data.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<bool>("Reopened")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -1720,6 +1810,38 @@ namespace SecuHR.Data.Migrations
                     b.HasIndex("EmpSchedCode");
 
                     b.ToTable("employee_worktime");
+                });
+
+            modelBuilder.Entity("SecurHR.Core.Models.EmployeeWorktimeOvertime", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EktCode")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Hours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("OtAbrev")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EktCode");
+
+                    b.ToTable("employee_worktime_overtime");
                 });
 
             modelBuilder.Entity("SecurHR.Core.Models.Equipment", b =>
@@ -2804,6 +2926,55 @@ namespace SecuHR.Data.Migrations
                     b.ToTable("stock_out");
                 });
 
+            modelBuilder.Entity("SecurHR.Core.Models.StoredDocument", b =>
+                {
+                    b.Property<int>("DocId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocId"));
+
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DocExtension")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("DocName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UploadedBy")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.HasKey("DocId");
+
+                    b.ToTable("stored_document");
+                });
+
             modelBuilder.Entity("SecurHR.Core.Models.SystemConfig", b =>
                 {
                     b.Property<int>("Id")
@@ -3477,6 +3648,17 @@ namespace SecuHR.Data.Migrations
                     b.Navigation("Payroll");
                 });
 
+            modelBuilder.Entity("SecurHR.Core.Models.EmployeePayrollLine", b =>
+                {
+                    b.HasOne("SecurHR.Core.Models.EmployeePayroll", "EmployeePayroll")
+                        .WithMany("Lines")
+                        .HasForeignKey("PyCode", "EmpCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeePayroll");
+                });
+
             modelBuilder.Entity("SecurHR.Core.Models.EmployeePi", b =>
                 {
                     b.HasOne("SecurHR.Core.Models.Address", "Address")
@@ -3596,6 +3778,17 @@ namespace SecuHR.Data.Migrations
                     b.Navigation("Employee");
 
                     b.Navigation("EmployeeSchedule");
+                });
+
+            modelBuilder.Entity("SecurHR.Core.Models.EmployeeWorktimeOvertime", b =>
+                {
+                    b.HasOne("SecurHR.Core.Models.EmployeeWorktime", "Worktime")
+                        .WithMany("Overtimes")
+                        .HasForeignKey("EktCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Worktime");
                 });
 
             modelBuilder.Entity("SecurHR.Core.Models.Equipment", b =>
@@ -4049,6 +4242,11 @@ namespace SecuHR.Data.Migrations
                     b.Navigation("LoanBalances");
                 });
 
+            modelBuilder.Entity("SecurHR.Core.Models.EmployeePayroll", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
             modelBuilder.Entity("SecurHR.Core.Models.EmployeePi", b =>
                 {
                     b.Navigation("Assignments");
@@ -4107,6 +4305,11 @@ namespace SecuHR.Data.Migrations
             modelBuilder.Entity("SecurHR.Core.Models.EmployeeSchedule", b =>
                 {
                     b.Navigation("Worktimes");
+                });
+
+            modelBuilder.Entity("SecurHR.Core.Models.EmployeeWorktime", b =>
+                {
+                    b.Navigation("Overtimes");
                 });
 
             modelBuilder.Entity("SecurHR.Core.Models.Leave", b =>

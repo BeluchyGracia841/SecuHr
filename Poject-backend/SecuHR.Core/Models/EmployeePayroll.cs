@@ -34,6 +34,19 @@ namespace SecurHR.Core.Models
 
           public decimal EmpyrNsalary { get; set; } = 0;
 
+          [Column(TypeName = "decimal(18,2)")]
+          public decimal EmpyrTovertime { get; set; } = 0;
+          [Column(TypeName = "decimal(18,2)")]
+          public decimal EmpyrTbenefit { get; set; } = 0;
+          [Column(TypeName = "decimal(18,2)")]
+          public decimal EmpyrTdeductible { get; set; } = 0;
+          [Column(TypeName = "decimal(18,2)")]
+          public decimal EmpyrTsloan { get; set; } = 0;
+          [Column(TypeName = "decimal(18,2)")]
+          public decimal EmpyrTsanc { get; set; } = 0;
+
+          public virtual ICollection<EmployeePayrollLine> Lines { get; set; } = new List<EmployeePayrollLine>();
+
           // Navigation properties
           [ForeignKey("PyCode")]
           public virtual Payroll Payroll { get; set; }

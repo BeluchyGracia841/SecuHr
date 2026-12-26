@@ -13,7 +13,7 @@ export default function LoansListLoading() {
       <main className="container mx-auto px-6 py-8">
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-3 items-center justify-between">
               <Skeleton className="h-8 w-96" />
               <div className="flex items-center space-x-2">
                 <Skeleton className="h-10 w-32" />

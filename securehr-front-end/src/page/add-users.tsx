@@ -1,6 +1,6 @@
 "use client"
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,6 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { User, Mail } from "lucide-react"
 import { inviteUser, type UserRole, type UserStatus } from "@/service/user-service"
 import { USER_ROLE_OPTIONS } from "@/lib/access-control"
+import { authService } from "@/service/auth-service"
+import { getBranches, type Branch } from "@/service/branch-service"
 import { getApiErrorMessage } from "@/lib/api-error"
 
 export default function NewUserPage() {
@@ -21,7 +23,16 @@ export default function NewUserPage() {
     fonction: "",
     userRole: "" as UserRole | "",
     userStatus: "actif" as UserStatus,
+    branchId: "",
+    message: "",
   })
+  const isSuperAdmin = authService.getCurrentUser()?.userRole === "super_admin"
+  const [branches, setBranches] = useState<Branch[]>([])
+
+  useEffect(() => {
+    if (!isSuperAdmin) return
+    getBranches().then(setBranches).catch((err) => setApiError(getApiErrorMessage(err, "Impossible de charger les branches")))
+  }, [isSuperAdmin])
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
@@ -31,7 +42,9 @@ export default function NewUserPage() {
   }
 
   const isFormValid = () => {
-    return formData.firstName && formData.lastName && formData.email && formData.fonction && formData.userRole
+    return formData.firstName && formData.lastName && formData.email && formData.fonction && formData.userRole &&
+      // Without a branch, only a super admin has something to work on.
+      (!isSuperAdmin || formData.userRole === "super_admin" || formData.branchId)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,21 +55,21 @@ export default function NewUserPage() {
     setApiError(null)
 
     try {
-      await inviteUser({
+      const result = await inviteUser({
         firstName: formData.firstName,
         lastName: formData.lastName,
         fonction: formData.fonction,
         email: formData.email,
         userRole: formData.userRole as UserRole,
         userStatus: formData.userStatus,
+        branchId: formData.branchId ? Number(formData.branchId) : undefined,
+        message: formData.message || undefined,
       })
 
-      // L'invitation est déjà créée ET l'email déjà envoyé côté backend
-      // (AuthenticationService.SendInvitationAsync). L'étape suivante n'est
-      // qu'un écran de confirmation.
-      navigate(
-        `/settings/invite/users?email=${encodeURIComponent(formData.email)}&firstName=${encodeURIComponent(formData.firstName)}&lastName=${encodeURIComponent(formData.lastName)}`,
-      )
+      // The link opens an account: it travels in the page state, not in the address bar.
+      navigate("/settings/invite/users", {
+        state: { email: formData.email, name: `${formData.firstName} ${formData.lastName}`, ...result },
+      })
     } catch (err) {
       setApiError(getApiErrorMessage(err, "Erreur lors de la création de l'invitation"))
     } finally {
@@ -139,13 +152,41 @@ export default function NewUserPage() {
                     <SelectValue placeholder="Sélectionnez un rôle" />
                   </SelectTrigger>
                   <SelectContent>
-                    {USER_ROLE_OPTIONS.map((role) => (
+                    {USER_ROLE_OPTIONS.filter((role) => isSuperAdmin || role.value !== "super_admin").map((role) => (
                       <SelectItem key={role.value} value={role.value}>
                         {role.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              {isSuperAdmin && formData.userRole !== "super_admin" && (
+                <div className="space-y-2">
+                  <Label htmlFor="branchId">Branche *</Label>
+                  <Select value={formData.branchId} onValueChange={(value) => handleInputChange("branchId", value)}>
+                    <SelectTrigger id="branchId">
+                      <SelectValue placeholder="Sélectionnez une branche" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {branches.map((branch) => (
+                        <SelectItem key={branch.branchId} value={String(branch.branchId)}>
+                          {branch.branchName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="message">Message</Label>
+                <Input
+                  id="message"
+                  value={formData.message}
+                  onChange={(e) => handleInputChange("message", e.target.value)}
+                  placeholder="Ajouté à l'email d'invitation (facultatif)"
+                />
               </div>
 
               <div className="space-y-2">

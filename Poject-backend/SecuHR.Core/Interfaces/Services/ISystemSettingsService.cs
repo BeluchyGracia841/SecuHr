@@ -1,4 +1,4 @@
-using SecurHR.Core.DTOs.Requests;
+﻿using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -26,11 +26,12 @@ namespace SecurHR.Core.Interfaces.Services
           Task<List<BackupRecordResponseDto>> GetBackupsAsync();
           Task<BackupRecordResponseDto> CreateBackupAsync(CreateBackupDto dto, string performedBy);
           Task<bool> RestoreBackupAsync(int id, string performedBy);
+          Task RestoreFileAsync(byte[] file, string performedBy);
           Task<bool> DeleteBackupAsync(int id);
           Task<(byte[] Content, string FileName)> DownloadBackupAsync(int id);
 
           // Journal d'audit
-          Task<List<AuditLogResponseDto>> GetAuditLogsAsync(string category, int limit, int offset);
+          Task<List<AuditLogResponseDto>> GetAuditLogsAsync(string category, int limit, int offset, string user = "", string evt = "");
           Task<byte[]> ExportAuditLogsAsync();
           Task LogAsync(string action, string performedBy, string details, string status, string ipAddress, string category);
 

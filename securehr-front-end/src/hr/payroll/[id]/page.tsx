@@ -55,7 +55,6 @@ interface EmployeePayrollDetailState {
 
 const SEARCH_FIELDS = [
   { value: "emp_code", label: "Employé" },
-  { value: "empyr_gsalary", label: "Salaire" },
   { value: "empyr_gsalary", label: "Salaire brut" },
   { value: "empyr_othearnings", label: "Autres revenus" },
   { value: "pyr_twithdraw", label: "Prélèvements" },
@@ -235,7 +234,7 @@ export default function PayrollDetailPage() {
         <Card className="p-6 mb-6 border-gray-300">
           <div className="space-y-4">
             {/* GROUP 1 */}
-            <div className="grid grid-cols-5 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
               <Select
                 value={state.searchField}
                 onValueChange={(value) =>
@@ -335,7 +334,7 @@ export default function PayrollDetailPage() {
         {/* Results Card */}
         <Card className="border-gray-300">
           <div className="p-6">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-4">
               <h2 className="text-lg font-semibold text-[#111827]">
                 {t("Employés trouvés: {{count}}", {
                   count: state.filteredEmployees.length,

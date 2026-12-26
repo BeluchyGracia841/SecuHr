@@ -120,25 +120,25 @@ export default function PayrollPrintPage() {
                 <tr className="bg-gray-100 border-t-2 border-b-2 border-[#111827]">
                   <td className="p-3 font-semibold text-[#111827]">Salaire Brut Total</td>
                   <td className="p-3 text-right font-bold">
-                    {payroll.pyr_tgsalary.toLocaleString("fr-FR")} €
+                    {payroll.pyr_tgsalary.toLocaleString("fr-FR")}
                   </td>
                 </tr>
                 <tr className="border-b border-gray-300">
                   <td className="p-3">Autres Revenus</td>
                   <td className="p-3 text-right">
-                    {payroll.other_tearnings.toLocaleString("fr-FR")} €
+                    {payroll.other_tearnings.toLocaleString("fr-FR")}
                   </td>
                 </tr>
                 <tr className="border-b border-gray-300">
                   <td className="p-3">Prélèvements</td>
                   <td className="p-3 text-right">
-                    -{payroll.pyr_twithdraw.toLocaleString("fr-FR")} €
+                    -{payroll.pyr_twithdraw.toLocaleString("fr-FR")}
                   </td>
                 </tr>
                 <tr className="bg-green-50 border-t-2 border-b-2 border-green-600">
                   <td className="p-3 font-semibold text-green-900">Salaire Net Total</td>
                   <td className="p-3 text-right font-bold text-green-900">
-                    {payroll.pyr_tnsalary.toLocaleString("fr-FR")} €
+                    {payroll.pyr_tnsalary.toLocaleString("fr-FR")}
                   </td>
                 </tr>
               </tbody>

@@ -82,25 +82,6 @@ namespace SecurHR.Services.Implementations
 
                await _context.SaveChangesAsync();
 
-               // Mettre à jour le status_log
-               var statusLog = new StatusLog
-               {
-                    SlDate = DateTime.UtcNow,
-                    SlCategory = "Équipement",
-                    SlDescription = $"{equipment.EqType} {equipment.EqMark} {equipment.EqModel}",
-                    SlSerie = serie,
-                    EqSerie = serie,
-                    StlQty = 1,
-                    SlStatus = status,
-                    SlCondition = equipment.EqCondition,
-                    BranchId = equipment.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusLogs.AddAsync(statusLog);
-               await _context.SaveChangesAsync();
-
                return true;
           }
 
@@ -181,6 +162,16 @@ namespace SecurHR.Services.Implementations
                     UpdatedAt = DateTime.UtcNow
                };
 
+               // La remise ferme l'assignation et garde le nom de celui qui rend.
+               var open = await _context.StockOuts
+                   .Where(o => o.EqSerie == serie && o.StoStatus == "Assignation").ToListAsync();
+               foreach (var o in open) o.StoStatus = "Remise";
+               var last = open.OrderByDescending(o => o.StoDate).FirstOrDefault();
+               stockOut.ConsType = last?.ConsType;
+               stockOut.ConsName = last?.ConsName;
+               stockOut.EmpCode = last?.EmpCode;
+               stockOut.Scode = last?.Scode;
+
                await _context.StockOuts.AddAsync(stockOut);
                await _context.SaveChangesAsync();
 
@@ -225,41 +216,6 @@ namespace SecurHR.Services.Implementations
 
                await _context.StockEntries.AddAsync(stockEntry);
 
-               // Créer un status_log
-               var statusLog = new StatusLog
-               {
-                    SlDate = DateTime.UtcNow,
-                    SlCategory = "Équipement",
-                    SlDescription = $"{entity.EqType} {entity.EqMark} {entity.EqModel}",
-                    SlSerie = entity.EqSerie,
-                    EqSerie = entity.EqSerie,
-                    StlQty = 1,
-                    SlStatus = "En stock",
-                    SlCondition = entity.EqCondition,
-                    BranchId = entity.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StatusLogs.AddAsync(statusLog);
-
-               // Créer un stock_log
-               var stockLog = new StockLog
-               {
-                    StkDate = DateTime.UtcNow,
-                    StkCategory = "Équipement",
-                    StkDescription = $"{entity.EqType} {entity.EqMark} {entity.EqModel}",
-                    EqSerie = entity.EqSerie,
-                    StkInit = 0,
-                    StkIn = 1,
-                    StkOut = 0,
-                    StkBal = 1,
-                    BranchId = entity.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StockLogs.AddAsync(stockLog);
                await _context.SaveChangesAsync();
           }
      }

@@ -57,6 +57,7 @@ import { Badge } from "./ui/badge";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/tooltip";
 import { getBranches } from "@/service/branch-service";
 import { authService } from "@/service/auth-service";
+import { BRANCH_KEY } from "@/api/axiosInstance";
 import { cn } from "@/lib/utils";
 import {
   canAccessModule,
@@ -163,6 +164,29 @@ const NAV_GROUPS: NavGroup[] = [
         list: "/hr/medecins/list",
         new: "/hr/medecins/new",
       }),
+      {
+        kind: "branch",
+        label: "Présence",
+        icon: Calendar,
+        children: [
+          link("Horaires de la semaine", "/hr/schedules", Calendar),
+          link("Temps de travail", "/hr/worktime", Activity),
+          link("Congés des employés", "/hr/leaves", ListTodo),
+        ],
+      },
+      {
+        kind: "branch",
+        label: "Registres",
+        icon: BookOpen,
+        children: [
+          link("Affectations", "/hr/assignments", MapPin),
+          link("Salaires", "/hr/salaries", Banknote),
+          link("Prêts des employés", "/hr/loans", Banknote),
+          link("Bénéfices des employés", "/hr/benefits", Heart),
+          link("Déductibles des employés", "/hr/deductibles", Receipt),
+          link("Sanctions des employés", "/hr/sanctions", Gavel),
+        ],
+      },
     ],
   },
   {
@@ -209,6 +233,17 @@ const NAV_GROUPS: NavGroup[] = [
           link("Nouvelle Sortie", "/inventory/stock-out/new", UserPlus),
         ],
       },
+      {
+        kind: "branch",
+        label: "Rapports et journaux",
+        icon: BarChart3,
+        children: [
+          link("Rapports", "/inventory/report", BarChart3),
+          link("Résumé des statuts", "/inventory/status-sum/list", ListTodo),
+          link("Journal des statuts", "/inventory/status-logs", FileText),
+          link("Journal des assignations", "/inventory/assignment-logs", FileText),
+        ],
+      },
     ],
   },
   {
@@ -233,6 +268,7 @@ const NAV_GROUPS: NavGroup[] = [
         new: "/settings/schedules/new",
         list: "/settings/schedules/list",
       }),
+      link("Heures supplémentaires", "/settings/overtimes", Calendar),
       listAndNew("Bénéfices et avantages", Heart, {
         new: "/settings/benefits/new",
         list: "/settings/benefits/list",
@@ -278,6 +314,12 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: "Documentation",
+    icon: BookOpen,
+    module: "documentation",
+    children: [link("Documents", "/documentation", FileText)],
+  },
+  {
     label: "Administration",
     icon: Database,
     module: "system",
@@ -300,6 +342,7 @@ const NAV_GROUPS: NavGroup[] = [
           link("Configuration", "/settings/system-settings/system-config", Settings),
           link("Clés API", "/settings/system-settings/api-keys", Key),
           link("Sauvegarde", "/settings/system-settings/backup-restore", Database),
+          link("Import CSV", "/settings/system-settings/import", FileText),
           link("Audit", "/settings/system-settings/audit-logs", FileText),
           link("Maintenance", "/settings/system-settings/maintenance", Zap),
           link("Santé", "/settings/system-settings/health", BarChart3),
@@ -744,7 +787,7 @@ const BranchSwitcher = ({
     return (
       <div className="hidden md:flex items-center gap-2 h-9 px-3 rounded-lg bg-white/5 text-sm text-white/70">
         <Building2 className="h-4 w-4 shrink-0 text-[#ff6600]" />
-        <span className="max-w-[12rem] truncate">{currentBranch.name}</span>
+        <span className="max-w-[12rem] truncate">{t(currentBranch.name)}</span>
       </div>
     );
   }
@@ -761,7 +804,7 @@ const BranchSwitcher = ({
         aria-label={t("Changer de branche")}
       >
         <GitBranch className="h-4 w-4 shrink-0 text-[#ff6600]" />
-        <span className="max-w-[12rem] truncate">{currentBranch.name}</span>
+        <span className="max-w-[12rem] truncate">{t(currentBranch.name)}</span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={10} className="w-72">
@@ -777,7 +820,7 @@ const BranchSwitcher = ({
           >
             <Building2 className="h-4 w-4 shrink-0 opacity-70" />
             <div className="min-w-0 flex-1">
-              <div className="truncate font-medium">{branch.name}</div>
+              <div className="truncate font-medium">{t(branch.name)}</div>
               {branch.location && (
                 <div className="truncate text-xs text-muted-foreground">{branch.location}</div>
               )}
@@ -888,6 +931,9 @@ const DEFAULT_USER: User = {
   notifications: 0,
 };
 
+/** What a super admin sees until they choose a branch. */
+const ALL_BRANCHES: Branch = { id: 0, name: "Toutes les branches", location: "" };
+
 const DEFAULT_BRANCH: Branch = { id: 1, name: "Siège Social", location: "" };
 
 // --- Main component --------------------------------------------------------
@@ -944,8 +990,18 @@ const SharedHeader = ({
           name: b.branchName,
           location: b.branchAddress,
         }));
-        setBranches(data);
-        if (data.length > 0 && !currentBranchProp) setCurrentBranch(data[0]);
+        if (currentBranchProp) {
+          setBranches(data);
+          return;
+        }
+        const user = authService.getCurrentUser();
+        const all = user?.userRole === "super_admin" ? [ALL_BRANCHES, ...data] : data;
+        const wanted = user?.userRole === "super_admin"
+          ? Number(localStorage.getItem(BRANCH_KEY) ?? 0)
+          : user?.branchId;
+        setBranches(all);
+        const chosen = all.find((b) => b.id === wanted) ?? all[0];
+        if (chosen) setCurrentBranch(chosen);
       } catch (err) {
         console.error("Failed to fetch branches:", err);
       }
@@ -960,9 +1016,13 @@ const SharedHeader = ({
 
   const switchBranch = useCallback(
     (branch: Branch) => {
-      if (canAccessAllBranches) setCurrentBranch(branch);
+      if (!canAccessAllBranches || branch.id === currentBranch.id) return;
+      if (branch.id === 0) localStorage.removeItem(BRANCH_KEY);
+      else localStorage.setItem(BRANCH_KEY, String(branch.id));
+      // Every open list belongs to the branch being left: start afresh.
+      window.location.assign("/dashboard");
     },
-    [canAccessAllBranches],
+    [canAccessAllBranches, currentBranch.id],
   );
 
   const handleLogout = useCallback(async () => {
@@ -1061,7 +1121,7 @@ const SharedHeader = ({
           <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-gray-900 border-t border-white/10 px-2 py-3 space-y-1">
             <div className="md:hidden px-3 pb-2 flex items-center gap-2 text-sm text-white/70">
               <Building2 className="h-4 w-4 shrink-0 text-[#ff6600]" />
-              <span className="truncate">{currentBranch.name}</span>
+              <span className="truncate">{t(currentBranch.name)}</span>
             </div>
             {visibleGroups.map((group) => (
               <MobileNode
@@ -1092,7 +1152,7 @@ const SharedHeader = ({
                     )}
                   >
                     <Building2 className="h-4 w-4 shrink-0 opacity-70" />
-                    <span className="truncate">{branch.name}</span>
+                    <span className="truncate">{t(branch.name)}</span>
                   </button>
                 ))}
               </div>

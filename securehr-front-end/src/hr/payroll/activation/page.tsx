@@ -12,7 +12,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { payrollService } from "@/service/payroll-service";
+import { payrollService, type WorktimeWeek } from "@/service/payroll-service";
 import type { Payroll } from "@/types/payroll";
 import { getApiErrorMessage } from "@/lib/api-error"
 
@@ -24,14 +24,11 @@ interface ActivationState {
   error: string;
 }
 
-// NOTE: le backend n'expose aucun endpoint pour les "horaires de présence"
-// activables (voir payrollService.getWorktimeRecords - retourne toujours []).
-// Ce volet de la page reste donc vide tant que cet endpoint n'existe pas côté
-// backend, plutôt que d'afficher de fausses données.
 export default function ActivationPage() {
   const { t } = useTranslation(["hrPayroll", "common"]);
   const navigate = useNavigate();
   const [payrolls, setPayrolls] = useState<Payroll[]>([]);
+  const [weeks, setWeeks] = useState<WorktimeWeek[]>([]);
   const [loadingPayrolls, setLoadingPayrolls] = useState(true);
   const [state, setState] = useState<ActivationState>({
     activationType: "Aucun",
@@ -47,18 +44,18 @@ export default function ActivationPage() {
       .then(setPayrolls)
       .catch(() => setState((prev) => ({ ...prev, error: t("Erreur lors du chargement des paies") })))
       .finally(() => setLoadingPayrolls(false));
+    payrollService
+      .getWorktimeWeeks()
+      .then(setWeeks)
+      .catch((err) => setState((prev) => ({ ...prev, error: getApiErrorMessage(err, t("Impossible de charger les semaines", { ns: "modules" })) })));
   }, []);
 
   const selectedPayroll = payrolls.find((p) => p.pyr_code === state.selectedItem) ?? null;
 
-  const getAvailableItems = () => {
-    if (state.activationType === "Présence") {
-      return [] // aucun endpoint backend pour les horaires de présence
-    } else if (state.activationType === "Paie") {
-      return payrolls;
-    }
-    return [];
-  };
+  const availableItems =
+    state.activationType === "Présence"
+      ? weeks.filter((w) => !w.reopened).map((w) => ({ value: w.startDate, label: w.display }))
+      : payrolls.map((p) => ({ value: p.pyr_code, label: p.pyr_name }));
 
   const canActivate = () => {
     if (state.activationType === "Paie") {
@@ -74,7 +71,26 @@ export default function ActivationPage() {
     return state.selectedItem !== "";
   };
 
+  const reopenWeek = async () => {
+    const week = weeks.find((w) => w.startDate === state.selectedItem);
+    if (!week) return;
+    setState((prev) => ({ ...prev, isLoading: true, message: "", error: "" }));
+    try {
+      await payrollService.reopenWeek(week.startDate);
+      setWeeks(await payrollService.getWorktimeWeeks());
+      setState((prev) => ({
+        ...prev,
+        isLoading: false,
+        selectedItem: "",
+        message: t("Les horaires de la semaine {{name}} sont de nouveau modifiables. Générez ensuite le temps de travail, puis la paie.", { ns: "modules", name: week.display }),
+      }));
+    } catch (err) {
+      setState((prev) => ({ ...prev, isLoading: false, error: getApiErrorMessage(err, t("Erreur lors de la réactivation")) }));
+    }
+  };
+
   const handleActivate = async () => {
+    if (state.activationType === "Présence") return reopenWeek();
     if (state.activationType !== "Paie" || !selectedPayroll) return;
 
     setState((prev) => ({ ...prev, isLoading: true, message: "", error: "" }));
@@ -193,23 +209,18 @@ export default function ActivationPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">{t("Spécifier")}</SelectItem>
-                    {getAvailableItems().map((item: Payroll) => (
-                      <SelectItem key={item.pyr_code} value={item.pyr_code}>
-                        {item.pyr_name}
+                    {availableItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
 
-                {state.activationType === "Présence" && (
-                  <Alert className="bg-yellow-50 border-yellow-200">
-                    <AlertCircle className="h-4 w-4 text-yellow-600" />
-                    <AlertDescription className="text-yellow-700">
-                      {t(
-                        "Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore (gestion des horaires de présence activables).",
-                      )}
-                    </AlertDescription>
-                  </Alert>
+                {state.activationType === "Présence" && weeks.every((w) => w.reopened) && (
+                  <p className="text-sm text-muted-foreground">
+                    {t("Aucune semaine à réactiver : seules celles de la dernière paie, tant qu'elle est en cours, peuvent l'être.", { ns: "modules" })}
+                  </p>
                 )}
                 {state.activationType === "Paie" && loadingPayrolls && (
                   <p className="text-sm text-muted-foreground">{t("Chargement des paies...")}</p>
@@ -277,11 +288,7 @@ export default function ActivationPage() {
               </Button>
               <Button
                 onClick={handleActivate}
-                disabled={
-                  !canActivate() ||
-                  state.isLoading ||
-                  state.activationType !== "Paie"
-                }
+                disabled={!canActivate() || state.isLoading}
                 className={`${canActivate() ? "bg-green-600 hover:bg-green-700" : "bg-gray-400"} text-white`}
               >
                 {state.isLoading && (
@@ -312,7 +319,7 @@ export default function ActivationPage() {
             <ul className="text-sm text-gray-600 space-y-2 list-disc list-inside">
               <li>
                 <strong>{t("Présence:")}</strong>{" "}
-                {t("Réactive les horaires pour modification (non disponible - endpoint backend manquant)")}
+                {t("Réactive les horaires d'une semaine de la dernière paie pour les modifier", { ns: "modules" })}
               </li>
               <li>
                 <strong>{t("Paie:")}</strong>{" "}

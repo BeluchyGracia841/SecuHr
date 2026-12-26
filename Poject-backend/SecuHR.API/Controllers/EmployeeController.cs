@@ -309,6 +309,112 @@ namespace SecurHR.API.Controllers
                }
           }
 
+          // ---------- Lignes rattachées à l'employé ----------
+
+          private Task<IActionResult> Edited(Task<bool> edit, string message) => Attempt(async () =>
+               await edit ? ApiResponse(true, message) : ApiNotFound("Ligne non trouvée"));
+
+          [HttpDelete("{id}/contact-urgence")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteContact(string id) =>
+               Edited(_employeeService.DeleteContactAsync(id), "Effacé avec succès");
+
+          [HttpPut("{id}/dependent/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> UpdateDependent(string id, int code, [FromBody] CreateEmployeeDependentDto dto) =>
+               Edited(_employeeService.EditDependentAsync(id, code, dto), "Modifié avec succès");
+
+          [HttpDelete("{id}/dependent/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteDependent(string id, int code) =>
+               Edited(_employeeService.EditDependentAsync(id, code, null), "Effacé avec succès");
+
+          [HttpPut("{id}/qualification/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> UpdateQualification(string id, int code, [FromBody] CreateEmployeeQualificationDto dto) =>
+               Edited(_employeeService.EditQualificationAsync(id, code, dto), "Modifié avec succès");
+
+          [HttpDelete("{id}/qualification/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteQualification(string id, int code) =>
+               Edited(_employeeService.EditQualificationAsync(id, code, null), "Effacé avec succès");
+
+          [HttpPut("{id}/experience/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> UpdateExperience(string id, int code, [FromBody] CreateEmployeeExperienceDto dto) =>
+               Edited(_employeeService.EditExperienceAsync(id, code, dto), "Modifié avec succès");
+
+          [HttpDelete("{id}/experience/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteExperience(string id, int code) =>
+               Edited(_employeeService.EditExperienceAsync(id, code, null), "Effacé avec succès");
+
+          [HttpPut("{id}/onboard/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> UpdateOnboarding(string id, int code, [FromBody] CreateEmployeeOnboardingDto dto) =>
+               Edited(_employeeService.EditOnboardingAsync(id, code, dto), "Modifié avec succès");
+
+          [HttpDelete("{id}/onboard/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteOnboarding(string id, int code) =>
+               Edited(_employeeService.EditOnboardingAsync(id, code, null), "Effacé avec succès");
+
+          [HttpPut("{id}/promote/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> UpdatePromotion(string id, int code, [FromBody] CreateEmployeePromotionDto dto) =>
+               Edited(_employeeService.EditPromotionAsync(id, code, dto), "Modifié avec succès");
+
+          [HttpDelete("{id}/promote/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeletePromotion(string id, int code) =>
+               Edited(_employeeService.EditPromotionAsync(id, code, null), "Effacé avec succès");
+
+          [HttpPut("{id}/offboard/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> UpdateOffboarding(string id, int code, [FromBody] CreateEmployeeOffboardingDto dto) =>
+               Edited(_employeeService.EditOffboardingAsync(id, code, dto), "Modifié avec succès");
+
+          [HttpDelete("{id}/offboard/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteOffboarding(string id, int code) =>
+               Edited(_employeeService.EditOffboardingAsync(id, code, null), "Effacé avec succès");
+
+          // ---------- Bénéfices et déductibles ----------
+
+          [HttpGet("benefits")]
+          public async Task<IActionResult> GetBenefits([FromQuery] string? empCode, [FromQuery] string? search) =>
+               ApiResponse(await _employeeService.GetBenefitsAsync(empCode ?? "", search ?? ""));
+
+          [HttpPost("benefits")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> SaveBenefit([FromBody] EmployeeBenefitDto dto) => Attempt(async () =>
+          {
+               await _employeeService.SaveBenefitAsync(dto);
+               return ApiResponse(true, "Bénéfice enregistré avec succès");
+          });
+
+          [HttpDelete("benefits/{empCode}/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteBenefit(string empCode, int code) =>
+               Edited(_employeeService.DeleteBenefitAsync(empCode, code), "Effacé avec succès");
+
+          [HttpGet("deductibles")]
+          public async Task<IActionResult> GetDeductibles([FromQuery] string? empCode, [FromQuery] string? search) =>
+               ApiResponse(await _employeeService.GetDeductiblesAsync(empCode ?? "", search ?? ""));
+
+          [HttpPost("deductibles")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> SaveDeductible([FromBody] EmployeeDeductibleDto dto) => Attempt(async () =>
+          {
+               await _employeeService.SaveDeductibleAsync(dto);
+               return ApiResponse(true, "Déductible enregistré avec succès");
+          });
+
+          [HttpDelete("deductibles/{empCode}/{code:int}")]
+          [Authorize(Roles = AccessRoles.HrDelete)]
+          public Task<IActionResult> DeleteDeductible(string empCode, int code) =>
+               Edited(_employeeService.DeleteDeductibleAsync(empCode, code), "Effacé avec succès");
+
           [HttpDelete("{id}")]
           [Authorize(Roles = AccessRoles.SuperAdminOnly)]
           public async Task<IActionResult> Delete(string id)

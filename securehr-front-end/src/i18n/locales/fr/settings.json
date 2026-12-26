@@ -322,5 +322,17 @@
   "Nom": "Nom",
   "Type": "Type",
   "Chargement...": "Chargement...",
-  "Nouveau": "Nouveau"
+  "Nouveau": "Nouveau",
+  "Super administrateur": "Super administrateur",
+  "RH - Administrateur": "RH - Administrateur",
+  "RH - Gestionnaire": "RH - Gestionnaire",
+  "Ops - Administrateur": "Ops - Administrateur",
+  "Ops - Gestionnaire": "Ops - Gestionnaire",
+  "Dispatch - Administrateur": "Dispatch - Administrateur",
+  "Dispatch - Gestionnaire": "Dispatch - Gestionnaire",
+  "Logistique - Administrateur": "Logistique - Administrateur",
+  "Logistique - Gestionnaire": "Logistique - Gestionnaire",
+  "Lecteur": "Lecteur",
+  "Rechercher une fonction...": "Rechercher une fonction...",
+  "Erreur lors du chargement du département": "Erreur lors du chargement du département"
 }

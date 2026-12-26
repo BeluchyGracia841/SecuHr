@@ -177,7 +177,8 @@ namespace SecurHR.Services.Mappings
                CreateMap<EmployeeDependent, EmployeeDependentResponseDto>();
                CreateMap<EmployeeQualification, EmployeeQualificationResponseDto>();
                CreateMap<EmployeeExperience, EmployeeExperienceResponseDto>();
-               CreateMap<EmployeeSalary, EmployeeSalaryResponseDto>();
+               CreateMap<EmployeeSalary, EmployeeSalaryResponseDto>()
+                   .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.Employee != null ? $"{src.Employee.EmpFirstname} {src.Employee.EmpLastname}" : null));
                CreateMap<CreateEmployeeSalaryDto, EmployeeSalary>();
                // Nullable<T> -> T (DateTime, decimal) : la condition ForAllMembers
                // "srcMember != null" ne bloque pas correctement l'écrasement d'un champ
@@ -199,8 +200,10 @@ namespace SecurHR.Services.Mappings
                // EMPLOYEE LOAN
                // ============================================
                CreateMap<EmployeeLoan, EmployeeLoanResponseDto>()
+                   .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.Employee != null ? $"{src.Employee.EmpFirstname} {src.Employee.EmpLastname}" : null))
                    .ForMember(dest => dest.SlName, opt => opt.MapFrom(src => src.SalaryLoan.SlName))
-                   .ForMember(dest => dest.ActualBalance, opt => opt.Ignore())
+                   .ForMember(dest => dest.ActualBalance, opt => opt.MapFrom(src =>
+                       src.LoanBalances != null ? src.EmpLnDebt - src.LoanBalances.Sum(b => b.AccrPmnt) : src.EmpLnDebt))
                    .ForMember(dest => dest.Balances, opt => opt.MapFrom(src => src.LoanBalances));
                CreateMap<CreateEmployeeLoanDto, EmployeeLoan>();
                // Voir commentaire sur UpdateEmployeeSalaryDto : membre nullable de type
@@ -268,7 +271,8 @@ namespace SecurHR.Services.Mappings
                // EMPLOYEE WORKTIME
                // ============================================
                CreateMap<EmployeeWorktime, EmployeeWorktimeResponseDto>()
-                   .ForMember(dest => dest.OvertimeHours, opt => opt.Ignore())
+                   .ForMember(dest => dest.OvertimeHours, opt => opt.MapFrom(src => src.Overtimes.Sum(o => o.Hours)))
+                   .ForMember(dest => dest.Overtimes, opt => opt.MapFrom(src => src.Overtimes.ToDictionary(o => o.OtAbrev, o => o.Hours)))
                    .ForMember(dest => dest.TotalHours, opt => opt.Ignore());
 
                // ============================================
@@ -280,6 +284,7 @@ namespace SecurHR.Services.Mappings
                CreateMap<UpdatePayrollDto, Payroll>()
                    .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
+               CreateMap<EmployeePayrollLine, PayrollLineDto>();
                CreateMap<EmployeePayroll, EmployeePayrollResponseDto>()
                    .ForMember(dest => dest.EmpCode, opt => opt.MapFrom(src => src.EmpCode));
 

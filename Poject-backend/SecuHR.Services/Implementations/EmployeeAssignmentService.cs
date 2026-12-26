@@ -16,6 +16,18 @@ namespace SecurHR.Services.Implementations
           {
           }
 
+          /// <summary>Liste de tous les employés, avec recherche par nom ou code.</summary>
+          public override Task<PagedResultDto<EmployeeAssignmentResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, string search = "", string filter = "")
+          {
+               var query = _dbSet.Include(x => x.Employee).Include(x => x.Station).AsQueryable();
+               if (!string.IsNullOrWhiteSpace(search))
+                    query = query.Where(x => x.EmpCode.Contains(search) ||
+                         (x.Employee.EmpFirstname + " " + x.Employee.EmpLastname + " " + x.Employee.EmpFirstname).Contains(search));
+               if (!string.IsNullOrWhiteSpace(filter))
+                    query = query.Where(x => x.AssStatus == filter);
+               return PageAsync(query.OrderByDescending(x => x.AssDate).ThenBy(x => x.EmpCode), page, pageSize);
+          }
+
           public async Task<PagedResultDto<EmployeeAssignmentResponseDto>> GetAssignmentsForEmployeeAsync(string empCode, int page = 1, int pageSize = 10)
           {
                var query = _dbSet

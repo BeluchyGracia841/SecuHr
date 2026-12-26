@@ -101,6 +101,15 @@ import SystemLogPage from "./logs/system/page";
 import AccessLogPage from "./logs/access/page";
 import MessagesPage from "./communication/messages/page";
 import AnnouncementsPage from "./communication/announcements/page";
+import RegisterPage from "./auth/register/page";
+import WorktimePage from "./hr/worktime/page";
+import WeekSchedulePage from "./hr/schedules/page";
+import DocumentationPage from "./documentation/page";
+import ImportPage from "./settings/system-settings/import/page";
+import { ResourcePage } from "@/components/resource-page";
+import * as registers from "./hr/registers";
+import { assignmentLogs, statusLogs } from "./inventory/registers";
+import { overtimes } from "./settings/overtimes";
 import type { UserRole } from "@/lib/access-control";
 
 function App() {
@@ -114,6 +123,7 @@ function App() {
       <Routes>
         {/* Auth */}
         <Route path="/auth/login" element={<LoginPage />} />
+        <Route path="/auth/register" element={<RegisterPage />} />
         <Route path="/auth/verify-code" element={<VerifyCodePage />} />
         <Route path="/auth/recovery" element={<RecoveryPage />} />
         <Route element={<ProtectedRoute />}>
@@ -154,6 +164,22 @@ function App() {
               element={<ModifyDoctorPage />}
             />
             <Route path="/hr/medecins/:id" element={<DoctorDetailPage />} />
+
+            {/* Registers */}
+            <Route path="/hr/salaries" element={<ResourcePage key="/hr/salaries" config={registers.salaries} />} />
+            <Route path="/hr/loans" element={<ResourcePage key="/hr/loans" config={registers.loans} />} />
+            <Route path="/hr/leaves" element={<ResourcePage key="/hr/leaves" config={registers.leaves} />} />
+            <Route path="/hr/assignments" element={<ResourcePage key="/hr/assignments" config={registers.assignments} />} />
+            <Route path="/hr/sanctions" element={<ResourcePage key="/hr/sanctions" config={registers.sanctions} />} />
+            <Route path="/hr/benefits" element={<ResourcePage key="/hr/benefits" config={registers.benefits} />} />
+            <Route path="/hr/deductibles" element={<ResourcePage key="/hr/deductibles" config={registers.deductibles} />} />
+            <Route path="/inventory/status-logs" element={<ResourcePage key="/inventory/status-logs" config={statusLogs} />} />
+            <Route path="/inventory/assignment-logs" element={<ResourcePage key="/inventory/assignment-logs" config={assignmentLogs} />} />
+            <Route path="/settings/overtimes" element={<ResourcePage key="/settings/overtimes" config={overtimes} />} />
+            <Route path="/hr/schedules" element={<WeekSchedulePage />} />
+            <Route path="/hr/worktime" element={<WorktimePage />} />
+            <Route path="/documentation" element={<DocumentationPage />} />
+            <Route path="/settings/system-settings/import" element={<ImportPage />} />
 
             {/* HR - Payroll */}
             <Route path="/hr/payroll/list" element={<PayrollListPage />} />

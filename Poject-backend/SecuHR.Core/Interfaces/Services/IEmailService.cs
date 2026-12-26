@@ -6,7 +6,7 @@ namespace SecuHR.Core.Interfaces.Services
      {
           Task SendEmailAsync(string toEmail, string subject, string body);
           Task SendPasswordResetEmailAsync(string email, string code);
-          Task SendInvitationEmailAsync(string email, string firstName, string inviteLink);
+          Task SendInvitationEmailAsync(string email, string firstName, string inviteLink, string? message = null);
           Task SendWelcomeEmailAsync(string email, string firstName);
      }
 }

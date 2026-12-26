@@ -21,7 +21,11 @@ const asApiError = (error: unknown): ApiErrorShape =>
 export const getApiErrorMessage = (
   error: unknown,
   fallback: string,
-): string => asApiError(error).response?.data?.message ?? fallback;
+): string => {
+  const data = asApiError(error).response?.data;
+  // A field refused by validation has no message, only { errors: { Field: [why] } }.
+  return data?.message ?? Object.values(data?.errors ?? {}).flat()[0] ?? fallback;
+};
 
 /** HTTP status of the failed response, when there was one. */
 export const getApiErrorStatus = (error: unknown): number | undefined =>

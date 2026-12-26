@@ -1,0 +1,40 @@
+# Backend SecuHR sur Render : New > Blueprint, puis choisir ce dépôt.
+# Render demande les valeurs marquées "sync: false" ; elles ne sont jamais
+# écrites ici. La base SQL Server est hébergée ailleurs (voir DEPLOIEMENT.md).
+services:
+  - type: web
+    name: secuhr-api
+    runtime: docker
+    plan: free
+    # À choisir proche de la base : chaque écran fait plusieurs requêtes SQL.
+    region: virginia
+    dockerfilePath: ./Poject-backend/SecuHR.API/Dockerfile
+    dockerContext: ./Poject-backend
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Met la base à jour avant de démarrer l'API.
+      - key: MIGRER_AU_DEMARRAGE
+        value: "true"
+      - key: BehindProxy
+        value: "true"
+      - key: ClientIpHeader
+        value: CF-Connecting-IP
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      # À conserver : sans cette clé, les sauvegardes déjà faites ne se restaurent plus.
+      - key: Jwt__Secret
+        generateValue: true
+      # Adresse du front sur Vercel, sans "/" final, la même pour les deux.
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: AppUrl
+        sync: false
+      # Premier compte, créé seulement si la base n'en a aucun.
+      - key: Bootstrap__AdminUsername
+        value: admin
+      - key: Bootstrap__AdminPassword
+        sync: false
+      - key: Bootstrap__AdminEmail
+        sync: false

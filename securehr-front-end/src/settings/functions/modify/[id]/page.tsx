@@ -147,7 +147,7 @@ export default function ModifyFunctionPage() {
                 rows={4}
                 className={`${!isEditing ? "bg-gray-100" : ""} ${errors.funcDescrip ? "border-red-500" : ""}`}
               />
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap gap-3 justify-between items-center">
                 {errors.funcDescrip && (
                   <p className="text-sm text-red-500">{t("Ce champ est obligatoire (max 120 caractères)")}</p>
                 )}

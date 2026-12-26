@@ -1,8 +1,12 @@
 import axios, { type AxiosInstance } from "axios";
 
+/** Branch a super admin chose to look at; absent, they see all of them. */
+export const BRANCH_KEY = "selectedBranchId";
+
 const axiosInstance: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api",
-  timeout: 10000,
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api",
+  // A free Render service sleeps when idle and takes about a minute to wake.
+  timeout: 90000,
   headers: {
     "Content-Type": "application/json",
     // Quand l'API est exposée par un tunnel ngrok gratuit, ngrok intercale une
@@ -40,6 +44,10 @@ axiosInstance.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    const branch = localStorage.getItem(BRANCH_KEY);
+    if (branch) config.headers["X-Branch-Id"] = branch;
+    // The browser must write the multipart boundary itself.
+    if (config.data instanceof FormData) config.headers.delete("Content-Type");
     return config;
   },
   (error) => Promise.reject(error),
@@ -68,7 +76,7 @@ axiosInstance.interceptors.response.use(
     if (error.response?.data) {
       error.response.data = toCamelCase(error.response.data);
     }
-    const isLoginRequest = error.config?.url?.includes("/Auth/login");
+    const isLoginRequest = error.config?.url?.includes("/Auth/");
     if (error.response?.status === 401 && !isLoginRequest) {
       localStorage.removeItem("authToken");
       localStorage.removeItem("isAuthenticated");

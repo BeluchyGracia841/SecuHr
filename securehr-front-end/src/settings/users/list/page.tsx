@@ -11,6 +11,7 @@ import { Users, Search, Plus, Download, MoreVertical, Edit, RotateCcw } from "lu
 import { Button } from "../../../components/ui/button"
 import { getUsers, resetUserPassword, type UserInfo } from "@/service/user-service"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { isUserRole, ROLE_LABELS } from "@/lib/access-control"
 
 export default function UserListPage() {
   const navigate = useNavigate()
@@ -88,20 +89,20 @@ export default function UserListPage() {
 
   const handleResetPassword = async (user: UserInfo) => {
     try {
-      await resetUserPassword(user.username)
-      alert(t("Le mot de passe a été réinitialisé et un email a été envoyé à l'utilisateur."))
+      const result = await resetUserPassword(user.username)
+      if (result.temporaryPassword) {
+        // prompt() rather than alert(): the password can be copied from it.
+        window.prompt(t("L'email n'a pas pu partir. Transmettez vous-même ce mot de passe temporaire :", { ns: "modules" }), result.temporaryPassword)
+      } else {
+        alert(t("Le mot de passe a été réinitialisé et un email a été envoyé à l'utilisateur."))
+      }
     } catch (error) {
       alert(getApiErrorMessage(error, t("Erreur lors de la réinitialisation du mot de passe.")))
     }
   }
 
   const getRightsLabel = (role: string) => {
-    const labels: Record<string, string> = {
-      super_admin: t("Super Administrateur"),
-      admin: t("Administrateur"),
-      user: t("Utilisateur"),
-    }
-    return labels[role] || role
+    return isUserRole(role) ? t(ROLE_LABELS[role]) : role
   }
 
   const getStatusBadge = (status: string) => {

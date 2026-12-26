@@ -55,4 +55,8 @@ COPY --from=publish /app/publish .
 COPY --from=migrations /app/migrer ./migrer
 
 # Vérifie bien que le nom de la DLL est aussi en majuscules
-ENTRYPOINT ["dotnet", "SecuHR.API.dll"]
+# MIGRER_AU_DEMARRAGE=true met la base à jour avant de lancer l'API : c'est le
+# cas sur Render et en local, où une seule instance tourne et où personne n'est
+# là pour lancer "migrer" à la main. Sans cette variable, rien ne change :
+# ./scripts/deployer.sh applique les migrations lui-même.
+ENTRYPOINT ["sh", "-c", "if [ \"$MIGRER_AU_DEMARRAGE\" = \"true\" ]; then ./migrer || exit 1; fi; exec dotnet SecuHR.API.dll"]

@@ -12,14 +12,12 @@ namespace SecurHR.Core.Interfaces.Services
      {
           Task<UserResponseDto> GetUserByUsernameAsync(string username);
           Task<UserResponseDto> GetUserByEmailAsync(string email);
-          Task<bool> InviteUserAsync(CreateUserInvitationDto invitationDto);
+          Task<InvitationResultDto> InviteUserAsync(CreateUserInvitationDto invitationDto);
           Task<bool> CompleteUserRegistrationAsync(CreateUserDto userDto);
-          Task<bool> ResetUserPasswordAsync(string username);
+          Task<PasswordResetResultDto> ResetUserPasswordAsync(string username);
           Task<bool> ChangeUserPasswordAsync(string username, string oldPassword, string newPassword);
           Task<bool> UpdateUserRoleAsync(string username, string newRole);
           Task<bool> UpdateUserStatusAsync(string username, string status);
-          Task<bool> ValidateInvitationCodeAsync(int code);
-          Task<string> GenerateResetTokenAsync(string email);
-          Task<bool> SendPasswordResetEmailAsync(string email);
+          Task<bool> ValidateInvitationCodeAsync(int code, string token);
      }
 }

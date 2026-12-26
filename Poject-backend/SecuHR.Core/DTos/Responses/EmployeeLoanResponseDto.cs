@@ -5,6 +5,7 @@ namespace SecurHR.Core.DTOs.Responses
 {
      public class EmployeeLoanResponseDto
      {
+          public string? EmployeeName { get; set; }
           public int EmpLnCode { get; set; }
           public int SlCode { get; set; }
           public string SlName { get; set; }

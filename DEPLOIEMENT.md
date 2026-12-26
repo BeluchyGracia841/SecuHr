@@ -1,14 +1,77 @@
 # Mettre SecuHR en ligne
 
-Guide pour un petit serveur (VPS) : SQL Server et l'API dans Docker, le front en
-fichiers statiques, le tout derrière un reverse proxy qui gère le HTTPS.
+Deux façons de faire, avec le même code et la même image Docker :
 
-## Pourquoi un VPS
+- **A. Render + Vercel** : le backend sur Render, le front sur Vercel, la base
+  chez un hébergeur SQL Server. Rien ne tourne sur votre ordinateur.
+- **B. Un serveur (VPS)** : tout sur une machine, avec Docker.
 
-SQL Server est la contrainte : Render, Railway et Fly ne proposent que
-PostgreSQL. Les options sont donc un VPS (~5 €/mois, 4 Go de RAM minimum pour
-SQL Server), Azure SQL (payant, quelques différences de comportement), ou migrer
-vers PostgreSQL (gros chantier). Pour tester en ligne, le VPS est le plus court.
+# A. Render + Vercel
+
+## A1. La base SQL Server
+
+Render n'héberge pas SQL Server. Il en faut une ailleurs, accessible par
+Internet :
+
+| Hébergeur | Gratuit | À savoir |
+|---|---|---|
+| [Azure SQL Database, offre gratuite](https://learn.microsoft.com/fr-fr/azure/azure-sql/database/free-offer) | 32 Go et 100 000 secondes de calcul par mois | Choisir « mettre en pause » une fois la limite atteinte, pour ne jamais être facturé. Autoriser les adresses de sortie de Render dans le pare-feu. |
+| [MonsterASP.NET](https://www.monsterasp.net/) | environ 1 Go | Activer l'[accès distant](https://help.monsterasp.net/books/databases/page/remote-access-for-database) de la base. |
+
+Créez une base **vide** et gardez sa chaîne de connexion :
+
+```
+Server=ADRESSE,1433;Database=BASE;User Id=UTILISATEUR;Password=MOT_DE_PASSE;Encrypt=True;TrustServerCertificate=True;Connection Timeout=60
+```
+
+Avec Azure, retirez `TrustServerCertificate=True` : son certificat est reconnu.
+
+## A2. Le backend sur Render
+
+**New > Blueprint**, puis choisir le dépôt : Render lit `render.yaml` et
+construit l'image Docker. Il demande :
+
+| Variable | Valeur |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | la chaîne ci-dessus |
+| `Cors__AllowedOrigins__0` | l'adresse du front, ex. `https://securehr.vercel.app`, sans `/` final |
+| `AppUrl` | la même adresse : elle sert aux liens d'invitation |
+| `Bootstrap__AdminPassword` | mot de passe du premier compte (`admin`), 8 à 20 caractères avec majuscule, chiffre et symbole |
+| `Bootstrap__AdminEmail` | son email |
+
+L'adresse du front n'est connue qu'après l'étape A3 : mettez-y d'abord celle que
+vous comptez prendre, puis corrigez-la.
+
+Au démarrage, le conteneur met la base à jour puis lance l'API. Vérification :
+`https://VOTRE-API.onrender.com/health` répond `{"status":"ok"}`.
+
+Sur le plan gratuit, l'API s'endort après 15 minutes sans visite ; la première
+connexion prend alors une minute environ.
+
+**Emails (facultatif).** Ajoutez `Smtp__Host`, `Smtp__Port`, `Smtp__Username`,
+`Smtp__Password` et `Smtp__FromEmail`. Sans elles, l'application affiche le lien
+d'invitation ou le mot de passe temporaire, à transmettre soi-même. La
+récupération par code envoyé à l'utilisateur, elle, a besoin des emails.
+
+## A3. Le front sur Vercel
+
+**Add New > Project**, choisir le dépôt, puis :
+
+- **Root Directory** : `securehr-front-end`
+- **Environment Variables** : `VITE_API_BASE_URL` = `https://VOTRE-API.onrender.com/api`
+
+La variable est inscrite dans le site à sa construction : après un changement,
+relancez un déploiement.
+
+## A4. À ne pas perdre
+
+`Jwt__Secret`, généré par Render, signe aussi les sauvegardes : si vous le
+changez, celles déjà faites ne se restaurent plus.
+
+# B. Un serveur (VPS)
+
+SQL Server et l'API dans Docker, le front en fichiers statiques, le tout derrière
+un reverse proxy qui gère le HTTPS. Il faut 4 Go de RAM pour SQL Server.
 
 ## 1. Préparer le serveur
 

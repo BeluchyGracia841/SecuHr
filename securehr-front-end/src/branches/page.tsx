@@ -60,7 +60,7 @@ export default function BranchesPage() {
   return (
     <div className="min-h-screen bg-background">
       <main className="container mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
           <div className="flex items-center gap-2"></div>
           <div className="flex items-center space-x-2">
             <Button asChild className="bg-amber-600 hover:bg-amber-700">

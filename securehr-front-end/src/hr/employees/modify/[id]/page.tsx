@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ResourcePage } from "@/components/resource-page"
+import { benefits, deductibles, forEmployee } from "@/hr/registers"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -1465,7 +1467,7 @@ export default function ModifyEmployeePage() {
                   {/* Family Tab */}
                   <TabsContent value="family">
                     <div className="space-y-6">
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap gap-3 justify-between items-center">
                         <h3 className="text-lg font-semibold text-[#111827]">{t("Dépendants")} ({dependents.length})</h3>
                       </div>
                       <Alert className="bg-yellow-50 border-yellow-200">
@@ -1874,7 +1876,7 @@ export default function ModifyEmployeePage() {
                   {/* Assignments Tab */}
                   <TabsContent value="assignments">
                     <div className="space-y-6">
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap gap-3 justify-between items-center">
                         <h3 className="text-lg font-semibold text-[#111827]">{t("Affectations")} ({assignments.length})</h3>
                       </div>
                       <Card className="p-4 bg-amber-50 border-amber-200">
@@ -1949,7 +1951,7 @@ export default function ModifyEmployeePage() {
                   {/* Schedule Tab */}
                   <TabsContent value="schedule">
                     <div className="space-y-6">
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap gap-3 justify-between items-center">
                         <h3 className="text-lg font-semibold text-[#111827]">{t("Horaire de Travail")} ({schedules.length})</h3>
                         <Button aria-label={t("Ajouter horaire")} disabled={!isEditing} onClick={() => setEditingScheduleCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
@@ -1983,7 +1985,7 @@ export default function ModifyEmployeePage() {
                                 <SelectItem value="NONE">{t("Aucune")}</SelectItem>
                                 <SelectItem value="AMO">{t("Absence Motivée")}</SelectItem>
                                 <SelectItem value="DSO">{t("Double Service")}</SelectItem>
-                                <SelectItem value="Off">{t("Off d'Office")}</SelectItem>
+                                <SelectItem value="OFO">{t("Off d'Office")}</SelectItem>
                                 <SelectItem value="TJO">{t("Travail Jour Off")}</SelectItem>
                               </SelectContent>
                             </Select>
@@ -2005,8 +2007,8 @@ export default function ModifyEmployeePage() {
                               <TableCell>{sched.sched_date ? new Date(sched.sched_date).toLocaleDateString() : "-"}</TableCell>
                               <TableCell>
                                 {sched.sched_remark && (
-                                  <span className={`px-2 py-1 rounded text-xs ${sched.sched_remark === "Off" ? "bg-gray-100 text-gray-700" : sched.sched_remark === "TJO" ? "bg-amber-100 text-amber-700" : sched.sched_remark === "AMO" ? "bg-yellow-100 text-yellow-700" : sched.sched_remark === "DSO" ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-700"}`}>
-                                    {sched.sched_remark === "AMO" ? t("Absence Motivée") : sched.sched_remark === "DSO" ? t("Double Service") : sched.sched_remark === "Off" ? t("Off d'Office") : sched.sched_remark === "TJO" ? t("Travail Jour Off") : sched.sched_remark}
+                                  <span className={`px-2 py-1 rounded text-xs ${["Off", "OFO"].includes(sched.sched_remark) ? "bg-gray-100 text-gray-700" : sched.sched_remark === "TJO" ? "bg-amber-100 text-amber-700" : sched.sched_remark === "AMO" ? "bg-yellow-100 text-yellow-700" : sched.sched_remark === "DSO" ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-700"}`}>
+                                    {sched.sched_remark === "AMO" ? t("Absence Motivée") : sched.sched_remark === "DSO" ? t("Double Service") : ["Off", "OFO"].includes(sched.sched_remark) ? t("Off d'Office") : sched.sched_remark === "TJO" ? t("Travail Jour Off") : sched.sched_remark}
                                   </span>
                                 )}
                               </TableCell>
@@ -2031,7 +2033,7 @@ export default function ModifyEmployeePage() {
                   {/* Salary Tab */}
                   <TabsContent value="salary">
                     <div className="space-y-6">
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap gap-3 justify-between items-center">
                         <h3 className="text-lg font-semibold text-[#111827]">{t("Historique Salarial")} ({salaries.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingSalaryCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
@@ -2114,7 +2116,7 @@ export default function ModifyEmployeePage() {
                   {/* Loans Tab */}
                   <TabsContent value="loans">
                     <div className="space-y-6">
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap gap-3 justify-between items-center">
                         <h3 className="text-lg font-semibold text-[#111827]">{t("Prêts et Avances")} ({loans.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingLoanCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
@@ -2202,32 +2204,22 @@ export default function ModifyEmployeePage() {
                     </div>
                   </TabsContent>
 
-                  {/* Benefits Tab - non disponible côté backend */}
+                  {/* Benefits Tab */}
                   <TabsContent value="benefits">
                     <div className="space-y-6">
                       <h3 className="text-lg font-semibold text-[#111827]">{t("Bénéfices et Avantages")}</h3>
-                      <Alert className="bg-yellow-50 border-yellow-200">
-                        <AlertCircle className="h-4 w-4 text-yellow-600" />
-                        <AlertDescription className="text-yellow-700">
-                          {t("Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore. Le backend ne gère qu'un catalogue de types de bénéfices (BenefitController), pas l'attribution d'un bénéfice à un employé spécifique.")}
-                        </AlertDescription>
-                      </Alert>
+                      <ResourcePage config={forEmployee(benefits, empCode)} />
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleClose} variant="outline" className="text-[#111827] border-gray-300 bg-transparent">{t("Ferme")}</Button>
                       </div>
                     </div>
                   </TabsContent>
 
-                  {/* Deductions Tab - non disponible côté backend */}
+                  {/* Deductions Tab */}
                   <TabsContent value="deductions">
                     <div className="space-y-6">
                       <h3 className="text-lg font-semibold text-[#111827]">{t("Déductions et Taxes")}</h3>
-                      <Alert className="bg-yellow-50 border-yellow-200">
-                        <AlertCircle className="h-4 w-4 text-yellow-600" />
-                        <AlertDescription className="text-yellow-700">
-                          {t("Cette fonctionnalité nécessite un endpoint backend qui n'existe pas encore. Le backend ne gère qu'un catalogue de types de déductibles (DeductibleController), pas l'attribution d'un déductible à un employé spécifique.")}
-                        </AlertDescription>
-                      </Alert>
+                      <ResourcePage config={forEmployee(deductibles, empCode)} />
                       <div className="flex gap-4 justify-end pt-6">
                         <Button onClick={handleClose} variant="outline" className="text-[#111827] border-gray-300 bg-transparent">{t("Ferme")}</Button>
                       </div>
@@ -2316,7 +2308,7 @@ export default function ModifyEmployeePage() {
                   {/* Sanctions Tab */}
                   <TabsContent value="sanctions">
                     <div className="space-y-6">
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap gap-3 justify-between items-center">
                         <h3 className="text-lg font-semibold text-[#111827]">{t("Sanctions")} ({sanctions.length})</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingSanctionCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Ajouter")}</Button>
                       </div>
@@ -2383,13 +2375,13 @@ export default function ModifyEmployeePage() {
                   {/* Leave Tab */}
                   <TabsContent value="leave">
                     <div className="space-y-6">
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap gap-3 justify-between items-center">
                         <h3 className="text-lg font-semibold text-[#111827]">{t("Gestion des Congés")}</h3>
                         <Button disabled={!isEditing} onClick={() => setEditingLeaveCode(-1)} className={`${!isEditing ? "bg-gray-300" : "bg-[#ff6600] hover:bg-[#e55a00]"} text-white`}><Plus className="w-4 h-4 mr-2" />{t("Nouvelle Demande")}</Button>
                       </div>
                       <Card className="p-4 bg-amber-50 border-amber-200">
                         <h4 className="font-semibold text-[#111827] mb-3">{t("Balance des Congés")}</h4>
-                        <div className="grid grid-cols-5 gap-4 text-sm">
+                        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm">
                           <div><span className="text-gray-600">{t("Alloués")}:</span> <strong>{leaveBalance.emp_lv_alloc}</strong> {t("jours")}</div>
                           <div><span className="text-gray-600">{t("Consommés")}:</span> <strong>{leaveBalance.emp_lv_cons}</strong> {t("jours")}</div>
                           <div><span className="text-gray-600">{t("Balance")}:</span> <strong className="text-green-600">{leaveBalance.emp_lv_bal}</strong> {t("jours")}</div>

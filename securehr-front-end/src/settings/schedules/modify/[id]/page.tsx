@@ -188,7 +188,7 @@ export default function ModifySchedulePage() {
 
                         <div className="border-t pt-6">
                             <h3 className="text-lg font-semibold text-[#111827] mb-4">{t("Heures Supplémentaires")}</h3>
-                            <div className="grid grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div className="space-y-2">
                                     <Label htmlFor="overtimeStatus" className="text-[#111827] font-semibold">
                                         {t("Statut")}

@@ -152,62 +152,41 @@ namespace SecurHR.Services.Implementations
                if (stockOut.StoStatus != "Assignation")
                     throw new InvalidOperationException("Seul un article assigné peut être retourné.");
 
-               // Créer une entrée de stock pour le retour
-               var stockEntry = new StockEntry
-               {
-                    SteDate = DateTime.UtcNow,
-                    SteCategory = stockOut.StoCategory,
-                    SteName = stockOut.StoDescription,
-                    SteSerie = stockOut.StoSerie,
-                    WpSerie = stockOut.WpSerie,
-                    EqSerie = stockOut.EqSerie,
-                    VhVin = stockOut.VhVin,
-                    MntCode = stockOut.MntCode,
-                    MatCode = stockOut.MatCode,
-                    SteQty = stockOut.StoQty,
-                    SteCondition = stockOut.StoCondition,
-                    SteStatus = "En stock",
-                    BranchId = stockOut.BranchId,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-               };
-
-               await _context.StockEntries.AddAsync(stockEntry);
-               await _context.SaveChangesAsync();
-
-               // Mettre à jour le stock_out
                stockOut.StoStatus = "Remise";
-               stockOut.StoReason = "Remise";
-               stockOut.UpdatedAt = DateTime.UtcNow;
-
+               _dbSet.Add(CopyOf(stockOut, "Remise"));
+               await SetItemStatusAsync(stockOut, "En stock");
                await _context.SaveChangesAsync();
-
                return true;
           }
 
-          private async Task<int> GetAvailableStockAsync(string category, string description, string serie)
+          public static StockOut CopyOf(StockOut o, string reason) => new()
           {
-               var available = await _context.StockEntries
-                   .Where(s => s.SteCategory == category &&
-                              s.SteName == description &&
-                              s.SteStatus == "En stock")
-                   .SumAsync(s => s.SteQty);
+               StoDate = DateTime.UtcNow, StoCategory = o.StoCategory, StoDescription = o.StoDescription,
+               StoReason = reason, StoStatus = reason, StoSerie = o.StoSerie, WpSerie = o.WpSerie, EqSerie = o.EqSerie,
+               VhVin = o.VhVin, MntCode = o.MntCode, MatCode = o.MatCode, StoQty = o.StoQty, StoCondition = o.StoCondition,
+               ConsType = o.ConsType, ConsName = o.ConsName, EmpCode = o.EmpCode, Scode = o.Scode, BranchId = o.BranchId
+          };
 
-               // Pour les articles avec numéro de série, chaque article compte pour 1
+          private async Task<int> GetAvailableStockAsync(string category, string description, string? serie)
+          {
+               var log = _context.StockLogs.Where(l => l.StkCategory == category);
+
+               // Un article à numéro de série se compte seul.
                if (!string.IsNullOrEmpty(serie))
-               {
-                    available = await _context.StockEntries
-                        .Where(s => s.SteCategory == category &&
-                                   s.SteSerie == serie &&
-                                   s.SteStatus == "En stock")
-                        .SumAsync(s => s.SteQty);
-               }
+                    return await log.Where(l => l.WpSerie == serie || l.EqSerie == serie || l.VhVin == serie)
+                         .SumAsync(l => l.StkIn - l.StkOut);
 
-               return available;
+               return await log.Where(l => l.StkDescription == description).SumAsync(l => l.StkIn - l.StkOut);
           }
 
           protected override async Task BeforeCreateAsync(StockOut entity, CreateStockOutDto createDto)
           {
+               if (entity.StoQty <= 0)
+                    throw new InvalidOperationException("La quantité doit être supérieure à zéro.");
+               if (entity.StoReason is not ("Assignation" or "Mise au rancart"))
+                    throw new InvalidOperationException("Motif invalide : Assignation ou Mise au rancart. Une remise se fait depuis l'article assigné.");
+               entity.StoStatus = entity.StoReason;
+               entity.StoSerie = entity.WpSerie ?? entity.EqSerie ?? entity.VhVin ?? entity.StoSerie;
                // Valider les champs selon la catégorie
                switch (entity.StoCategory)
                {
@@ -250,7 +229,36 @@ namespace SecurHR.Services.Implementations
                {
                     if (string.IsNullOrEmpty(entity.ConsType))
                          throw new InvalidOperationException("Le type de consignataire est requis pour une assignation.");
+                    await ResolveConsigneeAsync(_context, entity);
                }
+          }
+
+          /// <summary>Vérifie le consignataire et relie l'employé ou le poste à son nom.</summary>
+          public static async Task ResolveConsigneeAsync(SecurHRDbContext db, StockOut o)
+          {
+               if (o.ConsType == "Employé")
+               {
+                    var name = o.ConsName ?? "";
+                    var e = await db.EmployeePis.FirstOrDefaultAsync(x => x.EmpStatus == "Actif" &&
+                         (o.EmpCode != null && o.EmpCode != "" ? x.EmpCode == o.EmpCode
+                              : x.EmpCode == name || x.EmpLastname + ", " + x.EmpFirstname == name || x.EmpFirstname + " " + x.EmpLastname == name))
+                         ?? throw new KeyNotFoundException("Employé non trouvé ou inactif.");
+                    o.EmpCode = e.EmpCode;
+                    o.Scode = null;
+                    o.ConsName = $"{e.EmpLastname}, {e.EmpFirstname}";
+               }
+               else if (o.ConsType == "Poste d'affectation")
+               {
+                    var name = o.ConsName ?? "";
+                    var st = await db.Stations.FirstOrDefaultAsync(x =>
+                         o.Scode != null && o.Scode != "" ? x.Scode == o.Scode : x.Sname == name || x.Scode == name)
+                         ?? throw new KeyNotFoundException("Poste non trouvé.");
+                    o.Scode = st.Scode;
+                    o.EmpCode = null;
+                    o.ConsName = st.Sname;
+               }
+               else if (string.IsNullOrWhiteSpace(o.ConsName))
+                    throw new InvalidOperationException("Le nom du consignataire est requis.");
           }
 
           /// <summary>
@@ -303,49 +311,48 @@ namespace SecurHR.Services.Implementations
                return entity.StoQty <= available;
           }
 
+          // Les journaux sont tenus par StockLedger ; reste le statut de l'article.
           protected override async Task AfterCreateAsync(StockOut entity, CreateStockOutDto createDto)
           {
-               // Mettre à jour le stock_log
-               var stockLog = await _context.StockLogs
-                   .FirstOrDefaultAsync(sl => sl.StkCategory == entity.StoCategory &&
-                                             sl.StkDescription == entity.StoDescription);
-
-               if (stockLog != null)
-               {
-                    stockLog.StkOut += entity.StoQty;
-                    stockLog.StkBal = stockLog.StkInit + stockLog.StkIn - stockLog.StkOut;
-                    stockLog.StkOutCategorie = entity.StoReason;
-                    stockLog.UpdatedAt = DateTime.UtcNow;
-                    await _context.SaveChangesAsync();
-               }
-
-               // Si c'est une assignation, créer un assignment_log
-               if (entity.StoReason == "Assignation")
-               {
-                    var assignmentLog = new AssignmentLog
-                    {
-                         StoCode = entity.StoCode,
-                         AlDate = entity.StoDate,
-                         EmpCode = entity.EmpCode,
-                         Scode = entity.Scode,
-                         ConsType = entity.ConsType,
-                         ConsName = entity.ConsName,
-                         AlCategory = entity.StoCategory,
-                         AlDescription = entity.StoDescription,
-                         AlReason = entity.StoReason,
-                         AlSerie = entity.StoSerie,
-                         AssQty = entity.StoQty,
-                         AlActualStock = entity.StoQty,
-                         AlCondition = entity.StoCondition,
-                         AlStatus = "Assignation",
-                         AlComment = entity.StoComment,
-                         CreatedAt = DateTime.UtcNow,
-                         UpdatedAt = DateTime.UtcNow
-                    };
-
-                    await _context.AssignmentLogs.AddAsync(assignmentLog);
-                    await _context.SaveChangesAsync();
-               }
+               await SetItemStatusAsync(entity, entity.StoReason == "Remise" ? "En stock" : entity.StoReason);
+               await _context.SaveChangesAsync();
           }
+
+          private async Task SetItemStatusAsync(StockOut o, string status)
+          {
+               if (!string.IsNullOrEmpty(o.WpSerie) && await _context.Weapons.FindAsync(o.WpSerie) is { } weapon) weapon.WpStatus = status;
+               if (!string.IsNullOrEmpty(o.EqSerie) && await _context.Equipments.FindAsync(o.EqSerie) is { } equipment) equipment.EqStatus = status;
+               if (!string.IsNullOrEmpty(o.VhVin) && await _context.Vehicles.FindAsync(o.VhVin) is { } vehicle) vehicle.VhStatus = status;
+          }
+
+          public override Task<PagedResultDto<StockOutResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, string search = "", string filter = "") =>
+               PageAsync(_dbSet.Where(s => (search == "" || s.StoDescription.Contains(search) || s.StoSerie!.Contains(search) || s.ConsName!.Contains(search)) &&
+                                           (filter == "" || s.StoCategory == filter || s.StoStatus == filter || s.StoReason == filter))
+                    .OrderByDescending(s => s.StoDate).ThenByDescending(s => s.StoCode), page, pageSize);
+
+          protected override async Task BeforeUpdateAsync(StockOut entity, UpdateStockOutDto dto)
+          {
+               var original = _context.Entry(entity).OriginalValues;
+               if (dto.StoDate.HasValue) entity.StoDate = dto.StoDate.Value;
+               if (dto.StoQty.HasValue)
+               {
+                    if (dto.StoQty <= 0)
+                         throw new InvalidOperationException("La quantité doit être supérieure à zéro.");
+                    if (!string.IsNullOrEmpty(entity.StoSerie) && dto.StoQty != 1)
+                         throw new InvalidOperationException("Un article à numéro de série compte pour un.");
+                    var extra = dto.StoQty.Value - original.GetValue<int>(nameof(entity.StoQty));
+                    if (entity.StoReason != "Remise" && extra > await GetAvailableStockAsync(
+                              original.GetValue<string>(nameof(entity.StoCategory)), original.GetValue<string>(nameof(entity.StoDescription)), null))
+                         throw new InvalidOperationException("Stock insuffisant.");
+                    entity.StoQty = dto.StoQty.Value;
+               }
+               // Ce qui identifie le mouvement ne change pas : une remise ou une
+               // réassignation est un nouveau mouvement.
+               entity.StoDescription = original.GetValue<string>(nameof(entity.StoDescription));
+               entity.StoReason = original.GetValue<string>(nameof(entity.StoReason));
+               entity.StoStatus = original.GetValue<string>(nameof(entity.StoStatus));
+               entity.StoCondition = original.GetValue<string>(nameof(entity.StoCondition));
+          }
+
      }
 }

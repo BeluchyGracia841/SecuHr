@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.DTOs.Requests;
@@ -16,6 +16,10 @@ namespace SecurHR.API.Controllers
           {
                _employeeSanctionService = employeeSanctionService;
           }
+
+          [HttpGet]
+          public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string search = "", [FromQuery] string filter = "") =>
+               ApiResponse(await _employeeSanctionService.GetAllAsync(page, pageSize, search, filter));
 
           [HttpGet("employee/{empCode}")]
           public async Task<IActionResult> GetForEmployee(string empCode, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)

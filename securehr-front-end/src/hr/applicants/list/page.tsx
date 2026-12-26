@@ -194,7 +194,7 @@ export default function ApplicantListPage() {
           <div className="space-y-4">
 
             {/* GROUP 1 */}
-            <div className="grid grid-cols-5 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
 
               <Select value={searchField1} onValueChange={setSearchField1}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -250,7 +250,7 @@ export default function ApplicantListPage() {
             </div>
 
             {/* GROUP 2 */}
-            <div className="grid grid-cols-5 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
 
               <Select value={searchField2} onValueChange={setSearchField2}>
                 <SelectTrigger><SelectValue /></SelectTrigger>

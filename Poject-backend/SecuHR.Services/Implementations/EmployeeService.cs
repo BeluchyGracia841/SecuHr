@@ -49,6 +49,7 @@ namespace SecurHR.Services.Implementations
 
                var totalCount = await query.CountAsync();
                var items = await query
+                   .OrderBy(e => e.EmpLastname).ThenBy(e => e.EmpCode)
                    .Skip((page - 1) * pageSize)
                    .Take(pageSize)
                    .ToListAsync();
@@ -71,6 +72,7 @@ namespace SecurHR.Services.Implementations
 
                var totalCount = await query.CountAsync();
                var items = await query
+                   .OrderBy(e => e.EmpLastname).ThenBy(e => e.EmpCode)
                    .Skip((page - 1) * pageSize)
                    .Take(pageSize)
                    .ToListAsync();
@@ -87,14 +89,16 @@ namespace SecurHR.Services.Implementations
 
           public async Task<PagedResultDto<EmployeeResponseDto>> GetEmployeesByDepartmentAsync(int deptCode, int page = 1, int pageSize = 10)
           {
-               // Note: Cette méthode suppose une relation entre Department et Employee
-               // Si ce n'est pas le cas, cette requête devra être adaptée
                var query = _dbSet
                    .Include(e => e.Address)
-                   .Where(e => e.EmpStatus == "Actif");
+                   .Where(e => e.EmpStatus == "Actif" &&
+                       // Un employé n'est pas rattaché à un département : on renvoie
+                       // ceux de la branche à laquelle le département appartient.
+                       _context.Departments.Any(d => d.DeptCode == deptCode && d.BranchId == e.BranchId));
 
                var totalCount = await query.CountAsync();
                var items = await query
+                   .OrderBy(e => e.EmpLastname).ThenBy(e => e.EmpCode)
                    .Skip((page - 1) * pageSize)
                    .Take(pageSize)
                    .ToListAsync();
@@ -141,6 +145,8 @@ namespace SecurHR.Services.Implementations
                     if (leaveBal != null)
                     {
                          leaveBal.EmpLeaveStatus = "Inactif";
+                         leaveBal.EmpEffecLv = "Inactif";
+                         leaveBal.EmpLvAlloc = leaveBal.EmpLvCons = leaveBal.EmpLvBal = 0;
                          leaveBal.UpdatedAt = DateTime.UtcNow;
                     }
 
@@ -501,11 +507,10 @@ namespace SecurHR.Services.Implementations
 
                await _context.EmployeeOffboardings.AddAsync(offboarding);
 
-               // Mettre à jour le statut de l'employé
-               employee.EmpStatus = "Inactif";
-               employee.UpdatedAt = DateTime.UtcNow;
-
                await _context.SaveChangesAsync();
+
+               // Le départ ferme aussi affectations, congés et déductibles.
+               await UpdateEmployeeStatusAsync(empCode, "Inactif");
 
                return true;
           }
@@ -518,21 +523,17 @@ namespace SecurHR.Services.Implementations
 
                if (!string.IsNullOrEmpty(searchTerm))
                {
-                    var terms = searchTerm.ToLower().Split(' ');
-                    query = query.Where(e =>
-                        terms.Any(t =>
-                            e.EmpFirstname.ToLower().Contains(t) ||
-                            e.EmpLastname.ToLower().Contains(t) ||
-                            e.EmpCode.ToLower().Contains(t) ||
-                            e.EmpId.Contains(t) ||
-                            e.EmpEmail.ToLower().Contains(t) ||
-                            e.EmpPhone1.Contains(t)
-                        )
-                    );
+                    // Chaque mot doit se trouver quelque part dans la fiche.
+                    foreach (var t in searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                         query = query.Where(e =>
+                              e.EmpFirstname.Contains(t) || e.EmpLastname.Contains(t) || e.EmpCode.Contains(t) ||
+                              e.EmpId.Contains(t) || e.EmpEmail!.Contains(t) || e.EmpPhone1.Contains(t) ||
+                              e.Address.City.Contains(t) || e.EmpBloodg == t);
                }
 
                var totalCount = await query.CountAsync();
                var items = await query
+                   .OrderBy(e => e.EmpLastname).ThenBy(e => e.EmpCode)
                    .Skip((page - 1) * pageSize)
                    .Take(pageSize)
                    .ToListAsync();
@@ -547,14 +548,128 @@ namespace SecurHR.Services.Implementations
                };
           }
 
+          // ============================================
+          // LIGNES RATTACHÉES À UN EMPLOYÉ : MODIFIER, EFFACER
+          // ============================================
+          private async Task<bool> EditRowAsync<T>(System.Linq.Expressions.Expression<Func<T, bool>> match, object? values) where T : class
+          {
+               var row = await _context.Set<T>().FirstOrDefaultAsync(match);
+               if (row == null) return false;
+
+               if (values == null) _context.Remove(row);
+               else _context.Entry(row).CurrentValues.SetValues(values);
+
+               await _context.SaveChangesAsync();
+               return true;
+          }
+
+          public Task<bool> EditDependentAsync(string empCode, int code, CreateEmployeeDependentDto? dto) =>
+               EditRowAsync<EmployeeDependent>(x => x.EmpCode == empCode && x.DepCode == code, dto);
+
+          public Task<bool> EditQualificationAsync(string empCode, int code, CreateEmployeeQualificationDto? dto) =>
+               EditRowAsync<EmployeeQualification>(x => x.EmpCode == empCode && x.QCode == code, dto);
+
+          public Task<bool> EditExperienceAsync(string empCode, int code, CreateEmployeeExperienceDto? dto) =>
+               EditRowAsync<EmployeeExperience>(x => x.EmpCode == empCode && x.ExpCode == code, dto);
+
+          public Task<bool> EditOnboardingAsync(string empCode, int code, CreateEmployeeOnboardingDto? dto) =>
+               EditRowAsync<EmployeeOnboarding>(x => x.EmpCode == empCode && x.EmpRntCode == code, dto);
+
+          public Task<bool> EditPromotionAsync(string empCode, int code, CreateEmployeePromotionDto? dto) =>
+               EditRowAsync<EmployeePromotion>(x => x.EmpCode == empCode && x.EmpPromCode == code, dto);
+
+          public Task<bool> EditOffboardingAsync(string empCode, int code, CreateEmployeeOffboardingDto? dto) =>
+               EditRowAsync<EmployeeOffboarding>(x => x.EmpCode == empCode && x.EmpOffCode == code, dto);
+
+          public async Task<bool> DeleteContactAsync(string empCode) =>
+               await _dbSet.AnyAsync(e => e.EmpCode == empCode) &&
+               await EditRowAsync<EmployeeContactUrgence>(x => x.EmpCode == empCode, null);
+
+          // ============================================
+          // BÉNÉFICES ET DÉDUCTIBLES
+          // ============================================
+          public async Task<List<EmployeeBenefitDto>> GetBenefitsAsync(string empCode, string search) =>
+               await _context.EmployeeBenefits
+                    .Where(b => (empCode == "" || b.EmpCode == empCode) &&
+                                (search == "" || (b.Employee.EmpFirstname + " " + b.Employee.EmpLastname).Contains(search) || b.EmpCode.Contains(search)))
+                    .OrderBy(b => b.Employee.EmpLastname).ThenBy(b => b.Benefit.BenefitName)
+                    .Select(b => new EmployeeBenefitDto
+                    {
+                         EmpCode = b.EmpCode, EmployeeName = b.Employee.EmpFirstname + " " + b.Employee.EmpLastname,
+                         BenefitCode = b.BenefitCode, BenefitName = b.Benefit.BenefitName, EmpBnfDate = b.EmpBnfDate,
+                         EmpBnfVal = b.EmpBnfVal, EmpBnfPay = b.EmpBnfPay, EmpBnfComment = b.EmpBnfComment
+                    }).ToListAsync();
+
+          /// <summary>Un type de bénéfice par employé : enregistrer à nouveau met la ligne à jour.</summary>
+          public async Task SaveBenefitAsync(EmployeeBenefitDto dto)
+          {
+               await RequireActiveAsync(dto.EmpCode);
+               if (!await _context.Benefits.AnyAsync(b => b.BenefitCode == dto.BenefitCode))
+                    throw new KeyNotFoundException("Bénéfice non trouvé.");
+               if (dto.EmpBnfVal <= 0)
+                    throw new InvalidOperationException("La valeur du bénéfice doit être supérieure à zéro.");
+
+               var row = await _context.EmployeeBenefits.FindAsync(dto.EmpCode, dto.BenefitCode);
+               if (row == null) _context.EmployeeBenefits.Add(row = new EmployeeBenefit { EmpCode = dto.EmpCode, BenefitCode = dto.BenefitCode });
+               row.EmpBnfDate = dto.EmpBnfDate;
+               row.EmpBnfVal = dto.EmpBnfVal;
+               row.EmpBnfPay = dto.EmpBnfPay;
+               row.EmpBnfComment = dto.EmpBnfComment;
+               await _context.SaveChangesAsync();
+          }
+
+          public Task<bool> DeleteBenefitAsync(string empCode, int benefitCode) =>
+               EditRowAsync<EmployeeBenefit>(x => x.EmpCode == empCode && x.BenefitCode == benefitCode, null);
+
+          public async Task<List<EmployeeDeductibleDto>> GetDeductiblesAsync(string empCode, string search) =>
+               await _context.EmployeeDeductibles
+                    .Where(d => (empCode == "" || d.EmpCode == empCode) &&
+                                (search == "" || (d.Employee.EmpFirstname + " " + d.Employee.EmpLastname).Contains(search) || d.EmpCode.Contains(search)))
+                    .OrderBy(d => d.Employee.EmpLastname).ThenBy(d => d.Deductible.DeductName)
+                    .Select(d => new EmployeeDeductibleDto
+                    {
+                         EmpCode = d.EmpCode, EmployeeName = d.Employee.EmpFirstname + " " + d.Employee.EmpLastname,
+                         DeductCode = d.DeductCode, DeductName = d.Deductible.DeductName, EmpDctEdate = d.EmpDctEdate,
+                         EmpDctStatus = d.EmpDctStatus, EmpDctAmnt = d.EmpDctAmnt
+                    }).ToListAsync();
+
+          public async Task SaveDeductibleAsync(EmployeeDeductibleDto dto)
+          {
+               await RequireActiveAsync(dto.EmpCode);
+               if (!await _context.Deductibles.AnyAsync(d => d.DeductCode == dto.DeductCode))
+                    throw new KeyNotFoundException("Déductible non trouvé.");
+               if (dto.EmpDctStatus is not ("Actif" or "Inactif"))
+                    throw new InvalidOperationException("Le statut est Actif ou Inactif.");
+               if (dto.EmpDctAmnt < 0)
+                    throw new InvalidOperationException("Le montant ne peut pas être négatif.");
+
+               var row = await _context.EmployeeDeductibles.FindAsync(dto.EmpCode, dto.DeductCode);
+               if (row == null) _context.EmployeeDeductibles.Add(row = new EmployeeDeductible { EmpCode = dto.EmpCode, DeductCode = dto.DeductCode });
+               row.EmpDctEdate = dto.EmpDctEdate;
+               row.EmpDctStatus = dto.EmpDctStatus;
+               row.EmpDctAmnt = dto.EmpDctAmnt;
+               await _context.SaveChangesAsync();
+          }
+
+          public Task<bool> DeleteDeductibleAsync(string empCode, int deductCode) =>
+               EditRowAsync<EmployeeDeductible>(x => x.EmpCode == empCode && x.DeductCode == deductCode, null);
+
+          private async Task RequireActiveAsync(string empCode)
+          {
+               if (!await _dbSet.AnyAsync(e => e.EmpCode == empCode && e.EmpStatus == "Actif"))
+                    throw new KeyNotFoundException("Employé non trouvé ou inactif.");
+          }
+
           public async Task<EmployeeDashboardDto> GetEmployeeDashboardAsync()
           {
                var totalEmployees = await _dbSet.CountAsync();
                var activeEmployees = await _dbSet.CountAsync(e => e.EmpStatus == "Actif");
 
                // Compter les employés en congé
+               var today = DateTime.Today;
                var onLeave = await _context.EmployeeLeaves
-                   .CountAsync(l => l.Status == "Approuvé" || l.Status == "Pris");
+                   .Where(l => (l.Status == "Approuvé" || l.Status == "Pris") && l.EmpLvSdate <= today && l.EmpLvEdate >= today)
+                   .Select(l => l.EmpCode).Distinct().CountAsync();
 
                var inactiveEmployees = await _dbSet.CountAsync(e => e.EmpStatus == "Inactif");
 

@@ -91,6 +91,9 @@ namespace SecurHR.Services.Implementations
                if (material.MatStatus != "En stock")
                     throw new InvalidOperationException("Le matériel n'est pas disponible.");
 
+               if (quantity <= 0)
+                    throw new InvalidOperationException("La quantité doit être supérieure à zéro.");
+
                // Créer une sortie de stock
                var stockOut = new StockOut
                {
@@ -107,6 +110,12 @@ namespace SecurHR.Services.Implementations
                     UpdatedAt = DateTime.UtcNow
                };
 
+               var available = await _context.StockLogs
+                   .Where(l => l.StkCategory == stockOut.StoCategory && l.StkDescription == stockOut.StoDescription)
+                   .SumAsync(l => l.StkIn - l.StkOut);
+               if (quantity > available)
+                    throw new InvalidOperationException($"Stock insuffisant : {available} disponible(s).");
+
                await _context.StockOuts.AddAsync(stockOut);
                await _context.SaveChangesAsync();
 
@@ -118,6 +127,9 @@ namespace SecurHR.Services.Implementations
                var material = await _dbSet.FindAsync(matCode);
                if (material == null)
                     return false;
+
+               if (quantity <= 0)
+                    throw new InvalidOperationException("La quantité doit être supérieure à zéro.");
 
                // Créer une entrée de stock
                var stockEntry = new StockEntry

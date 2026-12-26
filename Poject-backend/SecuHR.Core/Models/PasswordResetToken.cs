@@ -25,5 +25,8 @@ namespace SecuHR.Core.Models
           public DateTime Expiration { get; set; }
 
           public bool IsUsed { get; set; } = false;
+
+          // Essais ratés : au-delà de 5, le code est annulé.
+          public int Attempts { get; set; } = 0;
      }
 }

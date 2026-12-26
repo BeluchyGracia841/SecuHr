@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SecurHR.Core.Models
@@ -14,7 +14,7 @@ namespace SecurHR.Core.Models
           [StringLength(100)]
           public string Action { get; set; }
 
-          [StringLength(8)]
+          [StringLength(100)]
           public string PerformedBy { get; set; } = "";
 
           [StringLength(500)]
@@ -26,6 +26,12 @@ namespace SecurHR.Core.Models
 
           [StringLength(45)]
           public string IpAddress { get; set; } = "";
+
+          [StringLength(40)]
+          public string Browser { get; set; } = "";
+
+          [StringLength(40)]
+          public string OperatingSystem { get; set; } = "";
 
           // "settings" | "user" | "data" | "security" | "system"
           [Required]

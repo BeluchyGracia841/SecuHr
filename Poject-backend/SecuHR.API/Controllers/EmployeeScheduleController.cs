@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SecurHR.Core.Interfaces.Services;
@@ -17,6 +17,18 @@ namespace SecurHR.API.Controllers
           {
                _employeeScheduleService = employeeScheduleService;
           }
+
+          [HttpGet("week")]
+          public async Task<IActionResult> GetWeek([FromQuery] DateTime date, [FromQuery] string? station, [FromQuery] string? search) =>
+               ApiResponse(await _employeeScheduleService.GetWeekAsync(date, station ?? "", search ?? ""));
+
+          [HttpPut("week/{empCode}")]
+          [Authorize(Roles = AccessRoles.HrWrite)]
+          public Task<IActionResult> SaveWeek(string empCode, [FromQuery] DateTime date, [FromBody] List<ScheduleDayDto> days) => Attempt(async () =>
+          {
+               await _employeeScheduleService.SaveWeekAsync(empCode, date, days);
+               return ApiResponse(true, "Horaire enregistré avec succès");
+          });
 
           [HttpGet("employee/{empCode}")]
           public async Task<IActionResult> GetForEmployee(string empCode, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)

@@ -1,10 +1,11 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.DTOs.Responses;
 using SecurHR.Core.Interfaces.Services;
 using SecurHR.Core.Models;
+using SecurHR.Core.Security;
 using SecurHR.Data;
 using System;
 using System.Collections.Generic;
@@ -28,10 +29,13 @@ namespace SecurHR.Services.Implementations
           private const string ApiBackupDir = "/app/backups";
           private const string DatabaseName = "SecuHR";
 
-          public SystemSettingsService(SecurHRDbContext context, IConfiguration configuration)
+          private readonly ICurrentUser _user;
+
+          public SystemSettingsService(SecurHRDbContext context, IConfiguration configuration, ICurrentUser user)
           {
                _context = context;
                _configuration = configuration;
+               _user = user;
           }
 
           // ============================================
@@ -205,52 +209,42 @@ namespace SecurHR.Services.Implementations
 
           public async Task<List<BackupRecordResponseDto>> GetBackupsAsync()
           {
-               var backups = await _context.BackupRecords.OrderByDescending(b => b.CreatedAt).ToListAsync();
+               // Le contenu n'est pas chargé : une liste n'a pas à ramener les fichiers.
+               var backups = await _context.BackupRecords.OrderByDescending(b => b.CreatedAt)
+                    .Select(b => new BackupRecord
+                    {
+                         Id = b.Id, Name = b.Name, Type = b.Type, SizeBytes = b.SizeBytes, CreatedAt = b.CreatedAt,
+                         CreatedBy = b.CreatedBy, Status = b.Status, Notes = b.Notes
+                    }).ToListAsync();
                return backups.Select(ToDto).ToList();
           }
 
+          private string SigningKey => _configuration["Jwt:Secret"] ?? "";
+
           public async Task<BackupRecordResponseDto> CreateBackupAsync(CreateBackupDto dto, string performedBy)
           {
-               var fileName = $"{SanitizeFileName(dto.Name)}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.bak";
-               var sqlServerPath = $"{SqlServerBackupDir}/{fileName}";
-               var apiSidePath = Path.Combine(ApiBackupDir, fileName);
-
+               var script = await DatabaseDump.CreateAsync(_context, SigningKey);
                var record = new BackupRecord
                {
                     Name = dto.Name,
                     Type = "manual",
-                    FilePath = fileName,
+                    FilePath = $"{SanitizeFileName(dto.Name)}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.sql",
+                    SizeBytes = script.Length,
+                    Content = DatabaseDump.Compress(script),
                     CreatedBy = performedBy,
-                    Status = "pending",
+                    Status = "completed",
                     Notes = dto.Notes ?? "",
                };
-               await _context.BackupRecords.AddAsync(record);
+               _context.BackupRecords.Add(record);
                await _context.SaveChangesAsync();
-
-               try
-               {
-                    var sql = $"BACKUP DATABASE [{DatabaseName}] TO DISK = @path WITH FORMAT, INIT, NAME = @name";
-                    await _context.Database.ExecuteSqlRawAsync(
-                         sql,
-                         new SqlParameter("@path", sqlServerPath),
-                         new SqlParameter("@name", dto.Name));
-
-                    record.Status = "completed";
-                    if (File.Exists(apiSidePath))
-                    {
-                         record.SizeBytes = new FileInfo(apiSidePath).Length;
-                    }
-                    await LogAsync("Sauvegarde créée", performedBy, $"Sauvegarde '{dto.Name}' ({fileName})", "success", "", "system");
-               }
-               catch (Exception ex)
-               {
-                    record.Status = "failed";
-                    record.Notes = $"{record.Notes} — Erreur: {ex.Message}".Trim(' ', '—');
-                    await LogAsync("Sauvegarde échouée", performedBy, ex.Message, "failed", "", "system");
-               }
-
-               await _context.SaveChangesAsync();
+               await LogAsync("Sauvegarde créée", performedBy, $"Sauvegarde '{dto.Name}' ({record.FilePath})", "success", "", "system");
                return ToDto(record);
+          }
+
+          public async Task RestoreFileAsync(byte[] file, string performedBy)
+          {
+               await DatabaseDump.RestoreAsync(_context, file, SigningKey);
+               await LogAsync("Restauration de sauvegarde", performedBy, "Restauré depuis un fichier", "success", "", "system");
           }
 
           public async Task<bool> RestoreBackupAsync(int id, string performedBy)
@@ -259,6 +253,14 @@ namespace SecurHR.Services.Implementations
                if (record == null || record.Status != "completed")
                     return false;
 
+               if (record.Content != null)
+               {
+                    await DatabaseDump.RestoreAsync(_context, DatabaseDump.Decompress(record.Content), SigningKey);
+                    await LogAsync("Restauration de sauvegarde", performedBy, $"Restauré depuis '{record.Name}'", "success", "", "system");
+                    return true;
+               }
+
+               // Ancienne sauvegarde .bak, sur le volume partagé avec le conteneur SQL.
                var sqlServerPath = $"{SqlServerBackupDir}/{record.FilePath}";
 
                // On ne peut pas RESTORE la base à laquelle on est connecté : on ouvre
@@ -332,6 +334,9 @@ namespace SecurHR.Services.Implementations
                if (record == null)
                     throw new KeyNotFoundException($"Sauvegarde {id} non trouvée.");
 
+               if (record.Content != null)
+                    return (DatabaseDump.Decompress(record.Content), record.FilePath);
+
                var apiSidePath = Path.Combine(ApiBackupDir, record.FilePath);
                if (!File.Exists(apiSidePath))
                     throw new FileNotFoundException("Le fichier de sauvegarde est introuvable sur le disque.");
@@ -387,47 +392,60 @@ namespace SecurHR.Services.Implementations
           // JOURNAL D'AUDIT
           // ============================================
 
-          public async Task<List<AuditLogResponseDto>> GetAuditLogsAsync(string category, int limit, int offset)
+          public const int AuditDays = 90;
+
+          private IQueryable<AuditLog> AuditQuery(string category, string user, string evt)
           {
-               var query = _context.AuditLogs.AsQueryable();
-               if (!string.IsNullOrEmpty(category))
-                    query = query.Where(a => a.Category == category);
+               var since = DateTime.UtcNow.AddDays(-AuditDays);
+               return _context.AuditLogs
+                    .Where(a => a.CreatedAt >= since &&
+                                (category == "" || a.Category == category) &&
+                                (user == "" || a.PerformedBy.Contains(user)) &&
+                                (evt == "" || a.Action.Contains(evt)))
+                    .OrderByDescending(a => a.CreatedAt);
+          }
 
-               var logs = await query
-                    .OrderByDescending(a => a.CreatedAt)
-                    .Skip(offset)
-                    .Take(limit <= 0 ? 100 : limit)
-                    .ToListAsync();
-
+          public async Task<List<AuditLogResponseDto>> GetAuditLogsAsync(string category, int limit, int offset, string user = "", string evt = "")
+          {
+               var logs = await AuditQuery(category, user, evt)
+                    .Skip(Math.Max(0, offset)).Take(limit <= 0 ? 100 : Math.Min(limit, 1000)).ToListAsync();
                return logs.Select(ToDto).ToList();
           }
 
           public async Task<byte[]> ExportAuditLogsAsync()
           {
-               var logs = await _context.AuditLogs.OrderByDescending(a => a.CreatedAt).ToListAsync();
-               var sb = new StringBuilder();
-               sb.AppendLine("Id,Action,PerformedBy,Timestamp,Status,Category,IpAddress,Details");
-               foreach (var log in logs)
-               {
-                    sb.AppendLine($"{log.Id},\"{log.Action}\",{log.PerformedBy},{log.CreatedAt:O},{log.Status},{log.Category},{log.IpAddress},\"{log.Details.Replace("\"", "'")}\"");
-               }
-               return Encoding.UTF8.GetBytes(sb.ToString());
+               // Un texte qui commence par = + - ou @ serait lu comme une formule par Excel.
+               static string Cell(string value) =>
+                    $"\"{(value.Length > 0 && "=+-@".Contains(value[0]) ? "'" : "")}{value.Replace("\"", "\"\"")}\"";
+
+               var sb = new StringBuilder("Date;Utilisateur;Événement;Description;Statut;Adresse IP;Navigateur;Système\n");
+               foreach (var a in await AuditQuery("", "", "").ToListAsync())
+                    sb.AppendJoin(';', new[] { a.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"), a.PerformedBy, a.Action, a.Details, a.Status, a.IpAddress, a.Browser, a.OperatingSystem }.Select(Cell)).Append('\n');
+               return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(sb.ToString())];
           }
 
           public async Task LogAsync(string action, string performedBy, string details, string status, string ipAddress, string category)
           {
-               var entry = new AuditLog
+               static string Short(string? value, int max) => value == null ? "" : value.Length <= max ? value : value[..max];
+               var agent = _user.UserAgent;
+
+               _context.AuditLogs.Add(new AuditLog
                {
-                    Action = action,
-                    PerformedBy = performedBy ?? "",
-                    Details = details ?? "",
+                    Action = Short(action, 100),
+                    PerformedBy = Short(performedBy, 100),
+                    Details = Short(details, 500),
                     Status = status ?? "success",
-                    IpAddress = ipAddress ?? "",
+                    IpAddress = string.IsNullOrEmpty(ipAddress) ? _user.IpAddress : ipAddress,
                     Category = category ?? "system",
-               };
-               await _context.AuditLogs.AddAsync(entry);
+                    // L'ordre compte : Edge et Opera se présentent aussi comme Chrome.
+                    Browser = Identify(agent, ("Edg", "Edge"), ("OPR", "Opera"), ("Firefox", "Firefox"), ("Chrome", "Chrome"), ("Safari", "Safari")),
+                    OperatingSystem = Identify(agent, ("Windows", "Windows"), ("Android", "Android"), ("iPhone", "iOS"), ("iPad", "iOS"), ("Mac OS", "macOS"), ("Linux", "Linux"))
+               });
                await _context.SaveChangesAsync();
           }
+
+          private static string Identify(string agent, params (string Mark, string Name)[] known) =>
+               known.FirstOrDefault(k => agent.Contains(k.Mark)).Name ?? "Autre";
 
           private static AuditLogResponseDto ToDto(AuditLog a) => new AuditLogResponseDto
           {
@@ -438,6 +456,8 @@ namespace SecurHR.Services.Implementations
                Details = a.Details,
                Status = a.Status,
                IpAddress = a.IpAddress,
+               Browser = a.Browser,
+               OperatingSystem = a.OperatingSystem,
                Category = a.Category,
           };
 
@@ -546,16 +566,21 @@ namespace SecurHR.Services.Implementations
                }
                catch { /* best effort */ }
 
-               string databaseSize = "N/A";
+               var clock = System.Diagnostics.Stopwatch.StartNew();
+               var connected = await _context.Database.CanConnectAsync();
+               var responseTime = clock.Elapsed.TotalMilliseconds;
+               var space = (Allocated: 0m, Used: 0m);
+               try
+               {
+                    space.Allocated = (await _context.Database.SqlQueryRaw<decimal>("SELECT CAST(SUM(size) * 8.0 / 1024 AS decimal(18,2)) AS Value FROM sys.database_files").ToListAsync())[0];
+                    space.Used = (await _context.Database.SqlQueryRaw<decimal>("SELECT CAST(SUM(FILEPROPERTY(name, 'SpaceUsed')) * 8.0 / 1024 AS decimal(18,2)) AS Value FROM sys.database_files").ToListAsync())[0];
+               }
+               catch { /* certains hébergeurs refusent ces vues */ }
+
+               string databaseSize = space.Allocated > 0 ? $"{space.Allocated:0.#} MB" : "N/A";
                int activeConnections = 0;
                try
                {
-                    var sizeResult = await _context.Database
-                         .SqlQueryRaw<decimal>("SELECT CAST(SUM(size) * 8.0 / 1024 AS decimal(18,2)) AS Value FROM sys.master_files WHERE database_id = DB_ID()")
-                         .ToListAsync();
-                    if (sizeResult.Count > 0)
-                         databaseSize = $"{sizeResult[0]:0.#} MB";
-
                     var connResult = await _context.Database
                          .SqlQueryRaw<int>("SELECT CAST(COUNT(*) AS int) AS Value FROM sys.dm_exec_sessions WHERE database_id = DB_ID() AND is_user_process = 1")
                          .ToListAsync();
@@ -571,7 +596,7 @@ namespace SecurHR.Services.Implementations
                     .FirstOrDefaultAsync();
 
                var status = "healthy";
-               if (diskUsage > 90 || memoryUsage > 90) status = "critical";
+               if (!connected || diskUsage > 90 || memoryUsage > 90) status = "critical";
                else if (diskUsage > 75 || memoryUsage > 75) status = "warning";
 
                return new SystemHealthResponseDto
@@ -582,6 +607,13 @@ namespace SecurHR.Services.Implementations
                     DatabaseSize = databaseSize,
                     LastBackup = lastBackup?.ToString("O") ?? "Aucune",
                     ActiveConnections = activeConnections,
+                    Connected = connected,
+                    HttpStatus = connected ? 200 : 503,
+                    ResponseTimeMs = Math.Round(responseTime, 1),
+                    UptimeHours = Math.Round((DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalHours, 1),
+                    AllocatedSpaceMb = (double)space.Allocated,
+                    UsedSpaceMb = (double)space.Used,
+                    SpaceUsage = space.Allocated > 0 ? Math.Round((double)(100 * space.Used / space.Allocated), 1) : 0,
                };
           }
      }

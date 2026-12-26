@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SecurHR.Core.DTOs.Requests;
 using SecurHR.Core.Interfaces.Services;
 using System.Threading.Tasks;
@@ -23,6 +24,7 @@ namespace SecurHR.API.Controllers
           private string ClientIp => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
 
           [HttpPost("login")]
+          [EnableRateLimiting("auth")]
           public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
           {
                try
@@ -44,22 +46,8 @@ namespace SecurHR.API.Controllers
                }
           }
 
-          [HttpPost("invite")]
-          [Authorize(Roles = AccessRoles.AdminOnly)]
-          public async Task<IActionResult> InviteUser([FromBody] CreateUserInvitationDto invitationDto)
-          {
-               try
-               {
-                    var result = await _authService.SendInvitationAsync(invitationDto);
-                    return ApiResponse(result, "Invitation envoyée avec succès");
-               }
-               catch (System.Exception ex)
-               {
-                    return ApiBadRequest(ex.Message);
-               }
-          }
-
           [HttpPost("register")]
+          [EnableRateLimiting("auth")]
           public async Task<IActionResult> CompleteRegistration([FromBody] CreateUserDto userDto)
           {
                try
@@ -74,6 +62,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("reset-password")]
+          [EnableRateLimiting("auth")]
           public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto resetPasswordDto)
           {
                try
@@ -88,15 +77,28 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpPost("forgot-password")]
+          [EnableRateLimiting("auth")]
           public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto forgotPasswordDto)
+          {
+               await _authService.SendAccessCodeAsync(forgotPasswordDto.Email);
+               return ApiResponse(true, "Si cet email correspond à un compte actif, un code vient d'y être envoyé.");
+          }
+
+          /// <summary>Accès oublié : le code reçu par email connecte l'utilisateur.</summary>
+          [HttpPost("verify-code")]
+          [EnableRateLimiting("auth")]
+          public async Task<IActionResult> VerifyCode([FromBody] VerifyCodeDto dto)
           {
                try
                {
-                    var code = await _authService.GenerateResetCodeAsync(forgotPasswordDto.Email);
-                    return ApiResponse(new { ResetCode = code }, "Code de réinitialisation envoyé");
+                    var user = await _authService.LoginWithCodeAsync(dto);
+                    var token = await _authService.GenerateJwtTokenAsync(user);
+                    await _systemSettingsService.LogAsync("Connexion", user.Username, "Double facteur", "success", ClientIp, "access");
+                    return ApiResponse(new { User = user, Token = token }, "Connexion réussie");
                }
                catch (System.Exception ex)
                {
+                    await _systemSettingsService.LogAsync("Connexion échouée", dto.Email, ex.Message, "failed", ClientIp, "access");
                     return ApiBadRequest(ex.Message);
                }
           }
@@ -111,21 +113,6 @@ namespace SecurHR.API.Controllers
                return ApiNoContent("Déconnexion réussie");
           }
 
-          [HttpPost("refresh-token")]
-          public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenDto refreshTokenDto)
-          {
-               try
-               {
-                    // Logique de rafraîchissement du token
-                    // À implémenter selon les besoins
-                    return ApiResponse(new { Token = "new_token" }, "Token rafraîchi avec succès");
-               }
-               catch (System.Exception ex)
-               {
-                    return ApiBadRequest(ex.Message);
-               }
-          }
-
           [HttpGet("validate-token")]
           public async Task<IActionResult> ValidateToken([FromQuery] string token)
           {
@@ -137,10 +124,5 @@ namespace SecurHR.API.Controllers
      public class ForgotPasswordDto
      {
           public string Email { get; set; }
-     }
-
-     public class RefreshTokenDto
-     {
-          public string Token { get; set; }
      }
 }

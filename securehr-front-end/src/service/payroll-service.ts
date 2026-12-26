@@ -1,6 +1,6 @@
 // Service de gestion de la paie - connecté au vrai backend (PayrollController.cs)
 import axiosInstance from "@/api/axiosInstance";
-import { type Payroll, type EmployeePayroll } from "@/types/payroll";
+import { type Payroll, type EmployeePayroll, type PayrollLine } from "@/types/payroll";
 
 const API_BASE = "/Payroll";
 
@@ -16,6 +16,19 @@ interface BackendEmployeePayroll {
   empyrBacklog: number;
   empyrAllwithdraws: number;
   empyrNsalary: number;
+  empyrTovertime: number;
+  empyrTbenefit: number;
+  empyrTdeductible: number;
+  empyrTsloan: number;
+  empyrTsanc: number;
+  lines: PayrollLine[];
+}
+
+export interface WorktimeWeek {
+  startDate: string;
+  endDate: string;
+  display: string;
+  reopened: boolean;
 }
 
 interface BackendPayroll {
@@ -82,6 +95,12 @@ function mapEmployeePayroll(
     empyr_backlog: dto.empyrBacklog,
     empyr_allwithdraws: dto.empyrAllwithdraws,
     empyr_nsalary: dto.empyrNsalary,
+    empyr_tovertime: dto.empyrTovertime,
+    empyr_tbenefit: dto.empyrTbenefit,
+    empyr_tdeductible: dto.empyrTdeductible,
+    empyr_tsloan: dto.empyrTsloan,
+    empyr_tsanc: dto.empyrTsanc,
+    lines: dto.lines ?? [],
   };
 }
 
@@ -228,15 +247,14 @@ export const payrollService = {
     return data.data.isValid;
   },
 
-  // NOTE: le backend n'a aucun endpoint pour les "worktimes" de la page d'activation.
-  // Ces méthodes restent en mock en attendant que ce endpoint soit créé côté backend.
-  async getWorktimeRecords(_pyrCode: string): Promise<unknown[]> {
-    return Promise.resolve([]);
+  /** GET /api/EmployeeWorktime/weeks - semaines de la dernière paie, tant qu'elle est en cours */
+  async getWorktimeWeeks(): Promise<WorktimeWeek[]> {
+    const { data } = await axiosInstance.get<ApiResponse<WorktimeWeek[]>>("/EmployeeWorktime/weeks");
+    return data.data;
   },
-  async reactivateWorktime(
-    _pyrCode: string,
-    _worktimeId: string,
-  ): Promise<void> {
-    return Promise.resolve();
+
+  /** POST /api/EmployeeWorktime/weeks/reopen - rend les horaires de la semaine modifiables */
+  async reopenWeek(date: string): Promise<void> {
+    await axiosInstance.post("/EmployeeWorktime/weeks/reopen", { date });
   },
 };

@@ -28,6 +28,20 @@ export interface CreateUserInvitationInput {
   email: string;
   userRole: UserRole;
   userStatus?: UserStatus;
+  /** Super admin only: an admin always invites into their own branch. */
+  branchId?: number;
+  message?: string;
+}
+
+/** The link is given to the admin too, for when the email could not leave. */
+export interface InvitationResult {
+  emailSent: boolean;
+  inviteLink: string;
+}
+
+export interface PasswordResetResult {
+  emailSent: boolean;
+  temporaryPassword?: string | null;
 }
 
 interface ApiResponse<T> {
@@ -77,8 +91,9 @@ export const getUserByUsername = async (username: string): Promise<UserInfo> => 
 // Crée une invitation (user_invitation) - l'utilisateur complète son inscription via /api/Auth/register
 export const inviteUser = async (
   invitation: CreateUserInvitationInput,
-): Promise<void> => {
-  await axiosInstance.post(`${API_BASE}/invite`, invitation);
+): Promise<InvitationResult> => {
+  const { data } = await axiosInstance.post<ApiResponse<InvitationResult>>(`${API_BASE}/invite`, invitation);
+  return data.data;
 };
 
 // PUT /api/User/{username} (nécessite le rôle super_admin ou admin côté backend)
@@ -104,8 +119,9 @@ export const updateUserStatus = async (username: string, status: UserStatus): Pr
 };
 
 // POST /api/User/{username}/reset-password (nécessite le rôle super_admin ou admin côté backend)
-export const resetUserPassword = async (username: string): Promise<void> => {
-  await axiosInstance.post(`${API_BASE}/${username}/reset-password`);
+export const resetUserPassword = async (username: string): Promise<PasswordResetResult> => {
+  const { data } = await axiosInstance.post<ApiResponse<PasswordResetResult>>(`${API_BASE}/${username}/reset-password`);
+  return data.data;
 };
 
 // DELETE /api/User/{username} (nécessite le rôle super_admin côté backend)

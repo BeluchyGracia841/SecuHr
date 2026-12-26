@@ -274,7 +274,7 @@ export default function MaintenancePage() {
                         </div>
                       )}
 
-                      <div className="grid grid-cols-3 gap-2 text-sm text-gray-600">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-gray-600">
                         {task.scheduledAt && (
                           <div>
                             <p className="text-gray-500">{t("Programmée pour")}</p>
@@ -334,7 +334,7 @@ export default function MaintenancePage() {
                 <span className="text-gray-600">{t("Nom")}</span>
                 <span className="font-semibold">{selectedTask.name}</span>
               </div>
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap gap-3 justify-between items-center">
                 <span className="text-gray-600">{t("Statut")}</span>
                 {getStatusColor(selectedTask.status)}
               </div>

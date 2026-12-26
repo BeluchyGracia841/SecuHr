@@ -53,7 +53,7 @@ export default function ScheduleListPage() {
       <main className="container mx-auto px-6 py-8">
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-3 items-center justify-between">
               <CardTitle className="text-2xl font-bold text-[#111827]">{t("Horaires ({{count}})", { count: filteredSchedules.length })}</CardTitle>
               <div className="flex items-center gap-4">
                 <div className="relative w-64">

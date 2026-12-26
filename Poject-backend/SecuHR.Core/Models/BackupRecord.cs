@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SecurHR.Core.Models
@@ -33,5 +33,8 @@ namespace SecurHR.Core.Models
 
           [StringLength(500)]
           public string Notes { get; set; } = "";
+
+          /// <summary>Script SQL compressé. Vide pour les anciens fichiers .bak du volume Docker.</summary>
+          public byte[]? Content { get; set; }
      }
 }

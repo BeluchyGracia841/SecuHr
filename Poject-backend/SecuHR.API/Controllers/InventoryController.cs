@@ -629,6 +629,40 @@ namespace SecurHR.API.Controllers
           }
 
           // ============================================
+          // JOURNAUX, CONSULTATION ET MODIFICATION
+          // ============================================
+          [HttpGet("status-logs")]
+          public async Task<IActionResult> GetStatusLogs([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string search = "", [FromQuery] string category = "") =>
+               ApiResponse(await _inventoryService.GetStatusLogsAsync(page, pageSize, search ?? "", category ?? ""));
+
+          [HttpGet("assignment-logs")]
+          public async Task<IActionResult> GetAssignmentLogs([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string search = "", [FromQuery] string category = "") =>
+               ApiResponse(await _inventoryService.GetAssignmentLogsAsync(page, pageSize, search ?? "", category ?? ""));
+
+          [HttpPost("condition")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
+          public Task<IActionResult> ChangeCondition([FromBody] ChangeConditionDto dto) => Attempt(async () =>
+               await _inventoryService.UpdateStockStatusAsync(dto.Category, dto.Serie, dto.Condition, dto.Quantity)
+                    ? ApiResponse(true, "État modifié avec succès")
+                    : ApiNotFound("Article non trouvé"));
+
+          [HttpGet("stock-entries/{id:int}")]
+          public Task<IActionResult> GetStockEntry(int id) => Attempt(async () => ApiResponse(await _stockEntryService.GetByIdAsync(id)));
+
+          [HttpPut("stock-entries/{id:int}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
+          public Task<IActionResult> UpdateStockEntry(int id, [FromBody] UpdateStockEntryDto dto) =>
+               Attempt(async () => ApiResponse(await _stockEntryService.UpdateAsync(id, dto), "Entrée modifiée avec succès"));
+
+          [HttpGet("stock-outs/{id:int}")]
+          public Task<IActionResult> GetStockOut(int id) => Attempt(async () => ApiResponse(await _stockOutService.GetByIdAsync(id)));
+
+          [HttpPut("stock-outs/{id:int}")]
+          [Authorize(Roles = AccessRoles.InventoryWrite)]
+          public Task<IActionResult> UpdateStockOut(int id, [FromBody] UpdateStockOutDto dto) =>
+               Attempt(async () => ApiResponse(await _stockOutService.UpdateAsync(id, dto), "Sortie modifiée avec succès"));
+
+          // ============================================
           // UTILITY - Reassign
           // ============================================
           [HttpPost("reassign")]
@@ -641,7 +675,7 @@ namespace SecurHR.API.Controllers
                         reassignDto.StockOutCode,
                         reassignDto.NewConsigneeType,
                         reassignDto.NewConsigneeName);
-                    return ApiResponse(result, "Réassignation effectuée avec succès");
+                    return result ? ApiResponse(result, "Réassignation effectuée avec succès") : ApiNotFound("Sortie non trouvée");
                }
                catch (System.Exception ex)
                {
@@ -668,6 +702,15 @@ namespace SecurHR.API.Controllers
                var isAvailable = await _inventoryService.IsStockAvailableAsync(category, serie);
                return ApiResponse(new { IsAvailable = isAvailable });
           }
+     }
+
+     public class ChangeConditionDto
+     {
+          public string Category { get; set; } = "";
+          /// <summary>Numéro de série ou VIN ; code de l'article pour munitions et matériels.</summary>
+          public string Serie { get; set; } = "";
+          public string Condition { get; set; } = "";
+          public int Quantity { get; set; } = 1;
      }
 
      public class AddStockQuantityDto

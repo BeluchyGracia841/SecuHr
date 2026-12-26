@@ -174,7 +174,7 @@ export default function ModifyAddressPage() {
       <main className="container mx-auto px-6 py-8">
         <div className="bg-white rounded-lg shadow max-w-2xl">
           <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
               <h2 className="text-xl font-semibold text-[#111827]">{t("Modification d'Adresse")}</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}

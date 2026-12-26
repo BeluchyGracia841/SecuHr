@@ -42,6 +42,11 @@ namespace SecurHR.Core.Models
 
           public decimal EktRegtime { get; set; }
 
+          // Une semaine générée fige ses horaires ; l'écran Activation la rouvre.
+          public bool Reopened { get; set; } = false;
+
+          public virtual ICollection<EmployeeWorktimeOvertime> Overtimes { get; set; } = new List<EmployeeWorktimeOvertime>();
+
           // Navigation properties
           [ForeignKey("EmpCode")]
           public virtual EmployeePi Employee { get; set; }

@@ -1,65 +1,45 @@
-"use client"
-
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
+import { AuthCard } from "@/auth/auth-card"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { AlertTriangle } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { getApiErrorMessage } from "@/lib/api-error"
+import { authService } from "@/service/auth-service"
 
+/** Forgotten access: the user asks for a one-time code by email. */
 export default function RecoveryPage() {
-  const [isLoading, setIsLoading] = useState(false)
+  const { t } = useTranslation(["modules", "common"])
   const navigate = useNavigate()
+  const [email, setEmail] = useState("")
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleYes = () => {
-    setIsLoading(true)
-    setTimeout(() => {
-      navigate("/auth/verify-code")
-      setIsLoading(false)
-    }, 500)
-  }
-
-  const handleNo = () => {
-    navigate("/auth/login")
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSending(true)
+    setError(null)
+    try {
+      await authService.forgotPassword(email.trim())
+      navigate("/auth/verify-code", { state: { email: email.trim() } })
+    } catch (err) {
+      setError(getApiErrorMessage(err, t("L'envoi a échoué. Réessayez.")))
+      setSending(false)
+    }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--color-primary-bg)] p-4">
-      <Card className="w-full max-w-md bg-[var(--color-light-bg)] text-[var(--color-text)] shadow-lg">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            <AlertTriangle className="h-12 w-12 text-[var(--color-accent)]" />
-          </div>
-          <CardTitle className="text-xl font-bold">Erreur de connexion</CardTitle>
-          <CardDescription className="text-gray-500">
-            Nom d&apos;utilisateur ou mot de passe incorrect
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="text-center space-y-6">
-          <p className="text-gray-600">
-            Souhaitez-vous recevoir un code d&apos;accès par email ?
-          </p>
-
-          <div className="flex gap-4 justify-center">
-            <Button
-              onClick={handleYes}
-              disabled={isLoading}
-              className="px-8 bg-[var(--color-accent)] hover:bg-orange-500 text-white"
-            >
-              {isLoading ? "Envoi..." : "OUI"}
-            </Button>
-
-            <Button
-              variant="outline"
-              onClick={handleNo}
-              disabled={isLoading}
-              className="px-8 border border-[var(--color-text)] text-[var(--color-text)] hover:bg-gray-100"
-            >
-              NON
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthCard title={t("Accès oublié")} description={t("Recevez un code d'accès par email")}>
+      <form onSubmit={submit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="email">{t("Votre email")}</Label>
+          <Input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <Button type="submit" className="w-full" disabled={sending}>{sending ? t("Envoi...") : t("Envoyer le code")}</Button>
+        <p className="text-center text-sm"><Link to="/auth/login" className="text-[#ff6600] underline">{t("Retour à la connexion")}</Link></p>
+      </form>
+    </AuthCard>
   )
 }

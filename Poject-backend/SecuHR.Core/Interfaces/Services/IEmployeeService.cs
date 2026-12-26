@@ -30,6 +30,47 @@ namespace SecurHR.Core.Interfaces.Services
           Task<bool> OffboardEmployeeAsync(string empCode, CreateEmployeeOffboardingDto offboardingDto);
           Task<PagedResultDto<EmployeeResponseDto>> SearchEmployeesAsync(string searchTerm, string status, int page = 1, int pageSize = 10);
           Task<EmployeeDashboardDto> GetEmployeeDashboardAsync();
+
+          // Un dto nul efface la ligne.
+          Task<bool> EditDependentAsync(string empCode, int code, CreateEmployeeDependentDto? dto);
+          Task<bool> EditQualificationAsync(string empCode, int code, CreateEmployeeQualificationDto? dto);
+          Task<bool> EditExperienceAsync(string empCode, int code, CreateEmployeeExperienceDto? dto);
+          Task<bool> EditOnboardingAsync(string empCode, int code, CreateEmployeeOnboardingDto? dto);
+          Task<bool> EditPromotionAsync(string empCode, int code, CreateEmployeePromotionDto? dto);
+          Task<bool> EditOffboardingAsync(string empCode, int code, CreateEmployeeOffboardingDto? dto);
+          Task<bool> DeleteContactAsync(string empCode);
+
+          Task<System.Collections.Generic.List<EmployeeBenefitDto>> GetBenefitsAsync(string empCode, string search);
+          Task SaveBenefitAsync(EmployeeBenefitDto dto);
+          Task<bool> DeleteBenefitAsync(string empCode, int benefitCode);
+          Task<System.Collections.Generic.List<EmployeeDeductibleDto>> GetDeductiblesAsync(string empCode, string search);
+          Task SaveDeductibleAsync(EmployeeDeductibleDto dto);
+          Task<bool> DeleteDeductibleAsync(string empCode, int deductCode);
+     }
+
+     public class EmployeeBenefitDto
+     {
+          public string EmpCode { get; set; } = "";
+          public string? EmployeeName { get; set; }
+          public int BenefitCode { get; set; }
+          public string? BenefitName { get; set; }
+          public System.DateTime EmpBnfDate { get; set; }
+          public decimal EmpBnfVal { get; set; }
+          public bool EmpBnfPay { get; set; } = true;
+          [System.ComponentModel.DataAnnotations.StringLength(60)]
+          public string? EmpBnfComment { get; set; }
+     }
+
+     public class EmployeeDeductibleDto
+     {
+          public string EmpCode { get; set; } = "";
+          public string? EmployeeName { get; set; }
+          public int DeductCode { get; set; }
+          public string? DeductName { get; set; }
+          public System.DateTime EmpDctEdate { get; set; }
+          public string EmpDctStatus { get; set; } = "Actif";
+          /// <summary>Utilisé quand le déductible n'a pas de formule.</summary>
+          public decimal EmpDctAmnt { get; set; }
      }
 
      public class EmployeeHealthStatusDto

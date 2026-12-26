@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-//using SecuHR.Core.Interfaces.Services;
+using SecuHR.Core.Interfaces.Services;
 using SecuHR.Data;
 using SecuHR.Services.Implementations;
 //using SecuHR.Services.Mappings;
@@ -12,8 +12,15 @@ using SecurHR.Data;
 using SecurHR.Services.Implementations;
 using SecurHR.Services.Mappings;
 using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Render et les services du même genre imposent le port par la variable PORT.
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port)
+{
+     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 // ============================================
 // 1. CONFIGURATION DE LA BASE DE DONNÉES
@@ -27,6 +34,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
          "appsettings.Development.json en local, ou dans la variable d'environnement " +
          "ConnectionStrings__DefaultConnection sur le serveur.");
 }
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<SecurHR.Core.Security.ICurrentUser, SecurHR.API.Security.CurrentUser>();
 
 builder.Services.AddDbContext<SecurHRDbContext>(options =>
     options.UseSqlServer(connectionString,
@@ -97,6 +107,7 @@ builder.Services.AddScoped<IReferenceService, ReferenceService>();
 
 // Administration système (Paramètres Système)
 builder.Services.AddScoped<ISystemSettingsService, SystemSettingsService>();
+builder.Services.AddScoped<CsvImportService>();
 
 // Communication (messages internes / annonces)
 builder.Services.AddScoped<ICommunicationService, CommunicationService>();
@@ -141,6 +152,17 @@ builder.Services.AddAuthentication(x =>
           ValidateIssuer = false,
           ValidateAudience = false,
           ClockSkew = TimeSpan.Zero
+     };
+     // Un compte désactivé, ou dont le rôle ou la branche a changé, perd l'accès
+     // tout de suite et non à l'expiration de son jeton.
+     x.Events = new JwtBearerEvents
+     {
+          OnTokenValidated = async context =>
+          {
+               var db = context.HttpContext.RequestServices.GetRequiredService<SecurHRDbContext>();
+               if (!await SecurHR.API.Security.AccountCheck.IsCurrentAsync(db, context.Principal!))
+                    context.Fail("Compte désactivé ou modifié : reconnectez-vous.");
+          }
      };
 });
 
@@ -188,10 +210,26 @@ builder.Services.AddCors(options =>
      });
 });
 
+// Connexion et codes d'accès : 10 essais par minute et par adresse.
+builder.Services.AddRateLimiter(options =>
+{
+     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+     options.OnRejected = async (context, token) =>
+          await context.HttpContext.Response.WriteAsJsonAsync(new
+          {
+               Success = false,
+               Message = "Trop de tentatives. Réessayez dans une minute.",
+               Timestamp = DateTime.UtcNow
+          }, (System.Text.Json.JsonSerializerOptions?)new() { PropertyNamingPolicy = null }, token);
+     options.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
+         http.Connection.RemoteIpAddress?.ToString() ?? "inconnu",
+         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
+
 // ============================================
 // 6. CONFIGURATION DES CONTROLEURS
 // ============================================
-builder.Services.AddControllers()
+builder.Services.AddControllers(options => options.Filters.Add<SecurHR.API.Security.AuditFilter>())
     .AddJsonOptions(options =>
     {
          options.JsonSerializerOptions.PropertyNamingPolicy = null;
@@ -284,6 +322,13 @@ var forwardedOptions = new ForwardedHeadersOptions
      ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
 };
 
+// Avec plusieurs proxys en chaîne (Render est derrière Cloudflare), le dernier
+// maillon de X-Forwarded-For est un proxy : tout le monde partagerait la même
+// limite d'essais de connexion. L'hébergeur donne alors l'adresse du visiteur
+// dans un en-tête à lui, à nommer dans ClientIpHeader.
+if (builder.Configuration["ClientIpHeader"] is { Length: > 0 } clientIpHeader)
+     forwardedOptions.ForwardedForHeaderName = clientIpHeader;
+
 // Par défaut, seuls les en-têtes venant de 127.0.0.1 sont pris en compte, et
 // dans Docker le proxy a une autre adresse : il faut donc vider cette liste.
 // On ne le fait que si la configuration déclare un proxy de confiance devant
@@ -300,6 +345,8 @@ app.UseForwardedHeaders(forwardedOptions);
 app.UseHttpsRedirection();
 
 app.UseCors("AllowAll");
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

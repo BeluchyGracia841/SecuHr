@@ -73,7 +73,7 @@ export default function SiegeSocialPage() {
   useEffect(() => {
     getBranches({ pageSize: 100 })
       .then((branches) => {
-        const headquarters = branches.find((b) => b.branchType === "Siège Social")
+        const headquarters = branches.find((b) => b.branchType?.toLowerCase() === "siège social")
         if (!headquarters) {
           setError("Aucune branche de type « Siège Social » n'a été trouvée.")
           return

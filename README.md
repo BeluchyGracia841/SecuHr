@@ -62,7 +62,22 @@ Docker Desktop, .NET et Node installés **côté Windows**.
 
 ---
 
-## Démarrage rapide (tout en une commande)
+## Démarrage rapide sous Windows
+
+Double-cliquez sur **`demarrer.cmd`**. Il faut seulement Docker (Docker Desktop,
+ou Docker dans WSL) et Node.js : ni SDK .NET, ni terminal Ubuntu.
+
+Le script génère les secrets locaux, démarre SQL Server et l'API dans Docker, met
+la base à jour, lance le front et ouvre le navigateur. La première fois prend
+plusieurs minutes. Pour tout arrêter, sans perdre la base :
+
+```powershell
+.\demarrer.cmd arret
+```
+
+## Démarrage pour le développement (Linux, WSL, Git Bash)
+
+L'API tourne sur la machine et non dans Docker, ce qui permet de la recompiler vite.
 
 ```bash
 cp Poject-backend/.env.example Poject-backend/.env
@@ -196,51 +211,38 @@ Accessible sur `http://localhost:5173`.
 
 ## Statut des modules
 
-Le backend expose **28 Controllers**. Aucun écran du frontend ne lit de données
-simulées : les seules clés `localStorage` utilisées sont le jeton
-d'authentification et `securehr_language` (français par défaut).
+Tous les écrans lisent l'API ; aucun n'utilise de données simulées.
 
-| Module | Backend | Frontend |
-|---|---|---|
-| Authentification | ✅ `Auth` | ✅ Connecté (sauf récupération de mot de passe, voir plus bas) |
-| Branches / Siège social | ✅ `Branch` | ✅ Connecté |
-| Départements | ✅ `Department` | ✅ Connecté |
-| Fonctions | ✅ `Function` | ✅ Connecté |
-| Employés | ✅ `Employee` + 6 Controllers `Employee*` | ✅ Connecté |
-| Médecins de famille | ✅ sous `Employee` (`/Employee/doctors`) | ✅ Connecté |
-| Aspirants (RH) | ✅ `Applicant` | ✅ Connecté |
-| Tierce Référence | ✅ `Reference` | ✅ Connecté |
-| Paie | ✅ `Payroll` | ✅ Connecté (sauf *worktimes*, voir plus bas) |
-| Inventaire | ✅ `Inventory` | ✅ Connecté |
-| Postes de travail | ✅ `Station` | ✅ Connecté |
-| Horaires | ✅ `Schedule` | ✅ Connecté |
-| Bénéfices et avantages | ✅ `Benefit` | ✅ Connecté |
-| Prêts et avances | ✅ `Loan` | ✅ Connecté |
-| Congés | ✅ `Leave` | ✅ Connecté |
-| Sanctions | ✅ `Sanction` | ✅ Connecté |
-| Communication | ✅ `Communication` | ✅ Connecté |
-| Utilisateurs | ✅ `User` | ✅ Connecté |
-| Paramètres système | ✅ `SystemSettings` | ✅ Connecté |
-| Adresses | ✅ `Address` | ✅ Connecté |
-| Déductibles | ✅ `Deductible` | ❌ Aucun service frontend |
-| Heures supplémentaires | ✅ `Overtime` | ❌ Aucun service frontend |
+| Domaine du cadre conceptuel | Écrans |
+|---|---|
+| Accès : connexion, code de récupération, invitation, inscription, 11 rôles | `/auth/*`, Paramètres > Utilisateurs |
+| Siège social, branches, isolation des données par branche | `/siege-social`, `/branches` |
+| Employés, aspirants, références, médecins | Ressources Humaines |
+| Salaires, prêts, congés, affectations, sanctions, bénéfices, déductions | Ressources Humaines |
+| Horaires de la semaine et temps de travail | `/hr/schedules`, `/hr/worktime` |
+| Paie : calcul, ajustements, clôture, fiches | Paie |
+| Inventaire : stock, mouvements, journaux, rapports | Inventaire |
+| Documentation | `/documentation` |
+| Import CSV, sauvegardes, journal d'audit, santé, maintenance | Paramètres système |
+| Messages et annonces | Communication |
 
-### Manques connus
+### À savoir
 
-| Sujet | Référence cadre | État |
-|---|---|---|
-| Droits d'accès (11 rôles) | §IX, p.231 | ❌ Le backend ne connaît que `super_admin` et `admin`. La colonne `UserRole` est en `StringLength(13)`, trop courte pour `dispatch_clerk` et `logistic_clerk` (14 car.). Aucun contrôle d'accès côté frontend. |
-| Documentation | §VII, p.215 | ❌ Aucun endpoint. Le cadre impose un stockage **serveur** (`host\...\Documents`). |
-| Import de données en vrac | §VIII | ❌ Aucun endpoint. |
-| Bénéfices / Déductibles **par employé** | §IV.5, p.113 | ❌ Les modèles `EmployeeBenefit` et `EmployeeDeductible` existent, mais aucun Controller ne les expose (`BenefitService` et `DeductibleService` gèrent le *catalogue*, pas les affectations). |
-| *Worktimes* de la page d'activation de la paie | §V | ❌ Aucun endpoint (voir la note dans `payroll-service.ts`). |
-| Récupération de mot de passe | §I | ❌ `/auth/recovery` et `/auth/verify-code` sont injoignables et il n'existe pas d'écran de nouveau mot de passe. L'API vérifie le code via `POST /Auth/reset-password`, qui exige aussi le nouveau mot de passe — il n'y a pas d'endpoint de vérification seule. |
+- **Paie** : 8 heures par jour et 26 jours par mois pour convertir un salaire
+  mensuel. Une paie ne se crée qu'une fois sa période terminée.
+- **Temps de travail** : la semaine va du dimanche au samedi. Une semaine calculée
+  est verrouillée ; on ne peut la rouvrir que si elle appartient à la dernière paie
+  encore en cours.
+- **Emails** : sans réglage SMTP (`Smtp__Host`, etc.), l'application affiche le
+  lien d'invitation ou le mot de passe temporaire à transmettre.
+- **Anglais** : les écrans des branches, du siège social et des références, ainsi
+  que les fiches de paie imprimées, restent en français.
 
 ---
 
 ## Notes techniques importantes
 
-- **Rôles requis** : la plupart des endpoints acceptent `admin` et `super_admin`, mais la création/modification/suppression de **branches** exige spécifiquement `super_admin`.
+- **Rôles requis** : les droits de chaque rôle sont définis dans `SecuHR.Core/Security/AccessRoles.cs`. La création/modification/suppression de **branches** exige spécifiquement `super_admin`.
 - **Formats stricts** : le VIN d'un véhicule doit faire exactement 17 caractères ; le code de paie suit le format `YYYY.MM.NN`.
 - **API Inventaire** : les cinq catégories (Armes, Munitions, Équipements, Véhicules, Matériels) ont `GET`, `POST` et `PUT`. Seules les **Armes** ont un `DELETE`.
 

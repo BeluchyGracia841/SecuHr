@@ -266,7 +266,7 @@ export default function ModifyDeductionPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label>{t("Type *")}</Label>
                 <Select value={form.deductType} onValueChange={(v) => setForm({ ...form, deductType: v })}>
@@ -376,7 +376,7 @@ export default function ModifyDeductionPage() {
             <Card className="p-4 bg-amber-50 border-amber-200">
               <h4 className="font-semibold text-[#111827] mb-4">{t("Ajouter une formule")}</h4>
               <div className="space-y-4">
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
                     <Label>{t("S'applique quand le salaire est")}</Label>
                     <Select
