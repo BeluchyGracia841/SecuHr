@@ -7,7 +7,7 @@ services:
     runtime: docker
     plan: free
     # À choisir proche de la base : chaque écran fait plusieurs requêtes SQL.
-    region: virginia
+    region: frankfurt
     dockerfilePath: ./Poject-backend/SecuHR.API/Dockerfile
     dockerContext: ./Poject-backend
     healthCheckPath: /health
