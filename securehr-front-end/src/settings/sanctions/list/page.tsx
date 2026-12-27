@@ -9,6 +9,7 @@ import { Search, MoreVertical, Edit } from "lucide-react"
 import { useNavigate, Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { getSanctions, type Sanction } from "@/service/sanction-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function SanctionsListPage() {
   const { t } = useTranslation(["settings", "common"]);
@@ -53,12 +54,14 @@ export default function SanctionsListPage() {
                     className="pl-10"
                   />
                 </div>
-                <Button
-                  onClick={() => navigate("/settings/sanctions/new")}
-                  className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
-                >
-                  {t("Nouveau")}
-                </Button>
+                <IfCanOpen path="/settings/sanctions/new">
+                  <Button
+                    onClick={() => navigate("/settings/sanctions/new")}
+                    className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
+                  >
+                    {t("Nouveau")}
+                  </Button>
+                </IfCanOpen>
                 <Button
                   variant="outline"
                   onClick={() => navigate("/")}
@@ -100,21 +103,23 @@ export default function SanctionsListPage() {
                       <TableCell>{sanction.sancName}</TableCell>
                       <TableCell className="max-w-md truncate">{sanction.sancDescrip}</TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link to={`/settings/sanctions/modify/${sanction.sancCode}`}>
-                                <Edit className="mr-2 h-4 w-4" />
-                                {t("Edit")}
-                              </Link>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <IfCanOpen path="/settings/sanctions/new">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem asChild>
+                                <Link to={`/settings/sanctions/modify/${sanction.sancCode}`}>
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  {t("Edit")}
+                                </Link>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </IfCanOpen>
                       </TableCell>
                     </TableRow>
                   ))

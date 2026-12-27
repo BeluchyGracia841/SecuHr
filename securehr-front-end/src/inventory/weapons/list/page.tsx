@@ -35,6 +35,7 @@ import {
 import { Link } from "react-router-dom";
 import type { Weapon } from "@/types/inventory";
 import { weaponService } from "@/service/inventory-service";
+import { IfCanOpen } from "@/lib/allowed"
 
 const WEAPON_TYPES = [
   "Pistolet",
@@ -151,12 +152,14 @@ export default function WeaponsList() {
     <div className="space-y-6 p-6">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Gestion des Armes à Feu")}</h1>
-        <Button asChild>
-          <Link to="/inventory/weapons/new">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("Ajouter une Arme")}
-          </Link>
-        </Button>
+        <IfCanOpen path="/inventory/weapons/new">
+          <Button asChild>
+            <Link to="/inventory/weapons/new">
+              <Plus className="h-4 w-4 mr-2" />
+              {t("Ajouter une Arme")}
+            </Link>
+          </Button>
+        </IfCanOpen>
       </div>
 
       {/* Filters */}
@@ -330,34 +333,36 @@ export default function WeaponsList() {
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link
-                              to={`/inventory/weapons/${weapon.wp_serie}`}
-                              className="cursor-pointer"
+                      <IfCanOpen path="/inventory/weapons/new">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <ChevronDown className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link
+                                to={`/inventory/weapons/${weapon.wp_serie}`}
+                                className="cursor-pointer"
+                              >
+                                <Edit2 className="h-4 w-4 mr-2" />
+                                {t("Modifier")}
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedWeapon(weapon);
+                                setShowDeleteConfirm(true);
+                              }}
+                              className="text-red-600"
                             >
-                              <Edit2 className="h-4 w-4 mr-2" />
-                              {t("Modifier")}
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedWeapon(weapon);
-                              setShowDeleteConfirm(true);
-                            }}
-                            className="text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            {t("Supprimer")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              {t("Supprimer")}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </IfCanOpen>
                     </TableCell>
                   </TableRow>
                 ))

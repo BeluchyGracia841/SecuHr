@@ -10,6 +10,7 @@ import { Search, MoreVertical, Plus, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getScheduleTypes, toInputTime, type ScheduleType } from "@/service/schedule-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function ScheduleListPage() {
    const navigate = useNavigate()
@@ -66,13 +67,15 @@ export default function ScheduleListPage() {
                     className="pl-10"
                   />
                 </div>
-                <Button
-                  onClick={() => navigate("/settings/schedules/new")}
-                  className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  {t("Nouveau")}
-                </Button>
+                <IfCanOpen path="/settings/schedules/new">
+                  <Button
+                    onClick={() => navigate("/settings/schedules/new")}
+                    className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t("Nouveau")}
+                  </Button>
+                </IfCanOpen>
                 <Button onClick={handleClose} variant="outline" className="text-[#111827] bg-transparent">
                   <X className="w-4 h-4 mr-2" />
                   {t("Sortie")}
@@ -140,16 +143,18 @@ export default function ScheduleListPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEdit(schedule.schedName)}>{t("Edit")}</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <IfCanOpen path="/settings/schedules/new">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(schedule.schedName)}>{t("Edit")}</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </IfCanOpen>
                     </TableCell>
                   </TableRow>
                 ))}

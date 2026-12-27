@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Search, MoreVertical, Edit } from "lucide-react"
 import { getBenefits, type Benefit } from "@/service/benefit-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function BenefitsListPage() {
     const { t } = useTranslation(["settings", "common"])
@@ -66,9 +67,11 @@ export default function BenefitsListPage() {
                             <div className="text-sm text-muted-foreground">{t("{{n}} bénéfice(s)", { n: filteredBenefits.length })}</div>
                         </div>
                         <div className="flex items-center space-x-2">
-                            <Button onClick={handleNewBenefit} className="bg-[#111827] hover:bg-[#111827]/90">
-                                {t("Nouveau")}
-                            </Button>
+                            <IfCanOpen path="/settings/benefits/new">
+                              <Button onClick={handleNewBenefit} className="bg-[#111827] hover:bg-[#111827]/90">
+                                  {t("Nouveau")}
+                              </Button>
+                            </IfCanOpen>
                             <Button onClick={handleExit} variant="outline">
                                 {t("Sortie")}
                             </Button>
@@ -109,19 +112,21 @@ export default function BenefitsListPage() {
                                             <TableCell className="max-w-xs truncate">{benefit.benefitDescrip}</TableCell>
                                             <TableCell className="max-w-xs truncate">{benefit.benefitEligibility}</TableCell>
                                             <TableCell>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="sm">
-                                                            <MoreVertical className="w-4 h-4" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleEdit(benefit.benefitCode)}>
-                                                            <Edit className="w-4 h-4 mr-2" />
-                                                            {t("Edit")}
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
+                                                <IfCanOpen path="/settings/benefits/new">
+                                                  <DropdownMenu>
+                                                      <DropdownMenuTrigger asChild>
+                                                          <Button variant="ghost" size="sm">
+                                                              <MoreVertical className="w-4 h-4" />
+                                                          </Button>
+                                                      </DropdownMenuTrigger>
+                                                      <DropdownMenuContent align="end">
+                                                          <DropdownMenuItem onClick={() => handleEdit(benefit.benefitCode)}>
+                                                              <Edit className="w-4 h-4 mr-2" />
+                                                              {t("Edit")}
+                                                          </DropdownMenuItem>
+                                                      </DropdownMenuContent>
+                                                  </DropdownMenu>
+                                                </IfCanOpen>
                                             </TableCell>
                                         </TableRow>
                                     ))

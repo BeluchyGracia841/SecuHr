@@ -60,10 +60,9 @@ import { authService } from "@/service/auth-service";
 import { BRANCH_KEY } from "@/api/axiosInstance";
 import { cn } from "@/lib/utils";
 import {
-  canAccessModule,
+  canOpen,
   isUserRole,
   ROLE_LABELS,
-  type ModuleName,
   type UserRole,
 } from "@/lib/access-control";
 
@@ -116,8 +115,6 @@ type NavNode =
 interface NavGroup {
   label: string;
   icon: IconType;
-  /** The permission that decides whether the group is shown at all. */
-  module: ModuleName;
   children: NavNode[];
 }
 
@@ -146,7 +143,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Ressources Humaines",
     icon: Users,
-    module: "hr",
     children: [
       listAndNew("Aspirant", FileText, {
         list: "/hr/applicants/list",
@@ -192,7 +188,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Paie",
     icon: Banknote,
-    module: "payroll",
     children: [
       link("Liste", "/hr/payroll/list", ListTodo),
       link("Nouveau", "/hr/payroll/new", UserPlus),
@@ -202,7 +197,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Inventaire",
     icon: Package,
-    module: "inventory",
     children: [
       listAndNew("Armes à Feu", ShieldCheck, {
         list: "/inventory/weapons/list",
@@ -249,7 +243,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Paramètres",
     icon: Settings,
-    module: "settings",
     children: [
       link("Siège Social", "/siege-social", Building2),
       listAndNew("Utilisateur", UserCog, {
@@ -298,7 +291,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Branches",
     icon: Building2,
-    module: "branch",
     children: [
       link("Liste des branches", "/branches", ListTodo),
       link("Nouvelle branche", "/branches/new", Building2),
@@ -307,7 +299,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Communication",
     icon: Megaphone,
-    module: "communication",
     children: [
       link("Messages", "/communication/messages", BookOpen),
       link("Annonces", "/communication/announcements", Activity),
@@ -316,13 +307,11 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Documentation",
     icon: BookOpen,
-    module: "documentation",
     children: [link("Documents", "/documentation", FileText)],
   },
   {
     label: "Administration",
     icon: Database,
-    module: "system",
     children: [
       {
         kind: "branch",
@@ -351,6 +340,14 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+/** The entries `role` may open; a submenu left empty disappears with them. */
+const openNodes = (role: UserRole | undefined, nodes: NavNode[]): NavNode[] =>
+  nodes.flatMap((node): NavNode[] => {
+    if (node.kind === "link") return canOpen(role, node.path) ? [node] : [];
+    const children = openNodes(role, node.children);
+    return children.length > 0 ? [{ ...node, children }] : [];
+  });
 
 // --- Active route ----------------------------------------------------------
 
@@ -904,12 +901,6 @@ const UserDropdown = ({
           <User className="h-4 w-4 text-[#ff6600]" />
           <span>{t("Profil")}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild className="gap-2">
-          <Link to="/settings">
-            <Settings className="h-4 w-4 opacity-70" />
-            <span>{t("Paramètres")}</span>
-          </Link>
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={onLogout} className="gap-2">
           <LogOut className="h-4 w-4 opacity-70" />
@@ -1030,10 +1021,12 @@ const SharedHeader = ({
     navigate("/auth/login");
   }, [navigate]);
 
-  // Each group is shown only to the roles section IX grants it to, so a user is
+  // Each entry is shown only to the roles section IX grants it to, so a user is
   // never offered a screen whose calls would come back 403.
   const visibleGroups = useMemo(
-    () => NAV_GROUPS.filter((group) => canAccessModule(userRole, group.module)),
+    () =>
+      NAV_GROUPS.map((group) => ({ ...group, children: openNodes(userRole, group.children) }))
+        .filter((group) => group.children.length > 0),
     [userRole],
   );
 

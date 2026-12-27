@@ -11,6 +11,7 @@ import { Search, MoreVertical, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { getLoans, type Loan } from "@/service/loan-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function LoansListPage() {
  const { t } = useTranslation(["settings", "common"])
@@ -54,12 +55,14 @@ export default function LoansListPage() {
                 {t("Liste des Prêts et Avances sur Salaire")}
               </CardTitle>
               <div className="flex items-center space-x-2">
-                <Link to="/settings/loans/new">
-                  <Button className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t("Nouveau")}
-                  </Button>
-                </Link>
+                <IfCanOpen path="/settings/loans/new">
+                  <Link to="/settings/loans/new">
+                    <Button className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
+                      <Plus className="w-4 h-4 mr-2" />
+                      {t("Nouveau")}
+                    </Button>
+                  </Link>
+                </IfCanOpen>
                 <Button
                   variant="outline"
                   onClick={handleClose}
@@ -124,16 +127,18 @@ export default function LoansListPage() {
                         </TableCell>
                         <TableCell className="max-w-xs truncate">{loan.slEligibility}</TableCell>
                         <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <MoreVertical className="w-4 h-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(loan.slCode)}>{t("Edit")}</DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <IfCanOpen path="/settings/loans/new">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => handleEdit(loan.slCode)}>{t("Edit")}</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </IfCanOpen>
                         </TableCell>
                       </TableRow>
                     ))

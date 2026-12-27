@@ -37,6 +37,7 @@ import {
 } from "../service/branch-service";
 import { authService } from "@/service/auth-service";
 import { getEmployees, type Employee } from "@/service/employe-service";
+import { allowed } from "@/lib/allowed"
 
 export default function HRDashboard() {
   const { t } = useTranslation("modules");
@@ -54,6 +55,7 @@ export default function HRDashboard() {
       try {
         const data = await getBranchesForDashboard();
         setBranchesData(data);
+        if (!allowed("hrRead")) return;
         const employees = await getEmployees();
         setRecentEmployees(employees.slice(-5).reverse());
       } catch (error) {

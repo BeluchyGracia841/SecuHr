@@ -104,35 +104,32 @@ export const can = (role: UserRole | undefined, permission: Permission): boolean
   return (R[permission] as readonly UserRole[]).includes(role)
 }
 
-// --- Modules, for the sidebar ----------------------------------------------
+// --- Screens ----------------------------------------------------------------
 
-export const MODULE_NAMES = [
-  "branch",
-  "hr",
-  "payroll",
-  "inventory",
-  "settings",
-  "communication",
-  "documentation",
-  "system",
-] as const
+/** What each section of the interface asks, to read it and to change it. */
+const SCREENS: [prefix: string, read: Permission, write: Permission][] = [
+  ["/hr/applicants", "applicantRead", "applicantWrite"],
+  ["/hr/payroll/activation", "payrollPost", "payrollPost"],
+  ["/hr/payroll", "payrollRead", "payrollWrite"],
+  ["/hr", "hrRead", "hrWrite"],
+  ["/inventory", "inventoryRead", "inventoryWrite"],
+  ["/settings/sanctions", "sanctionRead", "sanctionWrite"],
+  ["/settings/workstations", "stationRead", "stationWrite"],
+  ["/settings/users", "adminOnly", "adminOnly"],
+  ["/settings/invite", "adminOnly", "adminOnly"],
+  ["/settings/system-settings", "adminOnly", "adminOnly"],
+  ["/settings", "settingsRead", "settingsWrite"],
+  ["/siege-social", "settingsRead", "settingsRead"],
+  ["/logs", "adminOnly", "adminOnly"],
+  ["/branch", "branchWrite", "branchWrite"],
+  ["/communication", "communication", "communication"],
+  ["/documentation", "documentationRead", "documentationRead"],
+]
 
-export type ModuleName = (typeof MODULE_NAMES)[number]
-
-/** The permission that gates each top-level menu. */
-const MODULE_PERMISSION: Record<ModuleName, Permission> = {
-  branch: "branchWrite",
-  hr: "hrRead",
-  payroll: "payrollRead",
-  inventory: "inventoryRead",
-  settings: "settingsRead",
-  communication: "communication",
-  documentation: "documentationRead",
-  system: "adminOnly",
+/** Whether `role` may open the screen at `path`; the first matching section decides. */
+export const canOpen = (role: UserRole | undefined, path: string): boolean => {
+  const screen = SCREENS.find(([prefix]) => path.startsWith(prefix))
+  if (!screen) return role !== undefined
+  const writes = /\/(new|modify|edit)(\/|$)/.test(path)
+  return can(role, writes ? screen[2] : screen[1])
 }
-
-export const canAccessModule = (role: UserRole | undefined, module: ModuleName): boolean =>
-  can(role, MODULE_PERMISSION[module])
-
-/** A reader sees the lists but may never submit anything. */
-export const isReadOnlyRole = (role: UserRole | undefined): boolean => role === "lecteur"

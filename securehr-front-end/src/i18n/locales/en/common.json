@@ -37,5 +37,7 @@
   "Type": "Type",
   "Description": "Description",
   "Aucune donnée disponible": "No data available",
-  "Champ requis": "Required field"
+  "Champ requis": "Required field",
+  "Accès refusé": "Access denied",
+  "Votre rôle ne donne pas accès à cet écran.": "Your role does not give access to this screen."
 }

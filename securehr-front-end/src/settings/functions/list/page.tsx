@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Search, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getFunctions, type FunctionItem } from "@/service/function-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function FunctionListPage() {
     const { t } = useTranslation(["settings", "common"])
@@ -64,9 +65,11 @@ export default function FunctionListPage() {
                         </div>
 
                         <div className="flex items-center space-x-3">
-                            <Button onClick={handleNewFunction} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
-                                {t("Nouveau")}
-                            </Button>
+                            <IfCanOpen path="/settings/functions/new">
+                              <Button onClick={handleNewFunction} className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
+                                  {t("Nouveau")}
+                              </Button>
+                            </IfCanOpen>
                             <Button onClick={handleExit} variant="outline" className="border-[#111827] text-[#111827] bg-transparent">
                                 {t("Sortie")}
                             </Button>
@@ -105,16 +108,18 @@ export default function FunctionListPage() {
                                             <TableCell className="font-medium">{func.funcName}</TableCell>
                                             <TableCell className="text-sm text-muted-foreground">{func.funcDescrip}</TableCell>
                                             <TableCell className="text-right">
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="sm">
-                                                            <MoreVertical className="w-4 h-4" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleEdit(func.funcCode)}>Edit</DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
+                                                <IfCanOpen path="/settings/functions/new">
+                                                  <DropdownMenu>
+                                                      <DropdownMenuTrigger asChild>
+                                                          <Button variant="ghost" size="sm">
+                                                              <MoreVertical className="w-4 h-4" />
+                                                          </Button>
+                                                      </DropdownMenuTrigger>
+                                                      <DropdownMenuContent align="end">
+                                                          <DropdownMenuItem onClick={() => handleEdit(func.funcCode)}>Edit</DropdownMenuItem>
+                                                      </DropdownMenuContent>
+                                                  </DropdownMenu>
+                                                </IfCanOpen>
                                             </TableCell>
                                         </TableRow>
                                     ))

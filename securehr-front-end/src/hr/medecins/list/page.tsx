@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Download, Plus, Eye, Edit3 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { getDoctors, type Doctor } from "@/service/medecin-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function DoctorListPage() {
   const navigate = useNavigate()
@@ -69,10 +70,12 @@ export default function DoctorListPage() {
                 {t("Téléchargement")}
               </Button>
 
-              <Button onClick={() => navigate("/hr/medecins/new")} className="bg-[#ff6600]">
-                <Plus className="w-4 h-4 mr-2" />
-                {t("Nouveau")}
-              </Button>
+              <IfCanOpen path="/hr/medecins/new">
+                <Button onClick={() => navigate("/hr/medecins/new")} className="bg-[#ff6600]">
+                  <Plus className="w-4 h-4 mr-2" />
+                  {t("Nouveau")}
+                </Button>
+              </IfCanOpen>
 
               <Button variant="outline" onClick={() => navigate(-1)}>
                 {t("Sortie")}
@@ -117,9 +120,11 @@ export default function DoctorListPage() {
                       <Button size="sm" variant="ghost" onClick={() => navigate(`/hr/medecins/${doc.docCode}`)}>
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => navigate(`/hr/medecins/modify/${doc.docCode}`)}>
-                        <Edit3 className="w-4 h-4" />
-                      </Button>
+                      <IfCanOpen path="/hr/medecins/modify">
+                        <Button size="sm" variant="ghost" onClick={() => navigate(`/hr/medecins/modify/${doc.docCode}`)}>
+                          <Edit3 className="w-4 h-4" />
+                        </Button>
+                      </IfCanOpen>
                     </TableCell>
                   </TableRow>
                 ))}

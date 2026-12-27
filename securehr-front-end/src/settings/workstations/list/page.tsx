@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { MoreVertical, MapPin, Download, Loader2 } from "lucide-react"
 import { getWorkStations, type WorkStation } from "@/service/workstation-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 // One line of the two-criteria search bar: which column, which operator, which value.
 interface FilterCriteria {
@@ -152,12 +153,14 @@ export default function WorkStationListPage() {
               <h2 className="text-lg font-semibold text-[#111827]">
                 {t("Liste des Postes de Travail ({{count}})", { count: filteredStations.length })}
               </h2>
-              <Link to="/settings/workstations/new">
-                <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-                  <MapPin className="w-4 h-4 mr-2" />
-                  {t("Nouveau")}
-                </Button>
-              </Link>
+              <IfCanOpen path="/settings/workstations/new">
+                <Link to="/settings/workstations/new">
+                  <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
+                    <MapPin className="w-4 h-4 mr-2" />
+                    {t("Nouveau")}
+                  </Button>
+                </Link>
+              </IfCanOpen>
             </div>
 
             <div className="space-y-4 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
@@ -311,21 +314,23 @@ export default function WorkStationListPage() {
                         </span>
                       </TableCell>
                       <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link to={`/settings/workstations/modify/${station.scode}`}>{t("Modifie")}</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link to={`/settings/workstations/modify/${station.scode}/adddress`}>{t("Adresse")}</Link>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <IfCanOpen path="/settings/workstations/new">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem asChild>
+                                <Link to={`/settings/workstations/modify/${station.scode}`}>{t("Modifie")}</Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem asChild>
+                                <Link to={`/settings/workstations/modify/${station.scode}/adddress`}>{t("Adresse")}</Link>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </IfCanOpen>
                       </TableCell>
                     </TableRow>
                   ))

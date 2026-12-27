@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { getDeductibles, type Deductible } from "@/service/deductible-service"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function DeductionsListPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -52,12 +53,14 @@ export default function DeductionsListPage() {
                 {t("Liste des Déductions")}
               </CardTitle>
               <div className="flex items-center space-x-2">
-                <Link to="/settings/deductions/new">
-                  <Button className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t("Nouveau")}
-                  </Button>
-                </Link>
+                <IfCanOpen path="/settings/deductions/new">
+                  <Link to="/settings/deductions/new">
+                    <Button className="bg-[#ff6600] hover:bg-[#ff6600]/90 text-white">
+                      <Plus className="w-4 h-4 mr-2" />
+                      {t("Nouveau")}
+                    </Button>
+                  </Link>
+                </IfCanOpen>
                 <Button
                   variant="outline"
                   onClick={() => navigate("/")}
@@ -154,20 +157,22 @@ export default function DeductionsListPage() {
                             )}
                           </TableCell>
                           <TableCell className="text-right">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="sm">
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem
-                                  onClick={() => navigate(`/settings/deductions/modify/${d.deductCode}`)}
-                                >
-                                  {t("Modifier", { ns: "common" })}
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                            <IfCanOpen path="/settings/deductions/new">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="sm">
+                                    <MoreVertical className="w-4 h-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem
+                                    onClick={() => navigate(`/settings/deductions/modify/${d.deductCode}`)}
+                                  >
+                                    {t("Modifier", { ns: "common" })}
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </IfCanOpen>
                           </TableCell>
                         </TableRow>
                       )

@@ -14,6 +14,7 @@ import { createApplicant, getApplicants } from "@/service/applicant-service"
 import { getThirdReferences, type ThirdReference } from "@/service/reference-service"
 import axiosInstance from "@/api/axiosInstance"
 import { getApiErrorData, getApiErrorMessage } from "@/lib/api-error"
+import { allowed } from "@/lib/allowed"
 
 interface Reference {
     id: string
@@ -57,7 +58,7 @@ export default function NewApplicantPage() {
     const [saveError, setSaveError] = useState<string | null>(null)
 
     useEffect(() => {
-        getThirdReferences().then(setThirdReferences).catch(() => setThirdReferences([]))
+        if (allowed("hrRead")) getThirdReferences().then(setThirdReferences).catch(() => setThirdReferences([]))
     }, [])
 
     const validateForm = () => {

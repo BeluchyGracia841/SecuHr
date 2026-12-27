@@ -19,21 +19,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  ChevronDown,
   Download,
   Plus,
   Loader2,
-  Trash2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { StockIn } from "@/types/inventory";
 import { stockInService } from "@/service/inventory-service";
+import { IfCanOpen } from "@/lib/allowed"
 
 const CATEGORIES = [
   "Arme à feu",
@@ -48,8 +41,6 @@ export default function StockInList() {
   const [stockIns, setStockIns] = useState<StockIn[]>([]);
   const [filteredStockIns, setFilteredStockIns] = useState<StockIn[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedStockIn, setSelectedStockIn] = useState<StockIn | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -99,19 +90,6 @@ export default function StockInList() {
     setFilteredStockIns(filtered);
   };
 
-  const handleDeleteStockIn = async () => {
-    if (!selectedStockIn) return;
-
-    try {
-      await stockInService.deleteStockIn(selectedStockIn.sti_code);
-      loadStockIn();
-      setShowDeleteConfirm(false);
-      setSelectedStockIn(null);
-    } catch (error) {
-      console.error("Error deleting stock-in:", error);
-    }
-  };
-
   const exportToCSV = () => {
     const headers = ["Code", "Date", "Catégorie", "Quantité"];
     const data = filteredStockIns.map((s) => [
@@ -136,12 +114,14 @@ export default function StockInList() {
     <div className="space-y-6 p-6">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Entrées de Stock")}</h1>
-        <Button asChild>
-          <Link to="/inventory/stock-in/new">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("Nouvelle Entrée")}
-          </Link>
-        </Button>
+        <IfCanOpen path="/inventory/stock-in/new">
+          <Button asChild>
+            <Link to="/inventory/stock-in/new">
+              <Plus className="h-4 w-4 mr-2" />
+              {t("Nouvelle Entrée")}
+            </Link>
+          </Button>
+        </IfCanOpen>
       </div>
 
       {/* Filters */}
@@ -230,7 +210,6 @@ export default function StockInList() {
                 <TableHead>{t("Catégorie")}</TableHead>
                 <TableHead>{t("Référence")}</TableHead>
                 <TableHead>{t("Quantité")}</TableHead>
-                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -253,33 +232,12 @@ export default function StockInList() {
                         "-"}
                     </TableCell>
                     <TableCell>{stockIn.sti_qty}</TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedStockIn(stockIn);
-                              setShowDeleteConfirm(true);
-                            }}
-                            className="text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            {t("Supprimer")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={5}
                     className="text-center py-8 text-gray-500"
                   >
                     {t("Aucune entrée de stock trouvée")}
@@ -292,27 +250,6 @@ export default function StockInList() {
       </Card>
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && selectedStockIn && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
-            <p className="mb-6 text-gray-600">
-              {t("Êtes-vous sûr de vouloir supprimer cette entrée de stock ?")}
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteConfirm(false)}
-              >
-                {t("Annuler")}
-              </Button>
-              <Button variant="destructive" onClick={handleDeleteStockIn}>
-                {t("Supprimer")}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

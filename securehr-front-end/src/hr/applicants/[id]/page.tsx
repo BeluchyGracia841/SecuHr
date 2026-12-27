@@ -40,6 +40,7 @@ import {
 } from "@/service/reference-service";
 import axiosInstance from "@/api/axiosInstance";
 import { getApiErrorData, getApiErrorMessage } from "@/lib/api-error"
+import { allowed } from "@/lib/allowed"
 
 const REQUIRED_FILES = [
   "Carte d'identité",
@@ -135,7 +136,7 @@ export default function ModifyApplicantPage() {
     };
     load();
 
-    getThirdReferences()
+    if (allowed("hrRead")) getThirdReferences()
       .then(setThirdReferences)
       .catch(() => setThirdReferences([]));
 

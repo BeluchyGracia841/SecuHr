@@ -30,11 +30,11 @@ import {
   Plus,
   Loader2,
   Edit2,
-  Trash2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Equipment } from "@/types/inventory";
 import { equipmentService } from "@/service/inventory-service";
+import { IfCanOpen } from "@/lib/allowed"
 
 const EQUIPMENT_TYPES = [
   "Téléphone",
@@ -52,8 +52,6 @@ export default function EquipmentList() {
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [filteredEquipment, setFilteredEquipment] = useState<Equipment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedEquip, setSelectedEquip] = useState<Equipment | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [searchValue, setSearchValue] = useState("");
   const [filterType, setFilterType] = useState("");
@@ -98,19 +96,6 @@ export default function EquipmentList() {
     setFilteredEquipment(filtered);
   };
 
-  const handleDeleteEquipment = async () => {
-    if (!selectedEquip) return;
-
-    try {
-      await equipmentService.deleteEquipment(selectedEquip.eq_série);
-      loadEquipment();
-      setShowDeleteConfirm(false);
-      setSelectedEquip(null);
-    } catch (error) {
-      console.error("Error deleting equipment:", error);
-    }
-  };
-
   const exportToCSV = () => {
     const headers = [
       "Série",
@@ -146,12 +131,14 @@ export default function EquipmentList() {
     <div className="space-y-6 p-6">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Gestion des Équipements")}</h1>
-        <Button asChild>
-          <Link to="/inventory/equipment/new">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("Ajouter un Équipement")}
-          </Link>
-        </Button>
+        <IfCanOpen path="/inventory/equipment/new">
+          <Button asChild>
+            <Link to="/inventory/equipment/new">
+              <Plus className="h-4 w-4 mr-2" />
+              {t("Ajouter un Équipement")}
+            </Link>
+          </Button>
+        </IfCanOpen>
       </div>
 
       {/* Filters */}
@@ -281,34 +268,26 @@ export default function EquipmentList() {
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link
-                              to={`/inventory/equipment/${eq.eq_série}`}
-                              className="cursor-pointer"
-                            >
-                              <Edit2 className="h-4 w-4 mr-2" />
-                              {t("Modifier")}
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedEquip(eq);
-                              setShowDeleteConfirm(true);
-                            }}
-                            className="text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            {t("Supprimer")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <IfCanOpen path="/inventory/equipment/new">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <ChevronDown className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link
+                                to={`/inventory/equipment/${eq.eq_série}`}
+                                className="cursor-pointer"
+                              >
+                                <Edit2 className="h-4 w-4 mr-2" />
+                                {t("Modifier")}
+                              </Link>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </IfCanOpen>
                     </TableCell>
                   </TableRow>
                 ))
@@ -328,28 +307,6 @@ export default function EquipmentList() {
       </Card>
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && selectedEquip && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
-            <p className="mb-6 text-gray-600">
-              {t("Êtes-vous sûr de vouloir supprimer l'équipement")}{" "}
-              <strong>{selectedEquip.eq_série}</strong> ?
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteConfirm(false)}
-              >
-                {t("Annuler")}
-              </Button>
-              <Button variant="destructive" onClick={handleDeleteEquipment}>
-                {t("Supprimer")}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

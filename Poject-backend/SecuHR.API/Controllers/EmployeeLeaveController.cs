@@ -29,11 +29,8 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpGet("employee/{empCode}/balance")]
-          public async Task<IActionResult> GetBalanceForEmployee(string empCode)
-          {
-               var result = await _employeeLeaveService.GetLeaveBalanceForEmployeeAsync(empCode);
-               return ApiResponse(result);
-          }
+          public Task<IActionResult> GetBalanceForEmployee(string empCode) => Attempt(async () =>
+               ApiResponse(await _employeeLeaveService.GetLeaveBalanceForEmployeeAsync(empCode)));
 
           [HttpGet("{id}")]
           public async Task<IActionResult> GetById(int id)

@@ -10,6 +10,7 @@ import { Download, Plus, Eye } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { getApplicants, type Applicant } from "@/service/applicant-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 const SEARCH_FIELDS = [
   { value: "name", label: "Nom des aspirants" },
@@ -322,13 +323,15 @@ export default function ApplicantListPage() {
                   {t("Téléchargement")}
                 </Button>
 
-                <Button
-                  onClick={() => navigate("/hr/applicants/new")}
-                  className="bg-[#ff6600] text-white"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  {t("Nouveau")}
-                </Button>
+                <IfCanOpen path="/hr/applicants/new">
+                  <Button
+                    onClick={() => navigate("/hr/applicants/new")}
+                    className="bg-[#ff6600] text-white"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t("Nouveau")}
+                  </Button>
+                </IfCanOpen>
 
               </div>
             </div>

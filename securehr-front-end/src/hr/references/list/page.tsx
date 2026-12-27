@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Download, Plus, Eye, Edit3 } from "lucide-react"
 import { getReferences, type Reference } from "@/service/reference-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 const SEARCH_FIELDS = [
   { value: "referent", label: "Référent" },
@@ -191,13 +192,15 @@ export default function ReferenceListPage() {
                 Téléchargement
               </Button>
 
-              <Button
-                onClick={() => navigate("/hr/references/new")}
-                className="bg-[#ff6600] text-white"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Nouveau
-              </Button>
+              <IfCanOpen path="/hr/references/new">
+                <Button
+                  onClick={() => navigate("/hr/references/new")}
+                  className="bg-[#ff6600] text-white"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Nouveau
+                </Button>
+              </IfCanOpen>
 
               <Button
                 onClick={() => navigate(-1)}
@@ -385,13 +388,15 @@ export default function ReferenceListPage() {
                       <Eye className="w-4 h-4" />
                     </Button>
 
-                    <Button
-                      onClick={() => navigate(`/hr/references/modify/${ref.id}`)}
-                      variant="ghost"
-                      size="sm"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </Button>
+                    <IfCanOpen path="/hr/references/modify">
+                      <Button
+                        onClick={() => navigate(`/hr/references/modify/${ref.id}`)}
+                        variant="ghost"
+                        size="sm"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </Button>
+                    </IfCanOpen>
 
                   </TableCell>
 

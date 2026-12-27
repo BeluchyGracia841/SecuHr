@@ -30,11 +30,11 @@ import {
   Plus,
   Loader2,
   Edit2,
-  Trash2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Vehicle } from "@/types/inventory";
 import { vehicleService } from "@/service/inventory-service";
+import { IfCanOpen } from "@/lib/allowed"
 
 const VEHICLE_TYPES = [
   "Motocyclette",
@@ -51,8 +51,6 @@ export default function VehiclesList() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [filteredVehicles, setFilteredVehicles] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [searchValue, setSearchValue] = useState("");
   const [filterType, setFilterType] = useState("");
@@ -97,19 +95,6 @@ export default function VehiclesList() {
     setFilteredVehicles(filtered);
   };
 
-  const handleDeleteVehicle = async () => {
-    if (!selectedVehicle) return;
-
-    try {
-      await vehicleService.deleteVehicle(selectedVehicle.vh_vin);
-      loadVehicles();
-      setShowDeleteConfirm(false);
-      setSelectedVehicle(null);
-    } catch (error) {
-      console.error("Error deleting vehicle:", error);
-    }
-  };
-
   const exportToCSV = () => {
     const headers = [
       "VIN",
@@ -147,12 +132,14 @@ export default function VehiclesList() {
     <div className="space-y-6 p-6">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Gestion des Véhicules")}</h1>
-        <Button asChild>
-          <Link to="/inventory/vehicles/new">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("Ajouter un Véhicule")}
-          </Link>
-        </Button>
+        <IfCanOpen path="/inventory/vehicles/new">
+          <Button asChild>
+            <Link to="/inventory/vehicles/new">
+              <Plus className="h-4 w-4 mr-2" />
+              {t("Ajouter un Véhicule")}
+            </Link>
+          </Button>
+        </IfCanOpen>
       </div>
 
       {/* Filters */}
@@ -286,34 +273,26 @@ export default function VehiclesList() {
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link
-                              to={`/inventory/vehicles/${vehicle.vh_vin}`}
-                              className="cursor-pointer"
-                            >
-                              <Edit2 className="h-4 w-4 mr-2" />
-                              {t("Modifier")}
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedVehicle(vehicle);
-                              setShowDeleteConfirm(true);
-                            }}
-                            className="text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            {t("Supprimer")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <IfCanOpen path="/inventory/vehicles/new">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <ChevronDown className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link
+                                to={`/inventory/vehicles/${vehicle.vh_vin}`}
+                                className="cursor-pointer"
+                              >
+                                <Edit2 className="h-4 w-4 mr-2" />
+                                {t("Modifier")}
+                              </Link>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </IfCanOpen>
                     </TableCell>
                   </TableRow>
                 ))
@@ -333,28 +312,6 @@ export default function VehiclesList() {
       </Card>
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && selectedVehicle && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
-            <p className="mb-6 text-gray-600">
-              {t("Êtes-vous sûr de vouloir supprimer le véhicule")}{" "}
-              <strong>{selectedVehicle.vh_vin}</strong> ?
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteConfirm(false)}
-              >
-                {t("Annuler")}
-              </Button>
-              <Button variant="destructive" onClick={handleDeleteVehicle}>
-                {t("Supprimer")}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

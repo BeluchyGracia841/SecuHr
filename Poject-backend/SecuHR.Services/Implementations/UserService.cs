@@ -21,23 +21,34 @@ namespace SecurHR.Services.Implementations
      {
           private readonly IEmailService _emailService;
           private readonly IAuthenticationService _authService;
+          private readonly ICurrentUser _user;
 
           public UserService(
               SecurHRDbContext context,
               IMapper mapper,
               IEmailService emailService,
-              IAuthenticationService authService) : base(context, mapper)
+              IAuthenticationService authService,
+              ICurrentUser user) : base(context, mapper)
           {
                _emailService = emailService;
                _authService = authService;
+               _user = user;
           }
+
+          /// <summary>
+          /// Un admin n'administre qu'une branche (§IX) : les comptes des autres
+          /// branches n'existent pas pour lui, en lecture comme en modification.
+          /// </summary>
+          private IQueryable<UserDb> VisibleUsers => _context.UserDbs
+              .Include(u => u.UserInvitation)
+              .Where(u => !_user.IsRestricted || u.UserInvitation.BranchId == _user.BranchId);
 
           // Surcharge : BaseService.GetAllAsync() interroge UserDb sans .Include(UserInvitation),
           // or UserResponseDto (FirstName, Email, UserRole...) vient entièrement de la navigation
           // UserInvitation - sans ce .Include() ces champs remontent tous à null.
           public override async Task<PagedResultDto<UserResponseDto>> GetAllAsync(int page = 1, int pageSize = 10, string search = "", string filter = "")
           {
-               var query = _context.UserDbs.Include(u => u.UserInvitation).AsQueryable();
+               var query = VisibleUsers;
 
                if (!string.IsNullOrEmpty(search))
                {
@@ -72,8 +83,7 @@ namespace SecurHR.Services.Implementations
 
           public async Task<UserResponseDto> GetUserByUsernameAsync(string username)
           {
-               var user = await _context.UserDbs
-                   .Include(u => u.UserInvitation)
+               var user = await VisibleUsers
                    .FirstOrDefaultAsync(u => u.Username == username);
 
                if (user == null)
@@ -85,7 +95,8 @@ namespace SecurHR.Services.Implementations
           public async Task<UserResponseDto> GetUserByEmailAsync(string email)
           {
                var user = await _context.UserInvitations
-                   .FirstOrDefaultAsync(u => u.Email == email);
+                   .FirstOrDefaultAsync(u => u.Email == email &&
+                       (!_user.IsRestricted || u.BranchId == _user.BranchId));
 
                if (user == null)
                     throw new KeyNotFoundException($"Aucun utilisateur trouvé avec l'email '{email}'.");
@@ -105,8 +116,7 @@ namespace SecurHR.Services.Implementations
 
           public async Task<PasswordResetResultDto> ResetUserPasswordAsync(string username)
           {
-               var user = await _context.UserDbs
-                   .Include(u => u.UserInvitation)
+               var user = await VisibleUsers
                    .FirstOrDefaultAsync(u => u.Username == username);
 
                if (user == null)
@@ -156,8 +166,7 @@ namespace SecurHR.Services.Implementations
 
           public async Task<bool> UpdateUserRoleAsync(string username, string newRole)
           {
-               var user = await _context.UserDbs
-                   .Include(u => u.UserInvitation)
+               var user = await VisibleUsers
                    .FirstOrDefaultAsync(u => u.Username == username);
 
                if (user == null)
@@ -173,8 +182,7 @@ namespace SecurHR.Services.Implementations
 
           public async Task<bool> UpdateUserStatusAsync(string username, string status)
           {
-               var user = await _context.UserDbs
-                   .Include(u => u.UserInvitation)
+               var user = await VisibleUsers
                    .FirstOrDefaultAsync(u => u.Username == username);
 
                if (user == null)
@@ -195,8 +203,7 @@ namespace SecurHR.Services.Implementations
           // générique ne touchait que user_db et ne changeait donc rien.
           public override async Task<UserResponseDto> UpdateAsync(object id, UpdateUserDto dto)
           {
-               var user = await _context.UserDbs
-                   .Include(u => u.UserInvitation)
+               var user = await VisibleUsers
                    .FirstOrDefaultAsync(u => u.Username == (string)id);
 
                if (user == null)

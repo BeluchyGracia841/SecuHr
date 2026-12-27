@@ -18,16 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ChevronDown, Download, Plus, Loader2, Trash2 } from "lucide-react";
+import { Download, Plus, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { StockAssigned } from "@/types/inventory";
 import { stockAssignedService } from "@/service/inventory-service";
+import { IfCanOpen } from "@/lib/allowed"
 
 const CATEGORIES = [
   "Arme à feu",
@@ -44,9 +39,6 @@ export default function StockAssignedList() {
     StockAssigned[]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedAssignment, setSelectedAssignment] =
-    useState<StockAssigned | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -96,21 +88,6 @@ export default function StockAssignedList() {
     setFilteredAssignments(filtered);
   };
 
-  const handleDeleteAssignment = async () => {
-    if (!selectedAssignment) return;
-
-    try {
-      await stockAssignedService.deleteStockAssigned(
-        selectedAssignment.sta_code,
-      );
-      loadAssignments();
-      setShowDeleteConfirm(false);
-      setSelectedAssignment(null);
-    } catch (error) {
-      console.error("Error deleting assignment:", error);
-    }
-  };
-
   const exportToCSV = () => {
     const headers = [
       t("Code"),
@@ -144,12 +121,14 @@ export default function StockAssignedList() {
     <div className="space-y-6 p-6">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Assignations de Stock")}</h1>
-        <Button asChild>
-          <Link to="/inventory/stock-assigned/new">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("Nouvelle Assignation")}
-          </Link>
-        </Button>
+        <IfCanOpen path="/inventory/stock-assigned/new">
+          <Button asChild>
+            <Link to="/inventory/stock-assigned/new">
+              <Plus className="h-4 w-4 mr-2" />
+              {t("Nouvelle Assignation")}
+            </Link>
+          </Button>
+        </IfCanOpen>
       </div>
 
       {/* Filters */}
@@ -240,7 +219,6 @@ export default function StockAssignedList() {
                 <TableHead>{t("Destinataire")}</TableHead>
                 <TableHead>{t("Quantité")}</TableHead>
                 <TableHead>{t("Commentaire")}</TableHead>
-                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -269,33 +247,12 @@ export default function StockAssignedList() {
                     <TableCell className="max-w-xs truncate">
                       {assignment.sta_comment || "-"}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedAssignment(assignment);
-                              setShowDeleteConfirm(true);
-                            }}
-                            className="text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            {t("Supprimer")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={8}
+                    colSpan={7}
                     className="text-center py-8 text-gray-500"
                   >
                     {t("Aucune assignation trouvée")}
@@ -308,27 +265,6 @@ export default function StockAssignedList() {
       </Card>
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && selectedAssignment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
-            <p className="mb-6 text-gray-600">
-              {t("Êtes-vous sûr de vouloir supprimer cette assignation de stock ?")}
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteConfirm(false)}
-              >
-                {t("Annuler")}
-              </Button>
-              <Button variant="destructive" onClick={handleDeleteAssignment}>
-                {t("Supprimer")}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

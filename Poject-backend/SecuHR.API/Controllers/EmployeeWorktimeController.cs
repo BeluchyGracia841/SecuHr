@@ -43,6 +43,7 @@ namespace SecurHR.API.Controllers
 
      public class GenerateWorktimeDto
      {
+          [System.Text.Json.Serialization.JsonRequired]
           public DateTime Date { get; set; }
           public string? StationCode { get; set; }
      }

@@ -28,6 +28,7 @@ import { ChevronDown, Download, Plus, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Payroll } from "@/types/payroll";
 import { payrollService } from "@/service/payroll-service";
+import { allowed, IfCanOpen } from "@/lib/allowed"
 
 interface PayrollListState {
   payrolls: Payroll[];
@@ -519,12 +520,14 @@ export default function PayrollListPage() {
                   <Download className="w-4 h-4 mr-2" />
                   {t("Téléchargement")}
                 </Button>
-                <Link to="/hr/payroll/new">
-                  <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t("Nouveau")}
-                  </Button>
-                </Link>
+                <IfCanOpen path="/hr/payroll/new">
+                  <Link to="/hr/payroll/new">
+                    <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
+                      <Plus className="w-4 h-4 mr-2" />
+                      {t("Nouveau")}
+                    </Button>
+                  </Link>
+                </IfCanOpen>
                 <Button
                   onClick={() => navigate(-1)}
                   variant="outline"
@@ -618,7 +621,7 @@ export default function PayrollListPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            {payroll.pyr_status === "En cours" && (
+                            {payroll.pyr_status === "En cours" && allowed("payrollPost") && (
                               <DropdownMenuItem
                                 onClick={() => handlePostPayroll(payroll)}
                               >
@@ -630,7 +633,7 @@ export default function PayrollListPage() {
                                 {t("Affiche")}
                               </Link>
                             </DropdownMenuItem>
-                            {payroll.pyr_status === "En cours" && (
+                            {payroll.pyr_status === "En cours" && allowed("payrollPost") && (
                               <DropdownMenuItem
                                 className="text-red-600 focus:text-red-600"
                                 onClick={() =>

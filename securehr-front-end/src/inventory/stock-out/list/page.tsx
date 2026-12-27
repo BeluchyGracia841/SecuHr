@@ -18,16 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ChevronDown, Download, Plus, Loader2, Trash2 } from "lucide-react";
+import { Download, Plus, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { StockOut } from "@/types/inventory";
 import { stockOutService } from "@/service/inventory-service";
+import { IfCanOpen } from "@/lib/allowed"
 
 const CATEGORIES = [
   "Arme à feu",
@@ -42,10 +37,6 @@ export default function StockOutList() {
   const [stockOuts, setStockOuts] = useState<StockOut[]>([]);
   const [filteredStockOuts, setFilteredStockOuts] = useState<StockOut[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedStockOut, setSelectedStockOut] = useState<StockOut | null>(
-    null,
-  );
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -153,19 +144,6 @@ export default function StockOutList() {
     }
   };
 
-  const handleDeleteStockOut = async () => {
-    if (!selectedStockOut) return;
-
-    try {
-      await stockOutService.deleteStockOut(selectedStockOut.sto_code);
-      loadStockOut();
-      setShowDeleteConfirm(false);
-      setSelectedStockOut(null);
-    } catch (error) {
-      console.error("Error deleting stock-out:", error);
-    }
-  };
-
   const exportToCSV = () => {
     const headers = ["Code", "Date", "Catégorie", "Quantité"];
     const data = filteredStockOuts.map((s) => [
@@ -190,12 +168,14 @@ export default function StockOutList() {
     <div className="space-y-6 p-6">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Sorties de Stock")}</h1>
-        <Button asChild>
-          <Link to="/inventory/stock-out/new">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("Nouvelle Sortie")}
-          </Link>
-        </Button>
+        <IfCanOpen path="/inventory/stock-out/new">
+          <Button asChild>
+            <Link to="/inventory/stock-out/new">
+              <Plus className="h-4 w-4 mr-2" />
+              {t("Nouvelle Sortie")}
+            </Link>
+          </Button>
+        </IfCanOpen>
       </div>
 
       {/* Filters */}
@@ -396,7 +376,6 @@ export default function StockOutList() {
                 <TableHead>{t("Catégorie")}</TableHead>
                 <TableHead>{t("Référence")}</TableHead>
                 <TableHead>{t("Quantité")}</TableHead>
-                <TableHead className="text-right">{t("Actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -419,33 +398,12 @@ export default function StockOutList() {
                         "-"}
                     </TableCell>
                     <TableCell>{stockOut.sto_qty}</TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedStockOut(stockOut);
-                              setShowDeleteConfirm(true);
-                            }}
-                            className="text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            {t("Supprimer")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={5}
                     className="text-center py-8 text-gray-500"
                   >
                     {t("Aucune sortie de stock trouvée")}
@@ -458,27 +416,6 @@ export default function StockOutList() {
       </Card>
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && selectedStockOut && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
-            <p className="mb-6 text-gray-600">
-              {t("Êtes-vous sûr de vouloir supprimer cette sortie de stock ?")}
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteConfirm(false)}
-              >
-                {t("Annuler")}
-              </Button>
-              <Button variant="destructive" onClick={handleDeleteStockOut}>
-                {t("Supprimer")}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

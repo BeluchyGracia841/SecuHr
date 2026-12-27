@@ -29,11 +29,11 @@ import {
   Plus,
   Loader2,
   Edit2,
-  Trash2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Ammunition } from "@/types/inventory";
 import { ammunitionService } from "@/service/inventory-service";
+import { IfCanOpen } from "@/lib/allowed"
 
 const CALIBERS = ["9mm", "12ga", "38mm", "357 magnum", "380 ACP", "40 S&W"];
 
@@ -44,8 +44,6 @@ export default function AmmunitionList() {
     [],
   );
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedAmmo, setSelectedAmmo] = useState<Ammunition | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [filterCaliber, setFilterCaliber] = useState("");
 
   useEffect(() => {
@@ -75,19 +73,6 @@ export default function AmmunitionList() {
     setFilteredAmmunition(filtered);
   };
 
-  const handleDeleteAmmo = async () => {
-    if (!selectedAmmo) return;
-
-    try {
-      await ammunitionService.deleteAmmunition(selectedAmmo.mnt_code);
-      loadAmmunition();
-      setShowDeleteConfirm(false);
-      setSelectedAmmo(null);
-    } catch (error) {
-      console.error("Error deleting ammunition:", error);
-    }
-  };
-
   const exportToCSV = () => {
     const headers = ["Code", "Calibre"];
     const data = filteredAmmunition.map((a) => [a.mnt_code, a.mnt_caliber]);
@@ -107,12 +92,14 @@ export default function AmmunitionList() {
     <div className="space-y-6 p-6">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <h1 className="text-2xl font-bold">{t("Gestion des Munitions")}</h1>
-        <Button asChild>
-          <Link to="/inventory/ammunition/new">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("Ajouter une Munition")}
-          </Link>
-        </Button>
+        <IfCanOpen path="/inventory/ammunition/new">
+          <Button asChild>
+            <Link to="/inventory/ammunition/new">
+              <Plus className="h-4 w-4 mr-2" />
+              {t("Ajouter une Munition")}
+            </Link>
+          </Button>
+        </IfCanOpen>
       </div>
 
       {/* Filters */}
@@ -187,34 +174,26 @@ export default function AmmunitionList() {
                     </TableCell>
                     <TableCell>{ammo.mnt_caliber}</TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link
-                              to={`/inventory/ammunition/${ammo.mnt_code}`}
-                              className="cursor-pointer"
-                            >
-                              <Edit2 className="h-4 w-4 mr-2" />
-                              {t("Modifier")}
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedAmmo(ammo);
-                              setShowDeleteConfirm(true);
-                            }}
-                            className="text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            {t("Supprimer")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <IfCanOpen path="/inventory/ammunition/new">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <ChevronDown className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link
+                                to={`/inventory/ammunition/${ammo.mnt_code}`}
+                                className="cursor-pointer"
+                              >
+                                <Edit2 className="h-4 w-4 mr-2" />
+                                {t("Modifier")}
+                              </Link>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </IfCanOpen>
                     </TableCell>
                   </TableRow>
                 ))
@@ -234,28 +213,6 @@ export default function AmmunitionList() {
       </Card>
 
       {/* Delete Confirmation Dialog */}
-      {showDeleteConfirm && selectedAmmo && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="p-6 max-w-sm">
-            <h2 className="text-lg font-bold mb-4">{t("Confirmer la suppression")}</h2>
-            <p className="mb-6 text-gray-600">
-              {t("Êtes-vous sûr de vouloir supprimer la munition")}{" "}
-              <strong>{selectedAmmo.mnt_caliber}</strong> ?
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteConfirm(false)}
-              >
-                {t("Annuler")}
-              </Button>
-              <Button variant="destructive" onClick={handleDeleteAmmo}>
-                {t("Supprimer")}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

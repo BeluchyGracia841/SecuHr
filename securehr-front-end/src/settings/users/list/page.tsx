@@ -12,6 +12,7 @@ import { Button } from "../../../components/ui/button"
 import { getUsers, resetUserPassword, type UserInfo } from "@/service/user-service"
 import { getApiErrorMessage } from "@/lib/api-error"
 import { isUserRole, ROLE_LABELS } from "@/lib/access-control"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function UserListPage() {
   const navigate = useNavigate()
@@ -143,10 +144,12 @@ export default function UserListPage() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button onClick={handleNewUser} className="bg-[#111827] hover:bg-[#111827]/90">
-                  <Plus className="w-4 h-4 mr-2" />
-                  {t("Nouveau")}
-                </Button>
+                <IfCanOpen path="/settings/users/new">
+                  <Button onClick={handleNewUser} className="bg-[#111827] hover:bg-[#111827]/90">
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t("Nouveau")}
+                  </Button>
+                </IfCanOpen>
                 <Button onClick={handleExport} variant="outline" className="text-gray-400">
                   <Download className="w-4 h-4 mr-2" />
                   {t("Exporte")}

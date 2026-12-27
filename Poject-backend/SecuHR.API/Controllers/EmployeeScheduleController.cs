@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using SecurHR.Core.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using SecurHR.Core.Interfaces.Services;
 using System;
 using System.Threading.Tasks;
@@ -19,7 +20,7 @@ namespace SecurHR.API.Controllers
           }
 
           [HttpGet("week")]
-          public async Task<IActionResult> GetWeek([FromQuery] DateTime date, [FromQuery] string? station, [FromQuery] string? search) =>
+          public async Task<IActionResult> GetWeek([FromQuery, BindRequired] DateTime date, [FromQuery] string? station, [FromQuery] string? search) =>
                ApiResponse(await _employeeScheduleService.GetWeekAsync(date, station ?? "", search ?? ""));
 
           [HttpPut("week/{empCode}")]

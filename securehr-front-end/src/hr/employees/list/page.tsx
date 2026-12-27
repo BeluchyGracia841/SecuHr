@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Download, Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { allowed, IfCanOpen } from "@/lib/allowed"
 
 interface Employee {
   emp_code: string;
@@ -471,12 +472,14 @@ export default function EmployeeListPage() {
                   <Download className="w-4 h-4 mr-2" />
                   {t("Téléchargement")}
                 </Button>
-                <Link to="/hr/employees/new">
-                  <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t("Nouveau")}
-                  </Button>
-                </Link>
+                <IfCanOpen path="/hr/employees/new">
+                  <Link to="/hr/employees/new">
+                    <Button className="bg-[#ff6600] hover:bg-[#e55a00] text-white">
+                      <Plus className="w-4 h-4 mr-2" />
+                      {t("Nouveau")}
+                    </Button>
+                  </Link>
+                </IfCanOpen>
                 <Button
                   onClick={() => navigate(-1)}
                   variant="outline"
@@ -557,17 +560,21 @@ export default function EmployeeListPage() {
                                 {t("Affiche")}
                               </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link to={`/hr/employees/modify/${emp.emp_code}`}>
-                                {t("Modifie")}
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              className="text-red-600 focus:text-red-600"
-                              onClick={() => handleDeleteEmployee(emp.emp_code)}
-                            >
-                              {t("Supprime")}
-                            </DropdownMenuItem>
+                            <IfCanOpen path="/hr/employees/modify">
+                              <DropdownMenuItem asChild>
+                                <Link to={`/hr/employees/modify/${emp.emp_code}`}>
+                                  {t("Modifie")}
+                                </Link>
+                              </DropdownMenuItem>
+                            </IfCanOpen>
+                            {allowed("superAdminOnly") && (
+                              <DropdownMenuItem
+                                className="text-red-600 focus:text-red-600"
+                                onClick={() => handleDeleteEmployee(emp.emp_code)}
+                              >
+                                {t("Supprime")}
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>

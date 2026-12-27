@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Search, MoreVertical, Plus, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { getLeaves, type Leave } from "@/service/leave-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function LeavesListPage() {
     const { t } = useTranslation(["settings", "common"]);
@@ -59,10 +60,12 @@ export default function LeavesListPage() {
                 {t("Types de Congé ({{count}})", { count: filteredLeaves.length })}
               </CardTitle>
               <div className="flex items-center space-x-2">
-                <Button onClick={handleNew} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
-                  <Plus className="w-4 h-4 mr-2" />
-                  {t("Nouveau")}
-                </Button>
+                <IfCanOpen path="/settings/leaves/new">
+                  <Button onClick={handleNew} className="bg-[#ff6600] hover:bg-[#ff6600]/90">
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t("Nouveau")}
+                  </Button>
+                </IfCanOpen>
                 <Button onClick={handleExit} variant="outline">
                   <X className="w-4 h-4 mr-2" />
                   {t("Sortie")}
@@ -128,16 +131,18 @@ export default function LeavesListPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <MoreVertical className="w-4 h-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(leave.lvCode)}>{t("Edit")}</DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <IfCanOpen path="/settings/leaves/new">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => handleEdit(leave.lvCode)}>{t("Edit")}</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </IfCanOpen>
                         </TableCell>
                       </TableRow>
                     ))

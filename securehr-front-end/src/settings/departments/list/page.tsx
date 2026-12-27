@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Search, MoreVertical, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getDepartments, type Department } from "@/service/department-service"
+import { IfCanOpen } from "@/lib/allowed"
 
 export default function DepartmentListPage() {
   const { t } = useTranslation(["settings", "common"])
@@ -56,13 +57,15 @@ export default function DepartmentListPage() {
                     className="pl-10"
                   />
                 </div>
-                <Button
-                  onClick={() => navigate("/settings/departments/new")}
-                  className="bg-[#ff6600] hover:bg-[#ff6600]/90"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  {t("Nouveau")}
-                </Button>
+                <IfCanOpen path="/settings/departments/new">
+                  <Button
+                    onClick={() => navigate("/settings/departments/new")}
+                    className="bg-[#ff6600] hover:bg-[#ff6600]/90"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t("Nouveau")}
+                  </Button>
+                </IfCanOpen>
                 <Button
                   variant="outline"
                   onClick={() => navigate("/")}
@@ -103,18 +106,20 @@ export default function DepartmentListPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link to={`/settings/departments/modify/${dept.deptCode}`}>Edit</Link>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <IfCanOpen path="/settings/departments/new">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem asChild>
+                                <Link to={`/settings/departments/modify/${dept.deptCode}`}>Edit</Link>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </IfCanOpen>
                       </TableCell>
                     </TableRow>
                   ))}
