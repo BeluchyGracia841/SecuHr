@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SecuHR.Core.Models;
 using SecurHR.Core.Models;
 using SecurHR.Core.Security;
@@ -566,6 +567,16 @@ namespace SecurHR.Data
             mb.Entity<EmployeeOnboarding>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
             mb.Entity<EmployeePromotion>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
             mb.Entity<EmployeeOffboarding>().HasQueryFilter(e => !Restricted || e.Employee.BranchId == CurrentBranch);
+
+            // Les heures techniques (CreatedAt, ReadAt...) sont enregistrées en UTC, mais
+            // SQL Server ne le retient pas : sans cette précision, le navigateur les prend
+            // pour des heures locales. Les dates saisies (embauche, paie...) n'ont pas de
+            // fuseau et ne finissent jamais par "At".
+            foreach (var property in mb.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
+                .Where(p => p.Name.EndsWith("At") && (p.ClrType == typeof(DateTime) || p.ClrType == typeof(DateTime?))))
+                property.SetValueConverter(new ValueConverter<DateTime, DateTime>(
+                    v => v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : v,
+                    v => DateTime.SpecifyKind(v, DateTimeKind.Utc)));
         }
 
         // ============================================

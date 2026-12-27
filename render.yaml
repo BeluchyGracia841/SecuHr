@@ -21,6 +21,9 @@ services:
         value: "true"
       - key: ClientIpHeader
         value: CF-Connecting-IP
+      # Heure d'Haïti pour "aujourd'hui" (congés, horaires, paie).
+      - key: TZ
+        value: America/Port-au-Prince
       - key: ConnectionStrings__DefaultConnection
         sync: false
       # À conserver : sans cette clé, les sauvegardes déjà faites ne se restaurent plus.
